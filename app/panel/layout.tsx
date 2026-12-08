@@ -11,7 +11,7 @@ import { compradorActivo, propiedadActiva } from '@/lib/panel/tipos';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // agregar un anuncio o buscar en el mercado puede tardar
-export const metadata: Metadata = { title: 'Panel · CONSULT-US', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { absolute: 'Panel · ATRIO' }, robots: { index: false, follow: false } };
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const miembro = await requerirEquipo(); // segunda barrera, además del proxy
@@ -28,14 +28,18 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <>
       <header className="top panel-top">
         <div className="wrap">
-          <Link className="brand" href="/panel"><b>{MARCA}</b><span>Panel</span></Link>
+          <Link className="brand" href="/panel" aria-label={`${MARCA} · panel`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/atrio-logo-horizontal-oscuro.svg" alt={MARCA} />
+            <span className="panel-tag">Panel</span>
+          </Link>
           <nav>
             <SelectorMoneda />
-            <span className="muted hide-m" style={{ fontSize: 13 }}>{miembro.nombre}</span>
-            <Link className="btn ghost sm hide-m" href="/vender">Registrar propiedad</Link>
-            <Link className="btn ghost sm hide-m" href="/sintonia">Registrar comprador</Link>
-            <Link className="btn ghost sm hide-m" href="/">Ver catálogo</Link>
-            <form action={salir}><button className="btn sm">Salir</button></form>
+            <span className="hide-m" style={{ fontSize: 13, color: '#D9D4C8' }}>{miembro.nombre}</span>
+            <Link className="btn ghost-osc sm hide-m" href="/vender">Registrar propiedad</Link>
+            <Link className="btn ghost-osc sm hide-m" href="/sintonia">Registrar comprador</Link>
+            <Link className="btn ghost-osc sm hide-m" href="/">Ver catálogo</Link>
+            <form action={salir}><button className="btn brass sm">Salir</button></form>
           </nav>
         </div>
       </header>

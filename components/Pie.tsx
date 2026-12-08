@@ -1,19 +1,31 @@
 import Link from 'next/link';
-import { LEMA, MARCA, enlaceWhatsApp } from '@/lib/formato';
+import { LEMA, MARCA } from '@/lib/formato';
 
 export function Pie() {
+  const wa = String(process.env.NEXT_PUBLIC_WHATSAPP_EMPRESA ?? '').replace(/\D/g, '');
+  const tel = wa.length >= 11 ? `+${wa.slice(0, 3)} ${wa.slice(3, 7)} ${wa.slice(7)}` : wa;
   return (
-    <footer style={{ borderTop: '1px solid var(--line)', padding: '36px 0', marginTop: 10 }}>
-      <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', alignItems: 'center' }}>
-        <div>
-          <div className="brand"><b>{MARCA}</b><span>Propiedades</span></div>
-          <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>{LEMA}</div>
+    <footer className="pie-sitio">
+      <div className="grid4">
+        <div className="c">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/atrio-logo-horizontal-oscuro.svg" alt={MARCA} />
+          <span style={{ lineHeight: 1.6 }}>{LEMA}</span>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Link className="btn ghost" href="/vender">¿Quiere vender o rentar? Registre su propiedad</Link>
-          <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp('Hola, quiero información sobre sus propiedades')}>WhatsApp</a>
+        <div className="c"><b>Explorar</b>
+          <Link href="/?op=Vender#propiedades">Comprar</Link>
+          <Link href="/?op=Rentar#propiedades">Rentar</Link>
+          <Link href="/#inversionistas">Invertir</Link>
+        </div>
+        <div className="c"><b>Propietarios</b>
+          <Link href="/vender">Registrar mi propiedad</Link>
+          <Link href="/sintonia">Cómo funciona la Sintonía</Link>
+        </div>
+        <div className="c"><b>Contacto</b>
+          {wa.length >= 11 ? <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">WhatsApp {tel}</a> : <Link href="/sintonia">Escríbanos desde la página</Link>}
         </div>
       </div>
+      <div className="copy">© {new Date().getFullYear()} {MARCA} · Bienes Raíces Guatemala</div>
     </footer>
   );
 }

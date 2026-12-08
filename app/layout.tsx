@@ -1,22 +1,28 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { ProveedorMoneda } from '@/components/Moneda';
 import { LEMA, MARCA } from '@/lib/formato';
 import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 import './globals.css';
 
-const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600'], style: ['normal', 'italic'], variable: '--font-cormorant' });
+// Títulos y precios: Plus Jakarta Sans. Texto, filtros y fichas: Inter.
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-jakarta' });
 const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-inter' });
 
+const sitio = process.env.NEXT_PUBLIC_SITE_URL
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
+
 export const metadata: Metadata = {
-  title: `${MARCA} · Propiedades`,
+  metadataBase: new URL(sitio),
+  title: { default: `${MARCA} · Bienes Raíces Guatemala`, template: `%s · ${MARCA}` },
   description: LEMA,
+  openGraph: { title: `${MARCA} · Bienes Raíces Guatemala`, description: LEMA, siteName: MARCA, locale: 'es_GT', type: 'website' },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const tc = await obtenerTipoCambio();
   return (
-    <html lang="es" className={`${cormorant.variable} ${inter.variable}`}>
+    <html lang="es" className={`${jakarta.variable} ${inter.variable}`}>
       <body><ProveedorMoneda tc={tc}>{children}</ProveedorMoneda></body>
     </html>
   );

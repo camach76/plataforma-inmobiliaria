@@ -1,5 +1,5 @@
-export const MARCA = process.env.NEXT_PUBLIC_MARCA || 'CONSULT-US';
-export const LEMA = 'Propiedades de alto valor en Guatemala';
+export const MARCA = process.env.NEXT_PUBLIC_MARCA || 'ATRIO';
+export const LEMA = 'Tu próximo espacio en Guatemala.';
 
 export function numero(x: number | null | undefined): string {
   return x == null ? '' : Number(x).toLocaleString('en-US', { maximumFractionDigits: 0 });

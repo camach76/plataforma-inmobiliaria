@@ -25,7 +25,7 @@ export function BotonEstudio({ id, enCurso }: { id: string; enCurso: boolean }) 
         const r = await actualizarEstudio(id);
         if (r.ok) { setPedido(true); setError(''); setTimeout(() => router.refresh(), 1500); } else setError(r.error);
       })}>{trabajando ? 'Estudiando el mercado…' : 'Actualizar estudio'}</button>
-      {error && <span style={{ color: '#b3261e' }}>{error}</span>}
+      {error && <span style={{ color: '#A32017' }}>{error}</span>}
     </>
   );
 }

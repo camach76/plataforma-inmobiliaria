@@ -22,8 +22,8 @@ export function Vivir({ p, e, set, fin, dinero, equivalente, descFin, copiarLink
 
   const etiquetas = useMemo(() => (c ? c.porAnio.map((a) => String(a.anio)) : []), [c]);
   const series = useMemo(() => (c ? [
-    { label: 'Capital', data: c.porAnio.map((a) => Math.round(a.capital)), color: '#257de0' },
-    { label: 'Intereses', data: c.porAnio.map((a) => Math.round(a.interes)), color: '#f47230' },
+    { label: 'Capital', data: c.porAnio.map((a) => Math.round(a.capital)), color: '#1B7A6E' },
+    { label: 'Intereses', data: c.porAnio.map((a) => Math.round(a.interes)), color: '#B5651D' },
   ] : []), [c]);
   const formatoEje = useMemo(() => (x: number) => fmt(x), []);
 
@@ -95,7 +95,7 @@ export function Vivir({ p, e, set, fin, dinero, equivalente, descFin, copiarLink
           <section className="box">
             <h3>Capital e intereses por año</h3>
             <div className="sub">Lo que pagaría cada año, separado en capital e intereses.</div>
-            <div className="legend"><span><i style={{ background: '#257de0' }} />Capital</span><span><i style={{ background: '#f47230' }} />Intereses</span></div>
+            <div className="legend"><span><i style={{ background: '#1B7A6E' }} />Capital</span><span><i style={{ background: '#B5651D' }} />Intereses</span></div>
             <Grafica etiquetas={etiquetas} series={series} apilada formato={formatoEje} alto={300} />
           </section>
         )}

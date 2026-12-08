@@ -51,10 +51,10 @@ export function Filtros({ tipos, zonas }: Props) {
         </select>
       </label>
       <label>Zona
-        <select value={v('zona')} onChange={(e) => cambiar('zona', e.target.value)}>
-          <option value="">Todas</option>
-          {zonas.map((z) => <option key={z}>{z}</option>)}
-        </select>
+        <input list="lista-zonas" placeholder="Todas" defaultValue={v('zona')} key={v('zona')}
+          onBlur={(e) => { if (e.target.value !== v('zona')) cambiar('zona', e.target.value.trim()); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') cambiar('zona', e.currentTarget.value.trim()); }} />
+        <datalist id="lista-zonas">{zonas.map((z) => <option key={z} value={z} />)}</datalist>
       </label>
       <label>Dormitorios
         <select value={v('dorm')} onChange={(e) => cambiar('dorm', e.target.value)}>

@@ -12,12 +12,12 @@ export default async function PanelResumen() {
   const d = await datosPanel();
   const r = calcularResumen(d);
   const serieSemanas = [
-    { label: 'Entradas', data: r.semanas.entradas, color: '#257de0' },
-    { label: 'Salidas', data: r.semanas.salidas, color: '#f47230' },
+    { label: 'Entradas', data: r.semanas.entradas, color: '#1B7A6E' },
+    { label: 'Salidas', data: r.semanas.salidas, color: '#B5651D' },
   ];
   const serieZonas = [
-    { label: 'Propiedades activas', data: r.zonas.map((z) => z.propiedades), color: '#257de0' },
-    { label: 'Compradores que buscan ahí', data: r.zonas.map((z) => z.compradores), color: '#f47230' },
+    { label: 'Propiedades activas', data: r.zonas.map((z) => z.propiedades), color: '#1B7A6E' },
+    { label: 'Compradores que buscan ahí', data: r.zonas.map((z) => z.compradores), color: '#B5651D' },
   ];
 
   return (

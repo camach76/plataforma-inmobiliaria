@@ -33,7 +33,7 @@ export const useMoneda = () => useContext(Contexto);
 export function SelectorMoneda() {
   const { vista, elegir } = useMoneda();
   return (
-    <div className="seg moneda-sel" role="group" aria-label="Moneda en que se ven los montos">
+    <div className="moneda-sel" role="group" aria-label="Moneda en que se ven los montos">
       <button type="button" className={vista === 'Q' ? 'on' : ''} aria-pressed={vista === 'Q'} onClick={() => elegir('Q')}>Q</button>
       <button type="button" className={vista === 'US$' ? 'on' : ''} aria-pressed={vista === 'US$'} onClick={() => elegir('US$')}>US$</button>
     </div>

@@ -10,7 +10,7 @@ import { calcularNegocio, mercadoEnMoneda } from '@/lib/negocio';
 import { pedirEstudioRenta } from '@/lib/inversion/acciones';
 
 const ETIQUETA = { rentable: 'Rentable', justo: 'Justo', 'no rentable': 'No se paga sola' } as const;
-const COLOR = { rentable: ['var(--good-soft)', 'var(--good)'], justo: ['var(--warn-soft)', 'var(--warn)'], 'no rentable': ['#fbe4e2', '#b3261e'] } as const;
+const COLOR = { rentable: ['var(--good-soft)', 'var(--good)'], justo: ['var(--warn-soft)', 'var(--warn)'], 'no rentable': ['#fbe4e2', '#A32017'] } as const;
 
 export function Negocio({ p, precioOriginal, monedaOriginal, e, set, fin, dinero, descFin, copiarLink, aviso, tipoCambio, estudio }: {
   p: PropiedadCot; precioOriginal: number; monedaOriginal: Moneda; e: EstadoCot; set: (c: Partial<EstadoCot>) => void; fin: Financiamiento;
@@ -93,13 +93,13 @@ export function Negocio({ p, precioOriginal, monedaOriginal, e, set, fin, dinero
             </div>
             <div className="cz-marcas">
               {mercado && <div className="cz-banda" style={{ left: pct((mercado.minM2)), width: `calc(${pct((mercado.maxM2))} - ${pct((mercado.minM2))})` }} title="Lo que se paga en la zona" />}
-              <Marca x={pct((a.rentaEquilibrioM2))} texto="Equilibrio" color="#b3261e" alto={0} />
+              <Marca x={pct((a.rentaEquilibrioM2))} texto="Equilibrio" color="#A32017" alto={0} />
               <Marca x={pct((rec.rentaRecomendadaM2))} texto="Recomendada" color="var(--good)" alto={1} />
             </div>
             <input type="range" className="cz-range cz-grande" min={0} max={topeRenta} step={0.5} value={Math.min(renta, topeRenta)}
               onChange={(ev) => set({ rentaM2: Number(ev.target.value) })} aria-label="Renta por m² que quiere probar" />
             <div className="legend" style={{ marginTop: 10, flexWrap: 'wrap' }}>
-              <span><i style={{ background: '#b3261e' }} />Equilibrio: {dinero((a.rentaEquilibrioM2), 2)} (se paga todo justo)</span>
+              <span><i style={{ background: '#A32017' }} />Equilibrio: {dinero((a.rentaEquilibrioM2), 2)} (se paga todo justo)</span>
               <span><i style={{ background: 'var(--good)' }} />Recomendada: {dinero((rec.rentaRecomendadaM2), 2)}</span>
               {mercado && <span><i style={{ background: '#d9c9a8' }} />Mercado de la zona: {dinero((mercado.minM2), 2)} a {dinero((mercado.maxM2), 2)}</span>}
             </div>
@@ -149,7 +149,7 @@ export function Negocio({ p, precioOriginal, monedaOriginal, e, set, fin, dinero
                   <thead><tr><th>Año</th><th>Intereses</th><th>Capital</th><th>Cuota</th><th>Renta</th><th>Gastos</th><th>Flujo</th></tr></thead>
                   <tbody>{a.porAnio.map((y) => (
                     <tr key={y.anio}><td>{y.anio}</td><td>{dinero(y.interes)}</td><td>{dinero(y.capital)}</td><td>{dinero(y.cuota)}</td><td>{dinero(y.renta)}</td><td>{dinero(y.gastos)}</td>
-                      <td style={{ color: y.flujo < 0 ? '#b3261e' : 'var(--good)' }}><b>{dinero(y.flujo)}</b></td></tr>
+                      <td style={{ color: y.flujo < 0 ? '#A32017' : 'var(--good)' }}><b>{dinero(y.flujo)}</b></td></tr>
                   ))}</tbody>
                 </table>
               </div>

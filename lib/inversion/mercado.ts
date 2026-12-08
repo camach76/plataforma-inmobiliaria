@@ -86,7 +86,7 @@ export async function estudiar(id: string): Promise<void> {
     const tc = (await obtenerTipoCambio()).valor;
     const m2 = Number(p.m2_construccion);
 
-    const system = `Eres analista de mercado inmobiliario de CONSULT-US en Guatemala. Buscas en portales públicos anuncios de RENTA vigentes de propiedades parecidas a una propiedad dada, para estimar cuánto se paga de renta por m². Solo búsqueda web en páginas públicas.
+    const system = `Eres analista de mercado inmobiliario de ATRIO en Guatemala. Buscas en portales públicos anuncios de RENTA vigentes de propiedades parecidas a una propiedad dada, para estimar cuánto se paga de renta por m². Solo búsqueda web en páginas públicas.
 
 Reglas estrictas:
 - Solo anuncios de RENTA (no venta), vigentes, de una propiedad individual (no listas de resultados).

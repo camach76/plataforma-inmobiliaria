@@ -35,7 +35,7 @@ export default async function EstudioRenta({ params }: { params: Promise<{ id: s
             <>
               <div className="box" style={{ marginBottom: 16 }}>
                 <div><b>Estado:</b> {e.estado === 'listo' ? 'Listo' : e.estado === 'en curso' ? 'Estudiando el mercado…' : 'Con error'} · {hace(e.creado)} · {e.busquedas} búsqueda{e.busquedas === 1 ? '' : 's'} web</div>
-                {e.error && <div style={{ color: '#b3261e', marginTop: 6 }}>{e.error}</div>}
+                {e.error && <div style={{ color: '#A32017', marginTop: 6 }}>{e.error}</div>}
                 {e.estado === 'listo' && (
                   <div style={{ marginTop: 8 }}>
                     {e.medianaM2Usd != null

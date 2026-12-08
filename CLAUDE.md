@@ -1,4 +1,4 @@
-# Plataforma inmobiliaria · CONSULT-US Propiedades
+# Plataforma inmobiliaria · ATRIO Bienes Raíces
 
 Plataforma web para propiedades de alto valor en Guatemala. Conecta propietarios que venden o rentan con compradores, y mide qué tanto encaja cada propiedad con cada comprador con el **Índice de Sintonía** (0 a 100). El dueño del proyecto es Camach. No es programador: explícale en español sencillo qué hiciste y qué tiene que hacer él, paso a paso.
 
@@ -27,7 +27,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 ANTHROPIC_API_KEY=
 NEXT_PUBLIC_WHATSAPP_EMPRESA=502XXXXXXXX
-NEXT_PUBLIC_MARCA=CONSULT-US
+NEXT_PUBLIC_MARCA=ATRIO
 TIPO_CAMBIO=7.7
 RADAR_MAX_BUSQUEDAS_POR_COMPRADOR=5
 RADAR_MAX_COMPRADORES_POR_DIA=40

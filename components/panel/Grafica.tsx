@@ -15,8 +15,8 @@ export function Grafica({ etiquetas, series, horizontal = false, alto = 260, api
       const { Chart, BarController, BarElement, CategoryScale, LinearScale, Tooltip } = await import('chart.js');
       if (!vivo || !lienzo.current) return;
       Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
-      const ejeValor = { beginAtZero: true, stacked: apilada, ticks: { precision: 0, callback: formato ? (v: string | number) => formato(Number(v)) : undefined, color: '#6b7380', font: { size: 12 } }, grid: { color: '#efeae1' }, border: { display: false } };
-      const ejeCat = { stacked: apilada, ticks: { color: '#6b7380', font: { size: 12 } }, grid: { display: false }, border: { color: '#e6e0d5' } };
+      const ejeValor = { beginAtZero: true, stacked: apilada, ticks: { precision: 0, callback: formato ? (v: string | number) => formato(Number(v)) : undefined, color: '#4A5A57', font: { size: 12 } }, grid: { color: '#E6E1D7' }, border: { display: false } };
+      const ejeCat = { stacked: apilada, ticks: { color: '#4A5A57', font: { size: 12 } }, grid: { display: false }, border: { color: '#DCD6CA' } };
       grafica = new Chart(lienzo.current, {
         type: 'bar',
         data: {
@@ -29,7 +29,7 @@ export function Grafica({ etiquetas, series, horizontal = false, alto = 260, api
         options: {
           indexAxis: horizontal ? 'y' : 'x', responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { display: false }, tooltip: { callbacks: formato ? { label: (c: { dataset: { label?: string }; parsed: { x: number | null; y: number | null } }) => `${c.dataset.label}: ${formato(Number((horizontal ? c.parsed.x : c.parsed.y) ?? 0))}` } : undefined, backgroundColor: '#14202e', padding: 10, cornerRadius: 8, boxPadding: 4 } },
+          plugins: { legend: { display: false }, tooltip: { callbacks: formato ? { label: (c: { dataset: { label?: string }; parsed: { x: number | null; y: number | null } }) => `${c.dataset.label}: ${formato(Number((horizontal ? c.parsed.x : c.parsed.y) ?? 0))}` } : undefined, backgroundColor: '#1C2321', padding: 10, cornerRadius: 8, boxPadding: 4 } },
           scales: horizontal ? { x: ejeValor, y: ejeCat } : { x: ejeCat, y: ejeValor },
         },
       });

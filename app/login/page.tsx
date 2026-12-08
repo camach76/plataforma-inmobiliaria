@@ -13,8 +13,10 @@ export default async function Login() {
     <>
       <Encabezado />
       <div className="login">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/atrio-logo-principal.svg" alt="ATRIO" />
         <div className="eyebrow">Panel interno</div>
-        <h2 className="serif" style={{ fontWeight: 500, fontSize: 30, margin: '6px 0 0' }}>Bienvenido</h2>
+        <h2 className="serif" style={{ fontSize: 26, margin: '6px 0 0' }}>Bienvenido</h2>
         <FormLogin />
       </div>
     </>
