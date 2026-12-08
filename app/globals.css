@@ -260,3 +260,16 @@ a.card{text-decoration:none}
 .ficha-top{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.94);border-bottom:1px solid var(--line)}
 .ficha-top .wrap{display:flex;align-items:center;height:60px;gap:12px}
 .aviso-ej{background:var(--brass-soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:14px;color:var(--ink-2)}
+
+/* Cotizador */
+.cz-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}
+.cz-res{display:flex;flex-direction:column;gap:16px;position:sticky;top:90px}
+.cz-hero{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cz-hero .eyebrow,.cz-hero .muted{color:#c9d1dc}
+.cz-big{font-family:var(--serif);font-size:52px;font-weight:600;line-height:1.05;margin:6px 0 2px}
+.cz-sep{height:1px;background:rgba(255,255,255,.18);margin:16px 0}
+.cz-acciones{display:flex;gap:10px;flex-wrap:wrap}
+.cz-range{width:100%;margin:8px 0 2px;accent-color:var(--brass)}
+.cz-scroll{overflow-x:auto}
+.cz-scroll table.data{min-width:560px}
+@media (max-width:900px){.cz-grid{grid-template-columns:1fr}.cz-res{position:static}.cz-big{font-size:42px}}
