@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Anillo } from '@/components/Anillo';
@@ -8,10 +9,10 @@ import { Filtros } from '@/components/Filtros';
 import { NotaCambio } from '@/components/Moneda';
 import { Pie } from '@/components/Pie';
 import { Tarjeta } from '@/components/Tarjeta';
-import { Volcanes } from '@/components/Volcanes';
 import { LEMA } from '@/lib/formato';
 import { aMoneda, convertir } from '@/lib/moneda';
 import { type PropiedadPublica, listarPublicas } from '@/lib/propiedades';
+import { conteoSintonia } from '@/lib/sintonia-conteo';
 import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,7 @@ export default async function Portada({ searchParams }: { searchParams: Params }
   const f = { op: un('op'), tipo: un('tipo'), zona: un('zona'), dorm: un('dorm'), max: un('max'), mon: un('mon') === 'US$' ? 'US$' as const : 'Q' as const };
   const catalogo = Boolean(f.op || f.tipo || f.zona || f.dorm || f.max || un('ver'));
   const tc = (await obtenerTipoCambio()).valor;
+  const conteo = await conteoSintonia();
 
   let todas: PropiedadPublica[] = [];
   let error = '';
@@ -74,11 +76,13 @@ export default async function Portada({ searchParams }: { searchParams: Params }
       <Encabezado transparente />
 
       <section className="portada">
-        <Volcanes />
+        <Image className="portada-foto" src="/portada/portada-volcanes.webp" alt="Volcán de Fuego en erupción junto al Acatenango, Guatemala" width={1600} height={900} priority sizes="100vw" />
+        <div className="portada-velo" aria-hidden="true" />
+        <div className="portada-velo-inf" aria-hidden="true" />
         <div className="portada-in">
           <span className="etiqueta">{LEMA.replace(/\.$/, '')}</span>
-          <h1>La casa que encaja con su vida, no solo con su presupuesto.</h1>
-          <p className="sub">Comparamos su forma de vivir con cada propiedad, la nuestra y la del mercado, y le mostramos su índice de Sintonía.</p>
+          <h1><span className="solo-pc">La casa que encaja con su vida, no solo con su presupuesto.</span><span className="solo-cel">La casa que encaja con su vida.</span></h1>
+          <p className="sub"><span className="solo-pc">Comparamos su forma de vivir con cada propiedad, la nuestra y la del mercado, y le mostramos su índice de Sintonía.</span><span className="solo-cel">Le mostramos qué tanto encaja cada propiedad con su forma de vivir.</span></p>
           <Buscador tipos={unicos('tipo')} />
         </div>
       </section>
@@ -134,7 +138,7 @@ export default async function Portada({ searchParams }: { searchParams: Params }
               </Suspense>
               <NotaCambio monedas={[...new Set(lista.map((p) => aMoneda(p.moneda)))]} />
               {lista.length ? (
-                <div className="grid" style={{ marginTop: 16 }}>{lista.map((p) => <Tarjeta key={p.id} p={p} />)}</div>
+                <div className="grid" style={{ marginTop: 16 }}>{lista.map((p) => <Tarjeta key={p.id} p={p} sintonias={conteo[p.id]} />)}</div>
               ) : (
                 <div className="empty">
                   <h3>No hay propiedades con esos filtros</h3>
@@ -152,7 +156,7 @@ export default async function Portada({ searchParams }: { searchParams: Params }
                 <Link className="ver" href="/?ver=todas#propiedades">Ver todas las propiedades</Link>
               </div>
               {destacadas.length ? (
-                <div className="grid" style={{ paddingBottom: 0 }}>{destacadas.map((p) => <Tarjeta key={p.id} p={p} />)}</div>
+                <div className="grid" style={{ paddingBottom: 0 }}>{destacadas.map((p) => <Tarjeta key={p.id} p={p} sintonias={conteo[p.id]} />)}</div>
               ) : (
                 <div className="empty"><h3>Pronto verá aquí nuestras propiedades</h3>Deje su perfil y le avisamos cuando aparezca una con alta Sintonía.</div>
               )}

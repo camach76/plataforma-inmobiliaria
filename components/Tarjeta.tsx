@@ -15,7 +15,7 @@ export function Especificaciones({ p }: { p: PropiedadPublica }) {
   );
 }
 
-export function Tarjeta({ p }: { p: PropiedadPublica }) {
+export function Tarjeta({ p, sintonias = 0 }: { p: PropiedadPublica; sintonias?: number }) {
   const nueva = Date.now() - new Date(p.fecha).getTime() < 7 * 864e5;
   return (
     <Link className="card" href={`/propiedad/${p.id}`}>
@@ -24,6 +24,7 @@ export function Tarjeta({ p }: { p: PropiedadPublica }) {
         <div className="badges">
           {p.esEjemplo && <span className="badge ej">Ejemplo</span>}
           {nueva && !p.esEjemplo && <span className="badge">Nueva</span>}
+          {sintonias >= 2 && <span className="badge hot">{sintonias} compradores en sintonía</span>}
           {p.operacion === 'Rentar' && <span className="badge">En renta</span>}
         </div>
       </div>

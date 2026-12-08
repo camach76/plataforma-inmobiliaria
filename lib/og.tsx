@@ -11,3 +11,9 @@ export async function logoDato(nombre: 'atrio-logo-horizontal-oscuro.svg' | 'atr
 }
 
 export const OG = { jade: '#0F3D3E', champan: '#C59B6D', marfil: '#F7F5F0' };
+
+/** La foto de la portada como dato embebido (JPG: next/og no lee WebP). */
+export async function fotoPortadaDato(): Promise<string> {
+  const jpg = await readFile(path.join(process.cwd(), 'public', 'portada', 'portada-volcanes.jpg'));
+  return `data:image/jpeg;base64,${jpg.toString('base64')}`;
+}

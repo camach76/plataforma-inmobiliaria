@@ -10,6 +10,7 @@ import { Pie } from '@/components/Pie';
 import { Monto, NotaCambio, PrecioPropiedad } from '@/components/Moneda';
 import { enlaceWhatsApp, numero } from '@/lib/formato';
 import { aMoneda } from '@/lib/moneda';
+import { conteoSintonia } from '@/lib/sintonia-conteo';
 import { obtenerPublica, precioTexto, tituloDe } from '@/lib/propiedades';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,7 @@ export default async function Ficha({ params }: Props) {
   const { id } = await params;
   const p = await obtenerPublica(id);
   if (!p) notFound();
+  const conteo = await conteoSintonia();
 
   const h = await headers();
   const host = h.get('x-forwarded-host') ?? h.get('host');
@@ -75,6 +77,7 @@ export default async function Ficha({ params }: Props) {
               <div className="tags">
                 <span className="tag">{operacionTxt}</span>
                 {p.esEjemplo && <span className="tag osc">Ejemplo</span>}
+                {(conteo[p.id] ?? 0) >= 2 && <span className="tag osc">{conteo[p.id]} compradores en sintonía</span>}
               </div>
               <h1>{tituloDe(p)}</h1>
               <div className="ubic">{ubicacion}</div>
