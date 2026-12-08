@@ -1,0 +1,41 @@
+'use client';
+import { useEffect, useRef } from 'react';
+
+type Serie = { label: string; data: number[]; color: string };
+
+/** Gráfica de barras con Chart.js (mismo estilo de la demo). */
+export function Grafica({ etiquetas, series, horizontal = false, alto = 260 }:
+  { etiquetas: string[]; series: Serie[]; horizontal?: boolean; alto?: number }) {
+  const lienzo = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    let grafica: import('chart.js').Chart | undefined;
+    let vivo = true;
+    (async () => {
+      const { Chart, BarController, BarElement, CategoryScale, LinearScale, Tooltip } = await import('chart.js');
+      if (!vivo || !lienzo.current) return;
+      Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
+      const ejeValor = { beginAtZero: true, ticks: { precision: 0, color: '#6b7380', font: { size: 12 } }, grid: { color: '#efeae1' }, border: { display: false } };
+      const ejeCat = { ticks: { color: '#6b7380', font: { size: 12 } }, grid: { display: false }, border: { color: '#e6e0d5' } };
+      grafica = new Chart(lienzo.current, {
+        type: 'bar',
+        data: {
+          labels: etiquetas,
+          datasets: series.map((s) => ({
+            label: s.label, data: s.data, backgroundColor: s.color, borderRadius: 4, borderSkipped: 'start' as const,
+            borderColor: '#ffffff', borderWidth: 2, barPercentage: 0.8, categoryPercentage: 0.62, maxBarThickness: 22,
+          })),
+        },
+        options: {
+          indexAxis: horizontal ? 'y' : 'x', responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: '#14202e', padding: 10, cornerRadius: 8, boxPadding: 4 } },
+          scales: horizontal ? { x: ejeValor, y: ejeCat } : { x: ejeCat, y: ejeValor },
+        },
+      });
+    })();
+    return () => { vivo = false; grafica?.destroy(); };
+  }, [etiquetas, series, horizontal]);
+
+  return <div className="chart-wrap" style={{ height: alto }}><canvas ref={lienzo} role="img" aria-label={series.map((s) => s.label).join(' y ')} /></div>;
+}

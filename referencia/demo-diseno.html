@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propiedades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#14202e; --ink-2:#2b3a4c; --muted:#6b7380; --line:#e6e0d5; --line-2:#efeae1;
+  --paper:#f7f4ee; --card:#ffffff; --brass:#a8834d; --brass-soft:#f3ead9;
+  --good:#2f6f5e; --good-soft:#e3efe9; --warn:#9a6a12; --warn-soft:#f8eed8;
+  --gray-soft:#eceae5; --series-1:#257de0; --series-2:#f47230;
+  --serif:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --sans:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.serif{font-family:var(--serif)}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:500;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--ink-2)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.brass{background:var(--brass);border-color:var(--brass)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;background:var(--card)}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+
+/* Encabezado */
+.top{position:sticky;top:0;z-index:20;background:rgba(247,244,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:24px;height:68px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand b{font-family:var(--sans);font-weight:600;letter-spacing:.22em;font-size:14px}
+.brand span{font-family:var(--serif);font-size:19px;color:var(--brass);font-style:italic}
+.top nav{margin-left:auto;display:flex;gap:10px;align-items:center}
+
+/* Catálogo */
+.hero{padding:64px 0 36px;display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:end}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(38px,5vw,62px);line-height:1.02;margin:12px 0 18px;letter-spacing:-.01em}
+.hero p.lead{font-size:17px;color:var(--ink-2);max-width:540px;margin:0}
+.sintonia-card{background:var(--ink);color:#fff;border-radius:16px;padding:26px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.sintonia-card h3{font-family:var(--serif);font-weight:500;font-size:26px;margin:0 0 6px}
+.sintonia-card p{margin:0 0 14px;color:#c9d0d8;font-size:14px}
+.sintonia-card .btn{background:var(--brass);border-color:var(--brass)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0 28px}
+.filters label{display:flex;flex-direction:column;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:2px 10px;border-right:1px solid var(--line-2);flex:1;min-width:140px}
+.filters label:last-of-type{border-right:0}
+.filters select,.filters input{border:0;background:transparent;font-size:15px;padding:4px 0;outline:none;text-transform:none;letter-spacing:0;color:var(--ink)}
+.count-line{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.count-line h2{font-family:var(--serif);font-weight:500;font-size:28px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px;padding-bottom:72px}
+.card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .18s ease, box-shadow .18s ease;text-align:left;padding:0}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px -18px rgba(20,32,46,.35)}
+.card .img{aspect-ratio:4/3;position:relative;overflow:hidden;background:var(--gray-soft)}
+.card .img img{width:100%;height:100%;object-fit:cover;display:block}
+.badges{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.94);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:500;display:inline-flex;gap:5px;align-items:center}
+.badge.hot{background:var(--ink);color:#fff}
+.card .body{padding:16px 18px 18px}
+.card .title{font-family:var(--serif);font-size:23px;line-height:1.15;margin:4px 0 8px;font-weight:600}
+.price{font-family:var(--serif);font-size:26px;font-weight:600}
+.price small{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400}
+.specs{display:flex;gap:14px;color:var(--ink-2);font-size:13.5px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+.specs span{display:inline-flex;gap:5px;align-items:center}
+.specs svg{width:16px;height:16px;stroke:var(--muted)}
+.empty{padding:80px 0;text-align:center;color:var(--muted)}
+.empty h3{font-family:var(--serif);font-size:28px;color:var(--ink);font-weight:500;margin:0 0 6px}
+
+/* Placeholder de foto */
+.ph{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.ph svg{width:72%;height:auto;opacity:.55}
+.ph-0{background:linear-gradient(160deg,#e9e1d2,#cdbfa6)}
+.ph-1{background:linear-gradient(160deg,#dfe5e3,#aebfba)}
+.ph-2{background:linear-gradient(160deg,#e4e2ea,#b9b5c9)}
+.ph-3{background:linear-gradient(160deg,#ece3dc,#c9ae9c)}
+
+/* Ficha */
+.overlay{position:fixed;inset:0;background:var(--paper);z-index:50;overflow:auto;animation:sube .22s ease}
+@keyframes sube{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;padding:28px 0 80px}
+.ficha>div{min-width:0}
+.gallery .main{aspect-ratio:16/10;border-radius:14px;overflow:hidden;position:relative;background:var(--gray-soft)}
+.gallery .main img{width:100%;height:100%;object-fit:cover}
+.gallery .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;font-size:20px}
+.gallery .prev{left:14px}.gallery .next{right:14px}
+.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:0 0 92px;height:66px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:var(--gray-soft)}
+.thumbs button.on{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.ficha h1{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1.05;margin:22px 0 4px}
+.keyfacts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;background:var(--card);margin:22px 0}
+.keyfacts div{padding:14px 16px;border-right:1px solid var(--line-2)}
+.keyfacts div:last-child{border-right:0}
+.keyfacts b{display:block;font-family:var(--serif);font-size:28px;font-weight:600;line-height:1}
+.keyfacts span{font-size:12.5px;color:var(--muted)}
+.section{margin:30px 0}
+.section h3{font-family:var(--serif);font-weight:500;font-size:24px;margin:0 0 12px}
+.quote{font-family:var(--serif);font-size:22px;line-height:1.35;border-left:3px solid var(--brass);padding:4px 0 4px 18px;margin:0;color:var(--ink-2);font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tech{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tech td{padding:11px 16px;border-bottom:1px solid var(--line-2)}
+.tech tr:last-child td{border-bottom:0}
+.tech td:first-child{color:var(--muted);width:45%}
+.side{position:sticky;top:90px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.side .btn{width:100%;justify-content:center;margin-top:10px}
+.side .note{font-size:12.5px;color:var(--muted);margin-top:14px}
+.close{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.94);border-bottom:1px solid var(--line)}
+.close .wrap{display:flex;align-items:center;height:60px;gap:12px}
+
+/* Panel */
+.panel-top .wrap{height:64px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 26px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:12px 16px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi .v{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.05;margin:6px 0 2px}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.box h3{font-size:15px;font-weight:600;margin:0}
+.box .sub{font-size:13px;color:var(--muted);margin:2px 0 14px}
+.legend{display:flex;gap:16px;font-size:13px;margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart-wrap{position:relative;height:260px}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2);align-items:center;font-size:14px}
+.feed li:last-child{border-bottom:0}
+.dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.dot.in{background:var(--good-soft);color:var(--good)}
+.dot.out{background:var(--brass-soft);color:var(--brass)}
+.dot.buy{background:#e4ecf8;color:#1f5fae}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input{border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);min-width:240px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+table.data{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+table.data th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+table.data td{padding:12px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+table.data tr.row{cursor:pointer}
+table.data tr.row:hover td{background:#fcfbf8}
+table.data tr.det td{background:#faf8f3}
+.th-img{width:64px;height:48px;border-radius:7px;overflow:hidden;background:var(--gray-soft)}
+.th-img img,.th-img .ph{width:100%;height:100%;object-fit:cover}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-pub{background:var(--good-soft);color:var(--good)}
+.st-esp{background:var(--warn-soft);color:var(--warn)}
+.st-off{background:var(--gray-soft);color:#5d636b}
+.st-done{background:#e4e9f0;color:var(--ink)}
+select.st{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card);font-size:13px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pairs{display:grid;gap:10px}
+.pair{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.pair .t{font-weight:500}
+.pair .x{font-size:13px;color:var(--muted);margin-top:2px}
+.ring text{font-family:var(--sans);font-weight:600}
+.login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px;text-align:center}
+.login input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:18px 0 10px;font-size:16px;text-align:center;letter-spacing:.2em}
+.err{color:#b3261e;font-size:13px;min-height:18px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:90}
+.datatoggle{font-size:12.5px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;margin-top:8px}
+.mini{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.mini td,.mini th{padding:5px 8px;border-bottom:1px solid var(--line-2);text-align:right}
+.mini td:first-child,.mini th:first-child{text-align:left}
+
+/* Subir fotos */
+.upload{max-width:760px;margin:40px auto 80px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px}
+.upload h1{font-family:var(--serif);font-weight:500;font-size:38px;line-height:1.1;margin:8px 0 10px}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:38px;text-align:center;margin:22px 0;cursor:pointer;transition:border-color .15s, background .15s}
+.drop.on,.drop:hover{border-color:var(--brass);background:#fcf9f3}
+.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.previews div{aspect-ratio:1;border-radius:9px;overflow:hidden;position:relative;background:var(--gray-soft)}
+.previews img{width:100%;height:100%;object-fit:cover}
+.previews .ok:after{content:"✓";position:absolute;right:6px;bottom:6px;background:var(--good);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px}
+.bar{height:6px;background:var(--line-2);border-radius:6px;overflow:hidden;margin:16px 0 6px}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.tips div{background:var(--paper);border-radius:10px;padding:12px;font-size:13px}
+
+/* Formularios */
+.wiz{max-width:860px;margin:0 auto;padding:40px 28px 90px}
+.wiz-head h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,4.4vw,48px);line-height:1.05;margin:8px 0 8px}
+.wiz-head p{margin:0;max-width:640px}
+.steps{display:flex;gap:6px;margin:22px 0 18px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--brass)}.steps i.done{background:var(--ink)}
+.wiz-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px}
+.wiz-card h2{font-family:var(--serif);font-weight:500;font-size:28px;margin:0 0 18px}
+.fields{display:flex;flex-wrap:wrap;gap:22px 18px}
+.field{flex:1 1 100%;min-width:0}
+.field.half{flex:1 1 calc(50% - 9px)}.field.third{flex:1 1 calc(33.33% - 12px)}
+.lbl{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+.req{color:var(--brass)}
+.hint{font-size:13px;color:var(--muted);margin-bottom:8px}
+.inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;background:#fff;outline:none;margin-top:4px}
+.inp:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,32,46,.08)}
+textarea.inp{resize:vertical;font-family:var(--sans)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer;min-height:40px;transition:background .12s,border-color .12s}
+.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill.sm{padding:6px 12px;font-size:13px;min-height:34px}
+.pill.dot{width:44px;padding:0;justify-content:center}
+.scale{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.scale span{font-size:12.5px;color:var(--muted)}
+.gridq{display:grid;gap:4px;margin-top:6px}
+.gr{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line-2)}
+.gr .pills{margin-top:0}
+.field.bad .lbl{color:#b3261e}
+.field.bad .inp,.field.bad .pills .pill{border-color:#e3a19c}
+.wiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:20px;border-top:1px solid var(--line-2)}
+.previews div{position:relative}
+.quitar{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(20,32,46,.8);color:#fff;cursor:pointer;line-height:1}
+.res-list{display:grid;gap:12px}
+.res{display:grid;grid-template-columns:150px 1fr auto;gap:18px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.res:hover{border-color:var(--ink)}
+.res-img{aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:var(--gray-soft)}
+.res-img img{width:100%;height:100%;object-fit:cover}
+.res .t{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.15;margin:2px 0}
+.res .x{font-size:13px;color:var(--muted);margin-top:4px}
+.res-ring{display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--muted);padding-right:6px}
+.okbox{margin-top:22px;padding:20px;border-radius:12px;background:var(--good-soft)}
+@media (max-width:700px){
+  .wiz{padding:24px 16px 90px}.wiz-card{padding:20px}
+  .field.half,.field.third{flex:1 1 100%}
+  .gr{grid-template-columns:1fr}
+  .res{grid-template-columns:96px 1fr}.res-ring{grid-column:1/-1;flex-direction:row;gap:8px}
+}
+
+.demo{position:fixed;bottom:16px;right:16px;z-index:80;background:var(--ink);color:#fff;border-radius:999px;padding:6px 6px 6px 16px;display:flex;gap:6px;align-items:center;font-size:12.5px;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.demo button{border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:12.5px}
+.demo button.on{background:var(--brass)}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;padding-top:36px}
+  .ficha{grid-template-columns:1fr}
+  .side{position:static}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .two{grid-template-columns:1fr}
+  .keyfacts{grid-template-columns:repeat(2,1fr)}
+  .keyfacts div:nth-child(2){border-right:0}
+  .tips{grid-template-columns:1fr}
+  .wrap{padding:0 18px}
+  .hide-m{display:none}
+  .demo{left:16px;right:16px;justify-content:center;flex-wrap:wrap}
+  .brand span{display:none}
+  .brand b{letter-spacing:.14em;font-size:13px}
+  .top .wrap{gap:12px}
+  .top nav .btn{padding:8px 13px;font-size:13px}
+  .filters label{border-right:0;min-width:44%}
+}
+</style>
+</head>
+<body>
+<script type="application/json" id="ini"><?!= inicial ?></script>
+<div id="app"></div>
+<div id="demo" class="demo hidden"></div>
+
+<script>
+/* ================================================================== */
+/* Arranque                                                            */
+/* ================================================================== */
+var INI = { vista: 'catalogo', id: '', urlApp: '', marca: 'CONSULT-US',
+  lema: 'Propiedades de alto valor en Guatemala', whatsapp: '50200000000' };
+var DEMO = false;
+try { INI = Object.assign(INI, JSON.parse(document.getElementById('ini').textContent)); }
+catch (e) { DEMO = true; }
+if (!(window.google && google.script && google.script.run)) DEMO = true;
+if (DEMO) {
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('v')) INI.vista = qs.get('v');
+  if (qs.get('id')) INI.id = qs.get('id');
+}
+
+var S = { catalogo: null, panel: null, filtros: {}, tab: 'resumen', charts: {}, abierto: {} };
+
+function api(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (DEMO) {
+    return new Promise(function (ok, ko) {
+      setTimeout(function () {
+        try { ok(DEMO_API[fn].apply(null, args)); } catch (e) { ko(e); }
+      }, 250);
+    });
+  }
+  return new Promise(function (ok, ko) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(ko);
+    r[fn].apply(r, args);
+  });
+}
+
+/* ================================================================== */
+/* Utilidades                                                          */
+/* ================================================================== */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function $(sel, el) { return (el || document).querySelector(sel); }
+function $all(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+function n(x) { return x == null || x === '' ? '' : Number(x).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+function dinero(m, x) { return x == null ? 'Consultar' : m + ' ' + n(x); }
+function corto(q) {
+  if (q == null) return '—';
+  if (q >= 1e6) return 'Q ' + (q / 1e6).toFixed(q >= 1e8 ? 0 : 1) + ' M';
+  if (q >= 1e3) return 'Q ' + Math.round(q / 1e3) + ' mil';
+  return 'Q ' + n(q);
+}
+function hace(iso) {
+  if (!iso) return '';
+  var s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 3600) return 'hace ' + Math.max(1, Math.round(s / 60)) + ' min';
+  if (s < 86400) return 'hace ' + Math.round(s / 3600) + ' h';
+  var d = Math.round(s / 86400);
+  return d === 1 ? 'ayer' : 'hace ' + d + ' días';
+}
+function fecha(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('es-GT', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function toast(t) {
+  var d = document.createElement('div');
+  d.className = 'toast'; d.textContent = t;
+  document.body.appendChild(d);
+  setTimeout(function () { d.remove(); }, 2400);
+}
+function copiar(t) {
+  try { navigator.clipboard.writeText(t).then(function () { toast('Link copiado'); }); }
+  catch (e) { prompt('Copie el link:', t); }
+}
+function wa(tel, texto) {
+  return 'https://wa.me/' + String(tel || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(texto || '');
+}
+function hash(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+function fotoURL(id, w) {
+  if (!id || id.indexOf('ph:') === 0) return null;
+  if (id.indexOf('data:') === 0) return id;
+  return DEMO ? null : 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 1200);
+}
+var CASITA = '<svg viewBox="0 0 200 120" fill="none" stroke="#14202e" stroke-width="1.4"><path d="M10 118h180M30 118V62l50-36 50 36v56M130 118V74h40v44M44 118V84h22v34M94 70h24v20H94zM80 26v-14h12v22"/><path d="M130 74l20-16 20 16"/></svg>';
+function foto(p, i, w) {
+  var id = p.fotos && p.fotos[i || 0];
+  var u = id ? fotoURL(id, w) : null;
+  if (u) return '<img loading="lazy" src="' + u + '" alt="' + esc(p.tipo + ' en ' + p.zona) + '">';
+  return '<div class="ph ph-' + (hash(p.id + (i || 0)) % 4) + '">' + CASITA + '</div>';
+}
+function titulo(p) { return p.tipo + (p.condominio ? ' · ' + p.condominio : ''); }
+function precioTxt(p) { return dinero(p.moneda, p.precio) + (p.operacion === 'Rentar' ? ' / mes' : ''); }
+function ring(score, size) {
+  size = size || 52;
+  var r = size / 2 - 4, c = 2 * Math.PI * r, col = score >= 75 ? 'var(--good)' : 'var(--brass)';
+  return '<svg class="ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="4"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" ' +
+    'stroke-dasharray="' + (c * score / 100) + ' ' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+    '<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="' + Math.round(size * 0.27) + '" fill="currentColor">' + score + '</text></svg>';
+}
+var IC = {
+  cama: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 14h18M7 9V6h10v3"/></svg>',
+  bano: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 12h16v3a4 4 0 01-4 4H8a4 4 0 01-4-4v-3zM6 12V6a2 2 0 014 0"/></svg>',
+  auto: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M7 16v2M17 16v2M5 11h14"/></svg>',
+  m2: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 4h16v16H4zM4 9h5V4"/></svg>'
+};
+function specs(p) {
+  var o = [];
+  if (p.dormitorios != null) o.push('<span>' + IC.cama + p.dormitorios + ' dorm.</span>');
+  if (p.banos != null) o.push('<span>' + IC.bano + p.banos + ' baños</span>');
+  if (p.parqueos != null) o.push('<span>' + IC.auto + p.parqueos + ' parq.</span>');
+  if (p.m2c != null) o.push('<span>' + IC.m2 + n(p.m2c) + ' m²</span>');
+  return '<div class="specs">' + o.join('') + '</div>';
+}
+function statusCls(e) {
+  return { 'Publicada': 'st-pub', 'Esperando fotos': 'st-esp', 'Pausada': 'st-off', 'Retirada': 'st-off',
+    'Vendida': 'st-done', 'Rentada': 'st-done', 'Activo': 'st-pub', 'En negociación': 'st-esp',
+    'Compró / rentó': 'st-done', 'Inactivo': 'st-off' }[e] || 'st-off';
+}
+function header(extra) {
+  return '<header class="top"><div class="wrap">' +
+    '<a class="brand" href="' + (INI.urlApp || '#') + '" onclick="if(DEMO){go(\'catalogo\');return false}"><b>' + esc(INI.marca) + '</b><span>Propiedades</span></a>' +
+    '<nav>' + (extra || '') + '</nav></div></header>';
+}
+
+/* ================================================================== */
+/* Catálogo                                                            */
+/* ================================================================== */
+function verCatalogo() {
+  S.catalogo = null;
+  $('#app').innerHTML = header() + '<div class="wrap"><div class="empty">Cargando propiedades…</div></div>';
+  api('apiCatalogo').then(function (d) {
+    S.catalogo = d;
+    pintarCatalogo();
+    if (INI.id) { var p = d.propiedades.find(function (x) { return x.id === INI.id; }); if (p) abrirFicha(p.id); }
+  }).catch(function (e) {
+    $('#app').innerHTML = header() + '<div class="wrap"><div class="empty"><h3>No pudimos cargar las propiedades</h3>' + esc(e.message || e) + '</div></div>';
+  });
+}
+
+function opciones(lista, actual, todos) {
+  return '<option value="">' + todos + '</option>' + lista.map(function (x) {
+    return '<option' + (x === actual ? ' selected' : '') + '>' + esc(x) + '</option>';
+  }).join('');
+}
+
+function opcionesVal(pares, actual, todos) {
+  return '<option value="">' + todos + '</option>' + pares.map(function (x) {
+    return '<option value="' + esc(x[0]) + '"' + (x[0] === actual ? ' selected' : '') + '>' + esc(x[1]) + '</option>';
+  }).join('');
+}
+
+function pintarCatalogo() {
+  var d = S.catalogo, f = S.filtros;
+  var uniq = function (k) { return d.propiedades.map(function (p) { return p[k]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(); };
+  var lista = d.propiedades.filter(function (p) {
+    if (f.op && p.operacion !== f.op && p.operacion !== 'Cualquiera de las dos') return false;
+    if (f.tipo && p.tipo !== f.tipo) return false;
+    if (f.zona && p.zona !== f.zona) return false;
+    if (f.dorm && (p.dormitorios || 0) < Number(f.dorm)) return false;
+    if (f.max && p.precioQ > Number(f.max)) return false;
+    return true;
+  });
+  var nav = '<button class="btn ghost hide-m" onclick="go(\'vender\')">Vender mi propiedad</button>' +
+    '<button class="btn" onclick="go(\'perfil\')">Encontrar mi Sintonía</button>';
+
+  $('#app').innerHTML = header(nav) +
+    '<div class="wrap">' +
+      '<section class="hero"><div>' +
+        '<div class="eyebrow">' + esc(INI.lema) + '</div>' +
+        '<h1>Casas que encajan con su vida, no solo con su presupuesto.</h1>' +
+        '<p class="lead">Cuéntenos cómo vive y comparamos su perfil con cada propiedad, la nuestra y las del mercado. Solo le mostramos las que tienen alta Sintonía con usted.</p>' +
+      '</div>' +
+      '<div class="sintonia-card">' + ring(92, 92).replace('fill="currentColor"', 'fill="#ffffff"') +
+        '<div><h3>Índice de Sintonía</h3><p>Medimos de 0 a 100 qué tanto encaja cada casa con sus prioridades: ubicación, espacios, seguridad, presupuesto y estilo de vida.</p>' +
+        '<button class="btn" onclick="go(\'perfil\')">Crear mi perfil · 8 min</button></div>' +
+      '</div></section>' +
+      '<div class="filters">' +
+        '<label>Operación<select data-f="op">' + opcionesVal([['Vender', 'Comprar'], ['Rentar', 'Rentar']], f.op, 'Comprar o rentar') + '</select></label>' +
+        '<label>Tipo<select data-f="tipo">' + opciones(uniq('tipo'), f.tipo, 'Todos') + '</select></label>' +
+        '<label>Zona<select data-f="zona">' + opciones(uniq('zona'), f.zona, 'Todas') + '</select></label>' +
+        '<label>Dormitorios<select data-f="dorm">' + opcionesVal([1, 2, 3, 4, 5].map(function (k) { return [String(k), k + ' o más']; }), f.dorm, 'Cualquiera') + '</select></label>' +
+        '<label>Precio máximo (Q)<input data-f="max" type="number" min="0" step="50000" placeholder="Sin límite" value="' + esc(f.max || '') + '"></label>' +
+      '</div>' +
+      '<div class="count-line"><h2>' + lista.length + (lista.length === 1 ? ' propiedad' : ' propiedades') + '</h2>' +
+        '<span class="muted">Precios convertidos a quetzales para filtrar</span></div>' +
+      (lista.length ? '<div class="grid">' + lista.map(tarjeta).join('') + '</div>'
+        : '<div class="empty"><h3>No hay propiedades con esos filtros</h3>Deje su perfil y le avisamos cuando aparezca una con alta Sintonía.</div>') +
+    '</div>' + pie(d);
+
+  $all('[data-f]').forEach(function (el) {
+    el.addEventListener('change', function () { S.filtros[el.dataset.f] = el.value; pintarCatalogo(); });
+  });
+  $all('.card').forEach(function (el) { el.addEventListener('click', function () { abrirFicha(el.dataset.id); }); });
+}
+
+function tarjeta(p) {
+  var b = [];
+  if (p.fecha && (Date.now() - new Date(p.fecha)) < 7 * 864e5) b.push('<span class="badge">Nueva</span>');
+  if (p.demanda >= 2) b.push('<span class="badge hot">' + p.demanda + ' compradores en sintonía</span>');
+  if (p.operacion === 'Rentar') b.push('<span class="badge">En renta</span>');
+  return '<button class="card" data-id="' + esc(p.id) + '">' +
+    '<div class="img">' + foto(p, 0, 900) + '<div class="badges">' + b.join('') + '</div></div>' +
+    '<div class="body"><div class="eyebrow">' + esc(p.zona) + '</div>' +
+    '<div class="title">' + esc(titulo(p)) + '</div>' +
+    '<div class="price">' + esc(precioTxt(p)) + '</div>' + specs(p) + '</div></button>';
+}
+
+function pie(d) {
+  return '<footer style="border-top:1px solid var(--line);padding:36px 0;margin-top:10px"><div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center">' +
+    '<div><div class="brand"><b>' + esc(INI.marca) + '</b><span>Propiedades</span></div><div class="muted" style="font-size:13px;margin-top:6px">' + esc(INI.lema) + '</div></div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+      '<button class="btn ghost" onclick="go(\'vender\')">¿Quiere vender o rentar? Registre su propiedad</button>' +
+      '<a class="btn ghost" href="' + wa(INI.whatsapp, 'Hola, quiero información sobre sus propiedades') + '" target="_blank">WhatsApp</a>' +
+    '</div></div></footer>';
+}
+
+function abrirFicha(id) {
+  var p = S.catalogo.propiedades.find(function (x) { return x.id === id; });
+  if (!p) return;
+  var i = 0, total = Math.max(1, p.fotos.length);
+  var link = (INI.urlApp || location.href.split('?')[0]) + '?id=' + p.id;
+  var msg = 'Hola, me interesa la propiedad ' + p.id + ': ' + titulo(p) + ' en ' + p.zona + ' (' + precioTxt(p) + '). ' + link;
+  var ov = document.createElement('div');
+  ov.className = 'overlay';
+  var tech = [
+    ['Operación', p.operacion === 'Rentar' ? 'Renta' : p.operacion === 'Vender' ? 'Venta' : 'Venta o renta'],
+    ['Metros de construcción', p.m2c != null ? n(p.m2c) + ' m²' : ''],
+    ['Metros de terreno', p.m2t != null ? n(p.m2t) + ' m²' : ''],
+    ['Niveles', p.niveles], ['Año de construcción o remodelación', p.anio],
+    ['Estado', p.estadoProp], ['Medios baños', p.mediosBanos],
+    ['Amueblada', p.amueblada], ['Seguridad', p.seguridad],
+    ['Cuota de mantenimiento', p.cuota != null ? dinero(p.moneda, p.cuota) + ' / mes' : ''],
+    ['Mascotas', p.operacion === 'Rentar' ? p.mascotas : '']
+  ].filter(function (r) { return r[1] !== '' && r[1] != null; });
+
+  ov.innerHTML =
+    '<div class="close"><div class="wrap"><button class="btn ghost sm" data-x>← Volver</button>' +
+      '<span class="muted" style="font-size:13px">Código ' + esc(p.id) + '</span>' +
+      '<button class="btn ghost sm" style="margin-left:auto" data-share>Compartir</button></div></div>' +
+    '<div class="wrap"><div class="ficha"><div>' +
+      '<div class="gallery"><div class="main">' + foto(p, 0, 1800) +
+        (total > 1 ? '<button class="nav prev" aria-label="Anterior">‹</button><button class="nav next" aria-label="Siguiente">›</button>' : '') +
+      '</div>' +
+      (p.fotos.length > 1 ? '<div class="thumbs">' + p.fotos.map(function (f, k) {
+        return '<button data-k="' + k + '"' + (k === 0 ? ' class="on"' : '') + '>' + foto(p, k, 300) + '</button>'; }).join('') + '</div>' : '') +
+      '</div>' +
+      '<div class="eyebrow" style="margin-top:22px">' + esc(p.zona) + '</div>' +
+      '<h1>' + esc(titulo(p)) + '</h1>' +
+      '<div class="keyfacts">' +
+        '<div><b>' + esc(p.dormitorios != null ? p.dormitorios : '—') + '</b><span>Dormitorios</span></div>' +
+        '<div><b>' + esc(p.banos != null ? p.banos : '—') + '</b><span>Baños</span></div>' +
+        '<div><b>' + esc(p.parqueos != null ? p.parqueos : '—') + '</b><span>Parqueos</span></div>' +
+        '<div><b>' + esc(p.m2c != null ? n(p.m2c) : '—') + '</b><span>m² construcción</span></div>' +
+      '</div>' +
+      (p.descripcion ? '<div class="section"><h3>Lo que dice el propietario</h3><p class="quote">“' + esc(p.descripcion) + '”</p></div>' : '') +
+      (p.ambientes.length ? '<div class="section"><h3>Ambientes</h3><div class="chips">' + p.ambientes.map(function (a) { return '<span class="chip">' + esc(a) + '</span>'; }).join('') + '</div></div>' : '') +
+      (p.amenidades.length ? '<div class="section"><h3>Amenidades del condominio</h3><div class="chips">' + p.amenidades.map(function (a) { return '<span class="chip">' + esc(a) + '</span>'; }).join('') + '</div></div>' : '') +
+      '<div class="section"><h3>Ficha técnica</h3><table class="tech">' + tech.map(function (r) {
+        return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>' +
+    '</div>' +
+    '<aside class="side">' +
+      '<div class="eyebrow">' + (p.operacion === 'Rentar' ? 'Renta mensual' : 'Precio') + '</div>' +
+      '<div class="price" style="font-size:36px;margin:4px 0 2px">' + esc(dinero(p.moneda, p.precio)) + '</div>' +
+      (p.moneda === 'US$' && p.precioQ ? '<div class="muted" style="font-size:13px">≈ ' + esc(corto(p.precioQ)) + '</div>' : '') +
+      (p.demanda >= 2 ? '<div class="chip" style="margin-top:12px;border-color:var(--ink)">' + p.demanda + ' compradores tienen alta Sintonía con esta casa</div>' : '') +
+      '<a class="btn" style="margin-top:18px" target="_blank" href="' + wa(INI.whatsapp, msg) + '">Me interesa</a>' +
+      '<a class="btn ghost" target="_blank" href="' + wa(INI.whatsapp, 'Hola, quiero agendar una visita a la propiedad ' + p.id + '. ' + link) + '">Agendar visita</a>' +
+      '<button class="btn brass" data-perfil>Conocer mi Sintonía</button>' +
+      '<div class="note">La dirección exacta se comparte al confirmar la visita. Las visitas se coordinan con compradores precalificados.</div>' +
+    '</aside></div></div>';
+
+  document.body.appendChild(ov);
+  document.body.style.overflow = 'hidden';
+  function mostrar(k) {
+    i = (k + total) % total;
+    $('.main', ov).querySelector('img,.ph').outerHTML = foto(p, i, 1800);
+    $all('.thumbs button', ov).forEach(function (b, j) { b.classList.toggle('on', j === i); });
+  }
+  ov.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    if (t.hasAttribute('data-x')) { ov.remove(); document.body.style.overflow = ''; }
+    else if (t.hasAttribute('data-perfil')) go('perfil');
+    else if (t.hasAttribute('data-share')) copiar(link);
+    else if (t.classList.contains('prev')) mostrar(i - 1);
+    else if (t.classList.contains('next')) mostrar(i + 1);
+    else if (t.dataset.k != null) mostrar(Number(t.dataset.k));
+  });
+}
+
+/* ================================================================== */
+/* Panel                                                               */
+/* ================================================================== */
+function claveGuardada() { try { return sessionStorage.getItem('clavePanel') || ''; } catch (e) { return ''; } }
+function guardarClave(k) { try { sessionStorage.setItem('clavePanel', k); } catch (e) {} }
+
+function verPanel() {
+  var k = claveGuardada() || (DEMO ? 'demo' : '');
+  if (!k) return pedirClave('');
+  cargarPanel(k);
+}
+
+function pedirClave(error) {
+  $('#app').innerHTML = header() +
+    '<div class="login"><div class="eyebrow">Panel interno</div>' +
+    '<h2 class="serif" style="font-weight:500;font-size:30px;margin:6px 0 0">Bienvenido</h2>' +
+    '<input id="k" type="password" placeholder="Clave" autofocus>' +
+    '<div class="err">' + esc(error) + '</div>' +
+    '<button class="btn" style="width:100%;justify-content:center" id="entrar">Entrar</button></div>';
+  var go = function () { var k = $('#k').value.trim(); if (k) cargarPanel(k); };
+  $('#entrar').onclick = go;
+  $('#k').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+}
+
+function cargarPanel(k) {
+  if (!S.panel) $('#app').innerHTML = header() + '<div class="wrap"><div class="empty">Cargando panel…</div></div>';
+  api('apiPanel', k).then(function (d) {
+    guardarClave(k); S.clave = k; S.panel = d; pintarPanel();
+  }).catch(function (e) {
+    try { sessionStorage.removeItem('clavePanel'); } catch (x) {}
+    pedirClave(/clave/i.test(e.message || e) ? 'Clave incorrecta' : (e.message || String(e)));
+  });
+}
+
+function pintarPanel() {
+  var d = S.panel;
+  var nav = '<button class="btn ghost sm hide-m" onclick="go(\'vender\')">Registrar propiedad</button>' +
+    '<button class="btn ghost sm hide-m" onclick="go(\'perfil\')">Registrar comprador</button>' +
+    '<button class="btn ghost sm hide-m" onclick="go(\'catalogo\')">Ver catálogo</button>' +
+    '<button class="btn sm" id="refrescar">Actualizar</button>';
+  var tabs = [['resumen', 'Resumen'], ['propiedades', 'Propiedades · ' + d.propiedades.length],
+    ['compradores', 'Compradores · ' + d.compradores.length], ['sintonia', 'Sintonía · ' + d.sintonias.length]];
+  $('#app').innerHTML = header(nav).replace('class="top"', 'class="top panel-top"') +
+    '<div class="wrap"><div class="tabs">' + tabs.map(function (t) {
+      return '<button data-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on"' : '') + '>' + esc(t[1]) + '</button>'; }).join('') +
+    '</div><div id="tab"></div><div style="height:60px"></div></div>';
+  $all('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; pintarPanel(); }; });
+  $('#refrescar').onclick = function () { cargarPanel(S.clave); toast('Actualizando…'); };
+  ({ resumen: tabResumen, propiedades: tabPropiedades, compradores: tabCompradores, sintonia: tabSintonia })[S.tab]();
+}
+
+function activa(p) { return ['Vendida', 'Rentada', 'Retirada'].indexOf(p.estado) < 0; }
+function compActivo(c) { return c.estado === 'Activo' || c.estado === 'En negociación'; }
+function propPorId(id) { return S.panel.propiedades.find(function (p) { return p.id === id; }); }
+function compPorTel(t) { return S.panel.compradores.find(function (c) { return c.tel === t; }); }
+
+function tabResumen() {
+  var d = S.panel;
+  var act = d.propiedades.filter(activa);
+  var venta = act.filter(function (p) { return p.operacion !== 'Rentar'; });
+  var valor = venta.reduce(function (s, p) { return s + (p.precioQ || 0); }, 0);
+  var compA = d.compradores.filter(compActivo);
+  var demanda = compA.filter(function (c) { return c.operacion !== 'Rentar'; }).reduce(function (s, c) { return s + (c.presupuestoMaxQ || 0); }, 0);
+  var altas = d.sintonias.filter(function (s) { return s.tipo === 'Sintonía'; });
+  var kpis = [
+    ['Propiedades activas', act.length, act.filter(function (p) { return p.estado === 'Publicada'; }).length + ' publicadas · ' + act.filter(function (p) { return p.estado === 'Esperando fotos'; }).length + ' sin fotos'],
+    ['Valor del inventario', corto(valor), venta.length + ' en venta · ≈ US$ ' + n(valor / d.tipoCambio)],
+    ['Comisión potencial', corto(valor * d.comision), Math.round(d.comision * 100) + '% sobre el inventario en venta'],
+    ['Compradores activos', compA.length, compA.filter(function (c) { return c.estado === 'En negociación'; }).length + ' en negociación'],
+    ['Demanda registrada', corto(demanda), 'Suma de presupuestos máximos de compra'],
+    ['Sintonías altas', altas.length, (d.sintonias.length - altas.length) + ' casi sintonías por revisar']
+  ];
+
+  // Movimiento semanal (12 semanas)
+  var semanas = [], hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  var lunes = new Date(hoy); lunes.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
+  for (var w = 11; w >= 0; w--) { var s0 = new Date(lunes); s0.setDate(lunes.getDate() - 7 * w); semanas.push(s0); }
+  function idx(iso) {
+    if (!iso) return -1; var t = new Date(iso);
+    for (var j = semanas.length - 1; j >= 0; j--) if (t >= semanas[j]) return j;
+    return -1;
+  }
+  var entradas = semanas.map(function () { return 0; }), salidas = semanas.map(function () { return 0; });
+  d.propiedades.forEach(function (p) {
+    var a = idx(p.fecha); if (a >= 0) entradas[a]++;
+    if (!activa(p)) { var b = idx(p.estadoFecha); if (b >= 0) salidas[b]++; }
+  });
+  d.compradores.forEach(function (c) {
+    var a = idx(c.fecha); if (a >= 0) entradas[a]++;
+    if (!compActivo(c)) { var b = idx(c.estadoFecha); if (b >= 0) salidas[b]++; }
+  });
+  var etiquetas = semanas.map(function (s) { return s.toLocaleDateString('es-GT', { day: 'numeric', month: 'short' }); });
+
+  // Oferta vs demanda por zona
+  var zonas = {};
+  act.forEach(function (p) { (zonas[p.zona] = zonas[p.zona] || [0, 0])[0]++; });
+  compA.forEach(function (c) { c.zonas.forEach(function (z) { (zonas[z] = zonas[z] || [0, 0])[1]++; }); });
+  var zl = Object.keys(zonas).sort(function (a, b) { return (zonas[b][0] + zonas[b][1]) - (zonas[a][0] + zonas[a][1]); }).slice(0, 8);
+  var hueco = zl.map(function (z) { return [z, zonas[z][1] - zonas[z][0]]; }).sort(function (a, b) { return b[1] - a[1]; })[0];
+
+  // Actividad reciente
+  var ev = [];
+  d.propiedades.forEach(function (p) {
+    ev.push({ t: p.fecha, c: 'in', i: '＋', x: '<b>' + esc(p.propietario) + '</b> registró ' + esc(p.tipo.toLowerCase() + ' en ' + p.zona) });
+    if (p.estadoFecha && p.estado !== 'Publicada') ev.push({ t: p.estadoFecha, c: 'out', i: '→', x: esc(titulo(p)) + ' en ' + esc(p.zona) + ' pasó a <b>' + esc(p.estado.toLowerCase()) + '</b>' });
+  });
+  d.compradores.forEach(function (c) {
+    ev.push({ t: c.fecha, c: 'buy', i: '◎', x: '<b>' + esc(c.nombre) + '</b> quiere ' + esc(c.busca.charAt(0).toLowerCase() + c.busca.slice(1)) });
+    if (c.estadoFecha && c.estado !== 'Activo') ev.push({ t: c.estadoFecha, c: 'out', i: '→', x: esc(c.nombre) + ': <b>' + esc(c.estado.toLowerCase()) + '</b>' });
+  });
+  ev = ev.filter(function (e) { return e.t; }).sort(function (a, b) { return a.t < b.t ? 1 : -1; }).slice(0, 9);
+
+  var sinFotos = act.filter(function (p) { return p.estado === 'Esperando fotos'; });
+
+  $('#tab').innerHTML =
+    '<div class="kpis">' + kpis.map(function (k) {
+      return '<div class="kpi"><div class="eyebrow">' + esc(k[0]) + '</div><div class="v">' + esc(k[1]) + '</div><div class="s">' + esc(k[2]) + '</div></div>'; }).join('') + '</div>' +
+    '<div class="two">' +
+      '<div class="box"><h3>Quién entra y quién sale</h3><div class="sub">Registros nuevos contra cierres y bajas, por semana. Incluye propiedades y compradores.</div>' +
+        '<div class="legend"><span><i style="background:var(--series-1)"></i>Entradas</span><span><i style="background:var(--series-2)"></i>Salidas</span></div>' +
+        '<div class="chart-wrap"><canvas id="c1"></canvas></div>' +
+        '<button class="datatoggle" data-t="t1">Ver datos</button><div id="t1" class="hidden">' + miniTabla(['Semana', 'Entradas', 'Salidas'], etiquetas.map(function (e, j) { return [e, entradas[j], salidas[j]]; })) + '</div></div>' +
+      '<div class="box"><h3>Actividad reciente</h3><div class="sub">Lo último que pasó en la plataforma</div>' +
+        (ev.length ? '<ul class="feed">' + ev.map(function (e) {
+          return '<li><span class="dot ' + e.c + '">' + e.i + '</span><span>' + e.x + '</span><span class="muted" style="font-size:12.5px;white-space:nowrap">' + hace(e.t) + '</span></li>'; }).join('') + '</ul>'
+          : '<div class="muted">Todavía no hay registros.</div>') + '</div>' +
+    '</div>' +
+    '<div class="two">' +
+      '<div class="box"><h3>Oferta y demanda por zona</h3><div class="sub">' +
+        (hueco && hueco[1] > 0 ? 'Mayor demanda sin oferta: <b>' + esc(hueco[0]) + '</b> (' + hueco[1] + ' compradores más que propiedades). Ahí conviene captar.' : 'Propiedades activas contra compradores que buscan en cada zona') + '</div>' +
+        '<div class="legend"><span><i style="background:var(--series-1)"></i>Propiedades activas</span><span><i style="background:var(--series-2)"></i>Compradores que buscan ahí</span></div>' +
+        '<div class="chart-wrap" style="height:' + Math.max(200, zl.length * 44) + 'px"><canvas id="c2"></canvas></div>' +
+        '<button class="datatoggle" data-t="t2">Ver datos</button><div id="t2" class="hidden">' + miniTabla(['Zona', 'Propiedades', 'Compradores'], zl.map(function (z) { return [z, zonas[z][0], zonas[z][1]]; })) + '</div></div>' +
+      '<div class="box"><h3>Esperando fotos</h3><div class="sub">Propiedades registradas que todavía no se publican</div>' +
+        (sinFotos.length ? '<ul class="feed">' + sinFotos.slice(0, 8).map(function (p) {
+          return '<li><span class="dot out">!</span><span><b>' + esc(p.propietario) + '</b><br><span class="muted" style="font-size:13px">' + esc(p.tipo + ' en ' + p.zona) + ' · ' + hace(p.fecha) + '</span></span>' +
+            '<a class="btn ghost sm" target="_blank" href="' + wa(p.telefono, 'Hola ' + p.propietario.split(' ')[0] + ', para publicar su propiedad solo falta subir las fotos aquí: ' + p.linkFotos) + '">Recordar</a></li>'; }).join('') + '</ul>'
+          : '<div class="muted">Todas las propiedades activas tienen fotos.</div>') + '</div>' +
+    '</div>';
+
+  $all('.datatoggle').forEach(function (b) { b.onclick = function () { $('#' + b.dataset.t).classList.toggle('hidden'); }; });
+  grafica('c1', 'bar', etiquetas, [
+    { label: 'Entradas', data: entradas, backgroundColor: '#257de0' },
+    { label: 'Salidas', data: salidas, backgroundColor: '#f47230' }], false);
+  grafica('c2', 'bar', zl, [
+    { label: 'Propiedades activas', data: zl.map(function (z) { return zonas[z][0]; }), backgroundColor: '#257de0' },
+    { label: 'Compradores que buscan ahí', data: zl.map(function (z) { return zonas[z][1]; }), backgroundColor: '#f47230' }], true);
+}
+
+function miniTabla(enc, filas) {
+  return '<table class="mini"><tr>' + enc.map(function (e) { return '<th>' + esc(e) + '</th>'; }).join('') + '</tr>' +
+    filas.map(function (f) { return '<tr>' + f.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+}
+
+function grafica(id, tipo, labels, sets, horizontal) {
+  if (!window.Chart) return;
+  if (S.charts[id]) S.charts[id].destroy();
+  sets.forEach(function (s) {
+    s.borderRadius = 4; s.borderSkipped = 'start'; s.borderColor = '#ffffff'; s.borderWidth = 2;
+    s.barPercentage = 0.8; s.categoryPercentage = 0.62; s.maxBarThickness = 22;
+  });
+  var valAxis = { beginAtZero: true, ticks: { precision: 0, color: '#6b7380', font: { size: 12 } }, grid: { color: '#efeae1' }, border: { display: false } };
+  var catAxis = { ticks: { color: '#6b7380', font: { size: 12 } }, grid: { display: false }, border: { color: '#e6e0d5' } };
+  S.charts[id] = new Chart(document.getElementById(id), {
+    type: tipo,
+    data: { labels: labels, datasets: sets },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x', responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#14202e', padding: 10, cornerRadius: 8, boxPadding: 4 } },
+      scales: horizontal ? { x: valAxis, y: catAxis } : { x: catAxis, y: valAxis }
+    }
+  });
+}
+
+function selectEstado(lista, actual, attr) {
+  return '<select class="st" ' + attr + '>' + (lista.indexOf(actual) < 0 ? '<option selected>' + esc(actual) + '</option>' : '') +
+    lista.map(function (e) { return '<option' + (e === actual ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>';
+}
+
+function tabPropiedades() {
+  var d = S.panel, f = S.fProp || 'Activas', q = (S.qProp || '').toLowerCase();
+  var grupos = ['Activas', 'Esperando fotos', 'Cerradas', 'Todas'];
+  var lista = d.propiedades.filter(function (p) {
+    if (f === 'Activas' && !activa(p)) return false;
+    if (f === 'Esperando fotos' && p.estado !== 'Esperando fotos') return false;
+    if (f === 'Cerradas' && activa(p)) return false;
+    if (q && (p.id + ' ' + p.tipo + ' ' + p.zona + ' ' + p.propietario + ' ' + p.condominio).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  var nS = {};
+  d.sintonias.forEach(function (s) { if (s.tipo === 'Sintonía') nS[s.propiedad] = (nS[s.propiedad] || 0) + 1; });
+
+  $('#tab').innerHTML =
+    '<div class="toolbar"><div class="seg">' + grupos.map(function (g) { return '<button data-g="' + g + '"' + (g === f ? ' class="on"' : '') + '>' + g + '</button>'; }).join('') + '</div>' +
+    '<input id="qp" placeholder="Buscar por código, zona, propietario…" value="' + esc(S.qProp || '') + '">' +
+    '<span class="muted" style="margin-left:auto;font-size:13px">' + lista.length + ' propiedades</span></div>' +
+    '<table class="data"><thead><tr><th></th><th>Propiedad</th><th>Precio</th><th>Estado</th><th class="hide-m">Fotos</th><th>Sintonía</th><th class="hide-m">Propietario</th><th></th></tr></thead><tbody>' +
+    lista.map(function (p) {
+      var abierto = S.abierto[p.id];
+      var compr = d.sintonias.filter(function (s) { return s.propiedad === p.id; }).sort(function (a, b) { return b.score - a.score; });
+      return '<tr class="row" data-id="' + p.id + '"><td><div class="th-img">' + foto(p, 0, 200) + '</div></td>' +
+        '<td><b>' + esc(titulo(p)) + '</b><div class="muted" style="font-size:13px">' + esc(p.zona) + ' · ' + esc(p.id) + ' · ' + hace(p.fecha) + (p.privado ? ' · <b>privada</b>' : '') + '</div></td>' +
+        '<td class="num">' + esc(precioTxt(p)) + '</td>' +
+        '<td>' + (p.estado === 'Esperando fotos' ? '<span class="status st-esp">Esperando fotos</span>' : selectEstado(d.estadosPropiedad, p.estado, 'data-ep="' + p.id + '"')) + '</td>' +
+        '<td class="hide-m num">' + p.fotos.length + '</td>' +
+        '<td>' + (nS[p.id] ? '<span class="status st-pub">' + nS[p.id] + ' comprador' + (nS[p.id] > 1 ? 'es' : '') + '</span>' : '<span class="muted">—</span>') + '</td>' +
+        '<td class="hide-m">' + esc(p.propietario) + '<div class="muted" style="font-size:12.5px">' + esc(p.telefono) + '</div></td>' +
+        '<td style="white-space:nowrap"><button class="btn ghost sm" data-copy="' + esc(p.linkFotos) + '">Link de fotos</button></td></tr>' +
+        (abierto ? '<tr class="det"><td></td><td colspan="7"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:24px;padding:6px 0">' +
+          '<div style="font-size:13.5px;line-height:1.8">' +
+            '<div><span class="muted">Dirección:</span> ' + esc(p.direccion || '—') + '</div>' +
+            '<div><span class="muted">Precio mínimo (confidencial):</span> ' + esc(dinero(p.moneda, p.precioMinimo)) + '</div>' +
+            '<div><span class="muted">Servicio:</span> ' + esc(p.servicio || '—') + '</div>' +
+            '<div><span class="muted">Correo:</span> ' + esc(p.correo || '—') + '</div>' +
+            '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+              '<a class="btn ghost sm" target="_blank" href="' + wa(p.telefono, 'Hola ' + p.propietario.split(' ')[0] + ', ') + '">WhatsApp al propietario</a>' +
+              (p.estado === 'Publicada' ? '<a class="btn ghost sm" target="_blank" href="' + (d.urlApp || '#') + '?id=' + p.id + '">Ver en el catálogo</a>' : '') +
+            '</div></div>' +
+          '<div><div class="eyebrow" style="margin-bottom:8px">Compradores en sintonía</div>' +
+            (compr.length ? '<div class="pairs">' + compr.map(function (s) {
+              var c = compPorTel(s.comprador);
+              return '<div class="pair">' + ring(s.score, 46) + '<div><div class="t">' + esc(c ? c.nombre : '') + (s.tipo === 'Casi' ? ' <span class="status st-esp">casi</span>' : '') + '</div><div class="x">' + esc(s.explicacion) + '</div></div>' +
+                '<a class="btn ghost sm" target="_blank" href="' + wa(c && c.telefono, 'Hola ' + (c ? c.nombre.split(' ')[0] : '') + ', encontramos una propiedad con alta Sintonía con lo que busca: ' + titulo(p) + ' en ' + p.zona + ', ' + precioTxt(p) + '. ' + (d.urlApp || '') + '?id=' + p.id) + '">Enviar</a></div>'; }).join('') + '</div>'
+              : '<div class="muted" style="font-size:13.5px">Todavía no hay compradores con sintonía para esta propiedad.</div>') +
+          '</div></div></td></tr>' : '');
+    }).join('') + '</tbody></table>';
+
+  $all('[data-g]').forEach(function (b) { b.onclick = function () { S.fProp = b.dataset.g; tabPropiedades(); }; });
+  $('#qp').oninput = function (e) { S.qProp = e.target.value; var pos = e.target.selectionStart; tabPropiedades(); var el = $('#qp'); el.focus(); el.setSelectionRange(pos, pos); };
+  $all('tr.row').forEach(function (tr) {
+    tr.onclick = function (e) { if (e.target.closest('select,button,a')) return; S.abierto[tr.dataset.id] = !S.abierto[tr.dataset.id]; tabPropiedades(); };
+  });
+  $all('[data-copy]').forEach(function (b) { b.onclick = function () { copiar(b.dataset.copy || 'Publique la aplicación web para generar el link'); }; });
+  $all('[data-ep]').forEach(function (s) {
+    s.onchange = function () {
+      var p = propPorId(s.dataset.ep), estado = s.value;
+      api('apiEstadoPropiedad', S.clave, p.id, estado).then(function () {
+        p.estado = estado; p.estadoFecha = new Date().toISOString(); toast('Estado actualizado: ' + estado);
+      }).catch(function (e) { toast('Error: ' + (e.message || e)); });
+    };
+  });
+}
+
+function tabCompradores() {
+  var d = S.panel, f = S.fComp || 'Activos', q = (S.qComp || '').toLowerCase();
+  var grupos = ['Activos', 'Cerrados', 'Todos'];
+  var lista = d.compradores.filter(function (c) {
+    if (f === 'Activos' && !compActivo(c)) return false;
+    if (f === 'Cerrados' && compActivo(c)) return false;
+    if (q && (c.nombre + ' ' + c.busca + ' ' + c.zonas.join(' ')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }).sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; });
+
+  $('#tab').innerHTML =
+    '<div class="toolbar"><div class="seg">' + grupos.map(function (g) { return '<button data-g="' + g + '"' + (g === f ? ' class="on"' : '') + '>' + g + '</button>'; }).join('') + '</div>' +
+    '<input id="qc" placeholder="Buscar por nombre o zona…" value="' + esc(S.qComp || '') + '">' +
+    '<span class="muted" style="margin-left:auto;font-size:13px">' + lista.length + ' compradores</span></div>' +
+    '<table class="data"><thead><tr><th>Comprador</th><th>Busca</th><th class="hide-m">Plazo</th><th class="hide-m">Pago</th><th>Estado</th><th>Mejor Sintonía</th></tr></thead><tbody>' +
+    lista.map(function (c) {
+      var top = c.sintonias && c.sintonias[0];
+      var abierto = S.abierto['c' + c.tel];
+      return '<tr class="row" data-tel="' + esc(c.tel) + '"><td><b>' + esc(c.nombre) + '</b><div class="muted" style="font-size:12.5px">' + esc(c.telefono) + ' · ' + hace(c.fecha) + '</div></td>' +
+        '<td style="max-width:320px">' + esc(c.busca) + '<div class="muted" style="font-size:12.5px">' + esc(c.zonas.join(', ')) + '</div></td>' +
+        '<td class="hide-m">' + esc(c.plazo) + '</td><td class="hide-m">' + esc(c.pago) + '</td>' +
+        '<td>' + selectEstado(d.estadosComprador, c.estado, 'data-ec="' + esc(c.tel) + '"') + '</td>' +
+        '<td>' + (top ? '<div style="display:flex;align-items:center;gap:10px">' + ring(top.score, 42) + '<span class="muted" style="font-size:12.5px">' + c.sintonias.length + ' opción' + (c.sintonias.length > 1 ? 'es' : '') + '</span></div>' : '<span class="muted">Sin opciones aún</span>') + '</td></tr>' +
+        (abierto ? '<tr class="det"><td colspan="6"><div style="padding:6px 0">' +
+          (c.estiloVida ? '<p class="quote" style="font-size:18px;margin:0 0 14px">“' + esc(c.estiloVida) + '”</p>' : '') +
+          (c.sintonias.length ? '<div class="pairs">' + c.sintonias.map(function (s) {
+            var p = propPorId(s.propiedad);
+            return '<div class="pair">' + ring(s.score, 46) + '<div><div class="t">' + esc(titulo(p)) + ' · ' + esc(p.zona) + ' · ' + esc(precioTxt(p)) + (s.tipo === 'Casi' ? ' <span class="status st-esp">casi</span>' : '') + '</div><div class="x">' + esc(s.explicacion) + '</div></div>' +
+              '<a class="btn ghost sm" target="_blank" href="' + wa(c.telefono, 'Hola ' + c.nombre.split(' ')[0] + ', encontramos una propiedad con alta Sintonía con lo que busca: ' + titulo(p) + ' en ' + p.zona + ', ' + precioTxt(p) + '. ' + (d.urlApp || '') + '?id=' + p.id) + '">Enviar por WhatsApp</a></div>'; }).join('') + '</div>'
+            : '<div class="muted">Todavía no hay propiedades con sintonía. Cuando entre una, aparecerá aquí.</div>') +
+          '</div></td></tr>' : '');
+    }).join('') + '</tbody></table>';
+
+  $all('[data-g]').forEach(function (b) { b.onclick = function () { S.fComp = b.dataset.g; tabCompradores(); }; });
+  $('#qc').oninput = function (e) { S.qComp = e.target.value; var pos = e.target.selectionStart; tabCompradores(); var el = $('#qc'); el.focus(); el.setSelectionRange(pos, pos); };
+  $all('tr.row').forEach(function (tr) {
+    tr.onclick = function (e) { if (e.target.closest('select,button,a')) return; var k = 'c' + tr.dataset.tel; S.abierto[k] = !S.abierto[k]; tabCompradores(); };
+  });
+  $all('[data-ec]').forEach(function (s) {
+    s.onchange = function () {
+      var c = compPorTel(s.dataset.ec), estado = s.value;
+      api('apiEstadoComprador', S.clave, c.tel, estado).then(function () {
+        c.estado = estado; c.estadoFecha = new Date().toISOString(); toast('Estado actualizado: ' + estado);
+      }).catch(function (e) { toast('Error: ' + (e.message || e)); });
+    };
+  });
+}
+
+function tabSintonia() {
+  var d = S.panel, f = S.fSin || 'Sintonía';
+  var lista = d.sintonias.filter(function (s) { return f === 'Todas' || s.tipo === (f === 'Sintonía' ? 'Sintonía' : 'Casi'); })
+    .sort(function (a, b) { return b.score - a.score; });
+  $('#tab').innerHTML =
+    '<div class="toolbar"><div class="seg">' + [['Sintonía', 'Sintonía alta (75+)'], ['Casi', 'Casi sintonía'], ['Todas', 'Todas']].map(function (g) {
+      return '<button data-g="' + g[0] + '"' + (g[0] === f ? ' class="on"' : '') + '>' + g[1] + '</button>'; }).join('') + '</div>' +
+    '<span class="muted" style="font-size:13px">Casi sintonía: falla un solo criterio por poco (un parqueo menos, precio hasta 20% arriba). Vale una llamada.</span></div>' +
+    (lista.length ? '<div class="pairs">' + lista.map(function (s) {
+      var p = propPorId(s.propiedad), c = compPorTel(s.comprador);
+      return '<div class="pair" style="grid-template-columns:64px 56px 1fr auto">' + ring(s.score, 56) +
+        '<div class="th-img" style="width:56px;height:56px">' + foto(p, 0, 200) + '</div>' +
+        '<div><div class="t">' + esc(c.nombre) + ' <span class="muted">→</span> ' + esc(titulo(p)) + ', ' + esc(p.zona) + ' · ' + esc(precioTxt(p)) + '</div><div class="x">' + esc(s.explicacion) + '</div></div>' +
+        '<a class="btn ghost sm" target="_blank" href="' + wa(c.telefono, 'Hola ' + c.nombre.split(' ')[0] + ', encontramos una propiedad con alta Sintonía con lo que busca: ' + titulo(p) + ' en ' + p.zona + ', ' + precioTxt(p) + '. ' + (d.urlApp || '') + '?id=' + p.id) + '">Enviar</a></div>'; }).join('') + '</div>'
+      : '<div class="empty"><h3>Sin resultados</h3>Cuando haya compradores y propiedades compatibles aparecerán aquí.</div>');
+  $all('[data-g]').forEach(function (b) { b.onclick = function () { S.fSin = b.dataset.g; tabSintonia(); }; });
+}
+
+/* ================================================================== */
+/* Subir fotos                                                         */
+/* ================================================================== */
+function verSubir() {
+  $('#app').innerHTML = header() + '<div class="upload"><div class="empty" style="padding:30px">Cargando…</div></div>';
+  api('apiInfoSubida', INI.id).then(function (info) {
+    var archivos = [];
+    $('.upload').innerHTML =
+      '<div class="eyebrow">Código ' + esc(info.id) + '</div>' +
+      '<h1>Hola ' + esc(info.propietario) + ', suba las fotos de su ' + esc(info.tipo.toLowerCase() + ' en ' + info.zona) + '</h1>' +
+      '<p class="muted" style="margin:0">En cuanto las suba, su propiedad se publica y la comparamos con los compradores que ya tenemos registrados.' +
+        (info.fotos ? ' Ya tiene <b>' + info.fotos + '</b> fotos; puede agregar más.' : '') + '</p>' +
+      '<div class="tips"><div><b>Luz natural</b><br>De día, con cortinas abiertas y luces encendidas.</div>' +
+        '<div><b>Teléfono horizontal</b><br>Desde una esquina, para que se vea todo el ambiente.</div>' +
+        '<div><b>Al menos 15</b><br>Fachada, sala, cocina, cada dormitorio, baños y jardín.</div></div>' +
+      '<label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple hidden>' +
+        '<div class="serif" style="font-size:24px">Toque aquí para elegir fotos</div><div class="muted" style="font-size:13px">o arrástrelas a este espacio · máximo ' + info.max + '</div></label>' +
+      '<div class="previews" id="prev"></div>' +
+      '<div class="bar hidden" id="bar"><i></i></div><div class="muted hidden" id="estado" style="font-size:13px"></div>' +
+      '<div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="btn" id="subir" disabled>Subir fotos</button></div>';
+
+    var drop = $('#drop');
+    function agregar(lista) {
+      Array.prototype.forEach.call(lista, function (f) {
+        if (!/^image\//.test(f.type) || archivos.length + info.fotos >= info.max) return;
+        archivos.push(f);
+        var div = document.createElement('div');
+        var img = document.createElement('img'); img.src = URL.createObjectURL(f);
+        div.appendChild(img); $('#prev').appendChild(div);
+      });
+      $('#subir').disabled = !archivos.length;
+      $('#subir').textContent = 'Subir ' + archivos.length + ' foto' + (archivos.length === 1 ? '' : 's');
+    }
+    $('#files').onchange = function (e) { agregar(e.target.files); };
+    ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('on'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('on'); }); });
+    drop.addEventListener('drop', function (e) { agregar(e.dataTransfer.files); });
+
+    $('#subir').onclick = function () {
+      var btn = $('#subir'); btn.disabled = true; drop.classList.add('hidden');
+      $('#bar').classList.remove('hidden'); $('#estado').classList.remove('hidden');
+      var hechos = 0, errores = 0, cajas = $all('#prev div');
+      (function siguiente(k) {
+        if (k >= archivos.length) {
+          $('.upload').insertAdjacentHTML('beforeend',
+            '<div style="margin-top:24px;padding:20px;border-radius:12px;background:var(--good-soft)"><div class="serif" style="font-size:26px">Listo, gracias.</div>' +
+            hechos + ' fotos recibidas' + (errores ? ' (' + errores + ' no se pudieron subir; intente de nuevo con esas)' : '') +
+            '. Su propiedad ya está en la plataforma y le avisaremos cuando un comprador tenga alta Sintonía con ella.</div>');
+          btn.classList.add('hidden');
+          return;
+        }
+        $('#estado').textContent = 'Subiendo foto ' + (k + 1) + ' de ' + archivos.length + '…';
+        reducir(archivos[k]).then(function (b64) { return api('apiSubirFoto', info.id, b64); })
+          .then(function () { hechos++; cajas[k].classList.add('ok'); })
+          .catch(function () { errores++; cajas[k].style.opacity = .35; })
+          .then(function () { $('#bar i').style.width = Math.round(100 * (k + 1) / archivos.length) + '%'; siguiente(k + 1); });
+      })(0);
+    };
+  }).catch(function (e) {
+    $('.upload').innerHTML = '<h1>No encontramos esta propiedad</h1><p class="muted">' + esc(e.message || e) + '</p>';
+  });
+}
+
+function reducir(file) {
+  return new Promise(function (ok, ko) {
+    var img = new Image();
+    img.onload = function () {
+      var max = DEMO ? 1000 : 1800, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', DEMO ? 0.72 : 0.85).split(',')[1]);
+    };
+    img.onerror = function () { ko(new Error('Formato de imagen no compatible')); };
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ================================================================== */
+/* Navegación                                                          */
+/* ================================================================== */
+function go(v) {
+  INI.vista = v;
+  $all('.overlay').forEach(function (o) { o.remove(); });
+  document.body.style.overflow = '';
+  if (v === 'panel') verPanel(); else if (v === 'subir') verSubir();
+  else if (v === 'perfil' || v === 'vender') verFormulario(v); else verCatalogo();
+  if (DEMO) pintarDemo();
+  window.scrollTo(0, 0);
+}
+function pintarDemo() {
+  var d = $('#demo'); d.classList.remove('hidden');
+  d.innerHTML = '<span class="hide-m">Demo · se guarda en este navegador</span>' + [['catalogo', 'Catálogo'], ['perfil', 'Comprador'], ['vender', 'Propietario'], ['panel', 'Panel']].map(function (x) {
+    return '<button data-v="' + x[0] + '"' + (INI.vista === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+    '<button data-reset title="Volver a los datos de ejemplo">Reiniciar</button>';
+  $all('#demo [data-v]').forEach(function (b) { b.onclick = function () { go(b.dataset.v); }; });
+  $('#demo [data-reset]').onclick = function () { DEMO_API.reiniciar(); S.panel = null; toast('Demo reiniciada'); go(INI.vista === 'subir' ? 'catalogo' : INI.vista); };
+}
+
+/* ================================================================== */
+/* Formularios dentro de la página                                     */
+/* ================================================================== */
+var ZONAS = ['Zona 1', 'Zona 4', 'Zona 9', 'Zona 10', 'Zona 13', 'Zona 14', 'Zona 15', 'Zona 16',
+  'Carretera a El Salvador', 'Muxbal / Santa Catarina Pinula', 'Fraijanes', 'San José Pinula',
+  'Mixco / San Cristóbal', 'Antigua Guatemala y alrededores', 'Villa Nueva', 'Interior del país'];
+var TIPOS = ['Casa', 'Casa en condominio', 'Apartamento', 'Terreno', 'Finca', 'Local u oficina'];
+var AMBIENTES = ['Estudio / oficina en casa', 'Cuarto de servicio', 'Family room', 'Bodega',
+  'Terraza', 'Jardín', 'Piscina', 'Área de BBQ', 'Cuarto de lavandería', 'Walk-in closet'];
+var AMENIDADES = ['Club house', 'Gimnasio', 'Áreas verdes', 'Canchas deportivas',
+  'Juegos infantiles', 'Piscina comunitaria', 'Senderos', 'Salón de eventos'];
+var GRID_AMB = '¿Qué tan importante es cada ambiente?';
+
+function F(t, tipo, extra) { var o = { t: t, tipo: tipo }; for (var k in extra) o[k] = extra[k]; return o; }
+
+var FORM_COMPRADOR = {
+  titulo: 'Encuentre su Sintonía',
+  intro: 'Cuéntenos cómo vive y qué busca. Al terminar le mostramos las propiedades con más Sintonía con usted.',
+  pasos: [
+    { titulo: 'Sus datos', campos: [
+      F('Nombre completo', 'texto', { req: 1 }),
+      F('Número de WhatsApp', 'tel', { req: 1, ayuda: 'Con código de país. Ejemplo: 502 5555 1234' }),
+      F('Correo electrónico', 'email', { req: 1 }),
+      F('¿Cómo prefiere que lo contactemos?', 'varias', { req: 1, ops: ['WhatsApp', 'Llamada', 'Correo'] }),
+      F('¿En qué horario prefiere que lo contactemos?', 'una', { req: 1, ops: ['Mañana (8:00 a 12:00)', 'Tarde (12:00 a 17:00)', 'Noche (17:00 a 20:00)', 'Cualquier horario'] }),
+      F('¿Busca para usted o en nombre de alguien más?', 'una', { req: 1, ops: ['Para mí / mi familia', 'Para una empresa', 'Para un familiar', 'Como inversionista'] })
+    ]},
+    { titulo: 'Qué busca', campos: [
+      F('¿Busca comprar o rentar?', 'una', { req: 1, ops: ['Comprar', 'Rentar', 'Cualquiera de las dos'] }),
+      F('¿Qué tipo de propiedad busca?', 'varias', { req: 1, ops: TIPOS }),
+      F('¿Para qué la usaría?', 'una', { req: 1, ops: ['Vivienda principal', 'Segunda vivienda / fin de semana', 'Inversión para rentar', 'Oficina o negocio'] }),
+      F('Moneda de su presupuesto', 'una', { req: 1, ops: ['Quetzales (Q)', 'Dólares (US$)'] }),
+      F('Presupuesto mínimo', 'numero', { req: 1, ayuda: 'Si es renta, el monto mensual', medio: 1 }),
+      F('Presupuesto máximo', 'numero', { req: 1, medio: 1 }),
+      F('¿Para cuándo necesita mudarse o cerrar el trato?', 'una', { req: 1, ops: ['Menos de 3 meses', 'De 3 a 6 meses', 'De 6 a 12 meses', 'Sin prisa, si aparece la correcta'] })
+    ]},
+    { titulo: 'Dónde', campos: [
+      F('¿En qué zonas o municipios sí buscaría?', 'varias', { req: 1, ops: ZONAS }),
+      F('¿Hay zonas que descarta por completo?', 'varias', { ops: ZONAS }),
+      F('¿Qué tipo de ubicación busca?', 'una', { req: 1, ops: ['Condominio cerrado con garita', 'Residencial con garita', 'Calle abierta', 'Me es indiferente'] }),
+      F('¿Qué amenidades le gustaría que tuviera el condominio?', 'varias', { ops: AMENIDADES }),
+      F('Cuota de mantenimiento mensual máxima que aceptaría', 'numero', { ayuda: 'En la misma moneda de su presupuesto' }),
+      F('¿A qué lugares se traslada a diario y cuánto tiempo máximo aceptaría de camino?', 'parrafo', { ayuda: 'Ejemplo: oficina en zona 10, máximo 30 min; colegio en Carretera a El Salvador, máximo 20 min' })
+    ]},
+    { titulo: 'La propiedad', campos: [
+      F('Dormitorios (mínimo)', 'numero', { req: 1, tercio: 1 }),
+      F('Baños completos (mínimo)', 'numero', { req: 1, tercio: 1 }),
+      F('Parqueos (mínimo)', 'numero', { req: 1, tercio: 1 }),
+      F('Metros cuadrados de construcción que busca (aproximado)', 'numero', { medio: 1 }),
+      F('Metros cuadrados de terreno que busca (aproximado)', 'numero', { medio: 1 }),
+      F('Niveles', 'una', { ops: ['Una sola planta', 'Dos o más niveles', 'Me es indiferente'] }),
+      F('¿En qué estado aceptaría la propiedad?', 'varias', { req: 1, ops: ['Lista para habitar', 'Para remodelar', 'En planos o preventa'] }),
+      F('¿Amueblada?', 'una', { ops: ['Amueblada', 'Sin amueblar', 'Me es indiferente'] })
+    ]},
+    { titulo: 'Espacios', campos: [
+      F(GRID_AMB, 'grid', { req: 1, filas: AMBIENTES, cols: ['Indispensable', 'Deseable', 'No me importa'], ayuda: 'Indispensable: si no lo tiene, no quiere verla.' }),
+      F('Vista', 'escala', { bajo: 'No me importa', alto: 'Muy importante' }),
+      F('Iluminación natural', 'escala', { bajo: 'No me importa', alto: 'Muy importante' }),
+      F('Privacidad (no colindar con vecinos)', 'escala', { bajo: 'No me importa', alto: 'Muy importante' }),
+      F('¿Qué estilo de casa le gusta más?', 'una', { ops: ['Moderno / contemporáneo', 'Minimalista', 'Colonial', 'Mediterráneo', 'Rústico / campestre', 'Me es indiferente'] })
+    ]},
+    { titulo: 'Su vida y forma de pago', campos: [
+      F('Cuéntenos cómo es un día normal en su casa ideal', 'parrafo', { ayuda: 'Quiénes viven, si trabajan desde casa, si reciben visitas…' }),
+      F('¿Tiene mascotas? ¿De qué tipo y tamaño?', 'texto'),
+      F('¿Alguien en la familia necesita accesibilidad (sin gradas, elevador)?', 'una', { ops: ['Sí', 'No'] }),
+      F('¿Cómo pagaría la propiedad?', 'una', { req: 1, ops: ['Contado', 'Crédito bancario', 'Mixto (enganche + crédito)'] }),
+      F('Si es con crédito, ¿ya tiene precalificación bancaria?', 'una', { ops: ['Sí', 'No, pero quiero tramitarla', 'No aplica'] }),
+      F('¿Necesita vender otra propiedad antes de comprar?', 'una', { req: 1, ops: ['Sí', 'No'] }),
+      F('¿Le interesa tener acceso a propiedades exclusivas (no publicadas)?', 'una', { ops: ['Sí', 'No por ahora'] })
+    ]}
+  ]
+};
+
+var FORM_PROPIETARIO = {
+  titulo: 'Venda o rente su propiedad',
+  intro: 'Registre su propiedad y la comparamos con los compradores que ya tenemos. El precio mínimo y la dirección nunca se publican.',
+  pasos: [
+    { titulo: 'Sus datos', campos: [
+      F('Nombre completo', 'texto', { req: 1 }),
+      F('Número de WhatsApp', 'tel', { req: 1 }),
+      F('Correo electrónico', 'email', { req: 1 }),
+      F('¿Cuál es su relación con la propiedad?', 'una', { req: 1, ops: ['Soy el propietario', 'Apoderado', 'Familiar del propietario', 'Representante de una sociedad'] }),
+      F('¿Qué tipo de servicio le interesa?', 'una', { req: 1, ops: ['Publicar por mi cuenta (autónomo)', 'Asesoría parcial', 'Servicio integral hasta el cierre', 'Quiero que me expliquen'] }),
+      F('¿Está publicada con otra inmobiliaria o en redes sociales?', 'una', { req: 1, ops: ['No', 'Sí, sin exclusividad', 'Sí, con exclusividad'] }),
+      F('¿Acepta que la compartamos con otros asesores para venderla más rápido?', 'una', { req: 1, ops: ['Sí', 'No', 'Quiero que me expliquen'] })
+    ]},
+    { titulo: 'Operación y precio', campos: [
+      F('¿Quiere vender o rentar?', 'una', { req: 1, ops: ['Vender', 'Rentar', 'Cualquiera de las dos'] }),
+      F('Moneda', 'una', { req: 1, ops: ['Quetzales (Q)', 'Dólares (US$)'] }),
+      F('Precio que espera', 'numero', { req: 1, medio: 1, ayuda: 'Si es renta, el monto mensual' }),
+      F('Precio mínimo que aceptaría', 'numero', { req: 1, medio: 1, ayuda: 'Confidencial: nunca se muestra' }),
+      F('¿Para cuándo necesita cerrar?', 'una', { req: 1, ops: ['Menos de 3 meses', 'De 3 a 6 meses', 'De 6 a 12 meses', 'Sin prisa'] }),
+      F('¿Acepta compradores con crédito bancario?', 'una', { req: 1, ops: ['Sí', 'No'] }),
+      F('¿Aceptaría permuta?', 'una', { req: 1, ops: ['Sí', 'No', 'Depende'] }),
+      F('¿Tiene hipoteca o gravamen vigente?', 'una', { req: 1, ops: ['Sí', 'No'] }),
+      F('¿Cómo quiere que se muestre?', 'una', { req: 1, ops: ['Publicación abierta', 'Listado privado (solo compradores verificados)', 'Quiero que me aconsejen'] })
+    ]},
+    { titulo: 'Ubicación', campos: [
+      F('Tipo de propiedad', 'una', { req: 1, ops: TIPOS }),
+      F('Zona o municipio', 'una', { req: 1, ops: ZONAS }),
+      F('Dirección exacta', 'texto', { req: 1, ayuda: 'Confidencial: solo para coordinar visitas' }),
+      F('Nombre del condominio o residencial (si aplica)', 'texto'),
+      F('Seguridad', 'una', { req: 1, ops: ['Condominio cerrado con garita', 'Residencial con garita', 'Calle abierta'] }),
+      F('Amenidades del condominio', 'varias', { ops: AMENIDADES }),
+      F('Cuota de mantenimiento mensual', 'numero')
+    ]},
+    { titulo: 'La propiedad', campos: [
+      F('Dormitorios', 'numero', { req: 1, tercio: 1 }),
+      F('Baños completos', 'numero', { req: 1, tercio: 1 }),
+      F('Medios baños', 'numero', { tercio: 1 }),
+      F('Parqueos', 'numero', { req: 1, tercio: 1 }),
+      F('Metros cuadrados de construcción', 'numero', { req: 1, tercio: 1 }),
+      F('Metros cuadrados de terreno', 'numero', { req: 1, tercio: 1 }),
+      F('Niveles', 'numero', { req: 1, medio: 1 }),
+      F('Año de construcción o de la última remodelación', 'numero', { req: 1, medio: 1 }),
+      F('Estado de la propiedad', 'una', { req: 1, ops: ['Lista para habitar', 'Necesita remodelación', 'En planos o preventa'] }),
+      F('¿Se entrega amueblada?', 'una', { req: 1, ops: ['Sí', 'No', 'Parcialmente'] })
+    ]},
+    { titulo: 'Espacios', campos: [
+      F('¿Qué ambientes tiene?', 'varias', { ops: AMBIENTES }),
+      F('Vista', 'escala', { bajo: 'Ninguna', alto: 'Espectacular' }),
+      F('Iluminación natural', 'escala', { bajo: 'Poca', alto: 'Mucha' }),
+      F('Privacidad', 'escala', { bajo: 'Colinda con vecinos', alto: 'Totalmente privada' }),
+      F('Si es renta: ¿se permiten mascotas?', 'una', { ops: ['Sí', 'No', 'Solo pequeñas', 'No aplica'] }),
+      F('Accesibilidad', 'varias', { ops: ['Sin gradas en el área principal', 'Elevador', 'Dormitorio en primer nivel'] }),
+      F('¿Qué es lo que más le gusta de vivir ahí?', 'parrafo', { ayuda: 'Lo usamos para describirla a los compradores correctos' })
+    ]},
+    { titulo: 'Fotos y visitas', fotos: true, campos: [
+      F('¿Qué días se puede visitar?', 'varias', { req: 1, ops: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] }),
+      F('¿En qué horario?', 'varias', { req: 1, ops: ['Mañana', 'Tarde', 'Noche'] }),
+      F('¿Quién abre la propiedad para las visitas?', 'una', { req: 1, ops: ['Yo', 'Un familiar', 'Personal de servicio', 'Inquilino actual', 'Dejo llave con ustedes'] }),
+      F('¿Solo acepta visitas de compradores precalificados?', 'una', { req: 1, ops: ['Sí', 'No'] }),
+      F('¿Qué documentos tiene disponibles?', 'varias', { ops: ['Escritura o certificación del Registro', 'Último recibo de IUSI', 'DPI del propietario', 'Poder del representante (si aplica)', 'Solvencia de cuota del condominio', 'Planos'] })
+    ]}
+  ]
+};
+
+function verFormulario(tipo) {
+  var def = tipo === 'vender' ? FORM_PROPIETARIO : FORM_COMPRADOR;
+  var R = {}, paso = 0, fotos = [];
+  var nav = '<button class="btn ghost sm" onclick="go(\'catalogo\')">Ver propiedades</button>';
+  $('#app').innerHTML = header(nav) +
+    '<div class="wiz"><div class="wiz-head"><div class="eyebrow" id="wz-paso"></div>' +
+    '<h1>' + esc(def.titulo) + '</h1><p class="muted">' + esc(def.intro) + '</p>' +
+    '<div class="steps" id="wz-steps"></div></div>' +
+    '<div class="wiz-card" id="wz"></div></div>';
+
+  function pintar() {
+    var p = def.pasos[paso];
+    $('#wz-paso').textContent = 'Paso ' + (paso + 1) + ' de ' + def.pasos.length + ' · ' + p.titulo;
+    $('#wz-steps').innerHTML = def.pasos.map(function (x, k) {
+      return '<i class="' + (k < paso ? 'done' : k === paso ? 'on' : '') + '"></i>'; }).join('');
+    var html = '<h2>' + esc(p.titulo) + '</h2><div class="fields">' + p.campos.map(campo).join('') + '</div>';
+    if (p.fotos) {
+      html += '<div class="field full"><label class="lbl">Fotos de la propiedad</label>' +
+        '<div class="hint">Al menos 15: fachada, sala, cocina, cada dormitorio, baños y jardín. Con luz de día y el teléfono horizontal.</div>' +
+        '<label class="drop" id="fdrop"><input type="file" id="ffiles" accept="image/*" multiple hidden>' +
+        '<div class="serif" style="font-size:22px">Toque aquí para elegir fotos</div><div class="muted" style="font-size:13px">o arrástrelas · puede agregarlas después con el link que le enviaremos</div></label>' +
+        '<div class="previews" id="fprev"></div></div>';
+    }
+    html += '<div class="err" id="wz-err"></div><div class="wiz-foot">' +
+      (paso ? '<button class="btn ghost" id="atras">Atrás</button>' : '<span></span>') +
+      '<button class="btn" id="sig">' + (paso === def.pasos.length - 1 ? 'Enviar' : 'Siguiente') + '</button></div>';
+    $('#wz').innerHTML = html;
+    enlazar(p);
+    if (p.fotos) {
+      fotos.forEach(previa);
+      $('#ffiles').onchange = function (e) { agregarFotos(e.target.files); };
+      var d = $('#fdrop');
+      ['dragenter', 'dragover'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.add('on'); }); });
+      ['dragleave', 'drop'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.remove('on'); }); });
+      d.addEventListener('drop', function (e) { agregarFotos(e.dataTransfer.files); });
+    }
+    if (paso) $('#atras').onclick = function () { paso--; pintar(); window.scrollTo(0, 0); };
+    $('#sig').onclick = function () {
+      var faltan = validar(p);
+      if (faltan.length) {
+        $('#wz-err').textContent = 'Complete los campos marcados.';
+        var el = $('[data-campo="' + faltan[0].replace(/"/g, '\\"') + '"]');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (paso < def.pasos.length - 1) { paso++; pintar(); window.scrollTo(0, 0); }
+      else enviar();
+    };
+  }
+
+  function agregarFotos(lista) {
+    Array.prototype.forEach.call(lista, function (f) {
+      if (!/^image\//.test(f.type) || fotos.length >= 30) return;
+      fotos.push(f); previa(f);
+    });
+  }
+  function previa(f) {
+    var div = document.createElement('div');
+    var img = document.createElement('img'); img.src = URL.createObjectURL(f);
+    var x = document.createElement('button'); x.className = 'quitar'; x.textContent = '×'; x.setAttribute('aria-label', 'Quitar foto');
+    x.onclick = function (e) { e.preventDefault(); fotos.splice(fotos.indexOf(f), 1); div.remove(); };
+    div.appendChild(img); div.appendChild(x); $('#fprev').appendChild(div);
+  }
+
+  function campo(c) {
+    var v = R[c.t], cls = 'field' + (c.medio ? ' half' : c.tercio ? ' third' : ' full');
+    var lbl = '<label class="lbl">' + esc(c.t) + (c.req ? ' <span class="req">*</span>' : '') + '</label>' +
+      (c.ayuda ? '<div class="hint">' + esc(c.ayuda) + '</div>' : '');
+    var body = '';
+    if (c.tipo === 'texto' || c.tipo === 'tel' || c.tipo === 'email' || c.tipo === 'numero') {
+      var it = { texto: 'text', tel: 'tel', email: 'email', numero: 'text' }[c.tipo];
+      body = '<input class="inp" type="' + it + '"' + (c.tipo === 'numero' ? ' inputmode="numeric"' : '') +
+        ' data-in value="' + esc(v == null ? '' : (c.tipo === 'numero' ? n(v) : v)) + '">';
+    } else if (c.tipo === 'parrafo') {
+      body = '<textarea class="inp" rows="3" data-in>' + esc(v || '') + '</textarea>';
+    } else if (c.tipo === 'una' || c.tipo === 'varias') {
+      body = '<div class="pills">' + c.ops.map(function (o) {
+        var on = c.tipo === 'una' ? v === o : (v || []).indexOf(o) >= 0;
+        return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-op="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+    } else if (c.tipo === 'escala') {
+      body = '<div class="scale"><span>' + esc(c.bajo) + '</span>' + [1, 2, 3, 4, 5].map(function (k) {
+        return '<button type="button" class="pill dot' + (v === k ? ' on' : '') + '" data-op="' + k + '">' + k + '</button>'; }).join('') + '<span>' + esc(c.alto) + '</span></div>';
+    } else if (c.tipo === 'grid') {
+      body = '<div class="gridq">' + c.filas.map(function (f) {
+        var k = c.t + ' [' + f + ']', val = R[k];
+        return '<div class="gr" data-fila="' + esc(f) + '"><span>' + esc(f) + '</span><div class="pills">' + c.cols.map(function (o) {
+          return '<button type="button" class="pill sm' + (val === o ? ' on' : '') + '" data-op="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
+    }
+    return '<div class="' + cls + '" data-campo="' + esc(c.t) + '">' + lbl + body + '</div>';
+  }
+
+  function enlazar(p) {
+    p.campos.forEach(function (c) {
+      var box = $('[data-campo="' + c.t.replace(/"/g, '\\"') + '"]', $('#wz'));
+      if (!box) return;
+      var inp = $('[data-in]', box);
+      if (inp) inp.addEventListener('input', function () {
+        box.classList.remove('bad');
+        if (c.tipo === 'numero') {
+          var d = inp.value.replace(/[^0-9.]/g, '');
+          R[c.t] = d === '' ? null : Number(d);
+        } else R[c.t] = inp.value;
+      });
+      $all('.pill', box).forEach(function (b) {
+        b.onclick = function () {
+          box.classList.remove('bad');
+          var op = b.dataset.op;
+          if (c.tipo === 'una') { R[c.t] = R[c.t] === op ? null : op; }
+          else if (c.tipo === 'escala') { R[c.t] = Number(op); }
+          else if (c.tipo === 'varias') {
+            var a = (R[c.t] || []).slice(), i = a.indexOf(op);
+            if (i >= 0) a.splice(i, 1); else a.push(op);
+            R[c.t] = a;
+          } else if (c.tipo === 'grid') {
+            var fila = b.closest('.gr').dataset.fila;
+            R[c.t + ' [' + fila + ']'] = op;
+            $all('.pill', b.closest('.gr')).forEach(function (x) { x.classList.toggle('on', x === b); });
+            return;
+          }
+          var grupo = b.parentNode;
+          $all('.pill', grupo).forEach(function (x) {
+            var o = x.dataset.op;
+            x.classList.toggle('on', c.tipo === 'varias' ? (R[c.t] || []).indexOf(o) >= 0 : String(R[c.t]) === o);
+          });
+        };
+      });
+    });
+  }
+
+  function validar(p) {
+    var faltan = [];
+    p.campos.forEach(function (c) {
+      var ok = true, v = R[c.t];
+      if (c.tipo === 'grid') {
+        if (c.req) ok = c.filas.every(function (f) { return R[c.t + ' [' + f + ']']; });
+      } else if (c.req) {
+        ok = !(v == null || v === '' || (Array.isArray(v) && !v.length));
+      }
+      if (ok && v && c.tipo === 'email') ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+      if (ok && v && c.tipo === 'tel') ok = String(v).replace(/\D/g, '').length >= 8;
+      var box = $('[data-campo="' + c.t.replace(/"/g, '\\"') + '"]');
+      if (box) box.classList.toggle('bad', !ok);
+      if (!ok) faltan.push(c.t);
+    });
+    if (!faltan.length) $('#wz-err').textContent = '';
+    return faltan;
+  }
+
+  function limpio() {
+    var o = {};
+    for (var k in R) {
+      var v = R[k];
+      if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue;
+      o[k] = v;
+    }
+    if (o['Número de WhatsApp']) o['Número de WhatsApp'] = String(o['Número de WhatsApp']).replace(/[^\d]/g, '');
+    return o;
+  }
+
+  function enviar() {
+    var btn = $('#sig'); btn.disabled = true; btn.textContent = 'Enviando…';
+    if (tipo === 'vender') {
+      api('apiRegistrarPropietario', limpio()).then(function (r) { terminarPropietario(r, fotos); })
+        .catch(function (e) { btn.disabled = false; btn.textContent = 'Enviar'; $('#wz-err').textContent = e.message || String(e); });
+    } else {
+      api('apiRegistrarComprador', limpio()).then(terminarComprador)
+        .catch(function (e) { btn.disabled = false; btn.textContent = 'Enviar'; $('#wz-err').textContent = e.message || String(e); });
+    }
+  }
+
+  pintar();
+}
+
+function terminarComprador(r) {
+  window.scrollTo(0, 0);
+  $('.wiz-head').innerHTML = '<div class="eyebrow">Perfil creado</div><h1>Listo, ' + esc(r.nombre) + '.</h1>' +
+    '<p class="muted">Su búsqueda: ' + esc(r.resumen) + '. Cada propiedad nueva que entre se compara con su perfil y le avisamos por WhatsApp si tiene alta Sintonía.</p>';
+  var altas = r.sintonias.filter(function (s) { return s.tipo === 'Sintonía' && s.score >= 75; });
+  var otras = r.sintonias.filter(function (s) { return altas.indexOf(s) < 0; });
+  function item(s) {
+    var p = s.propiedad;
+    return '<button class="res" data-id="' + esc(p.id) + '"><div class="res-img">' + foto(p, 0, 500) + '</div>' +
+      '<div><div class="eyebrow">' + esc(p.zona) + '</div><div class="t">' + esc(titulo(p)) + '</div>' +
+      '<div class="price" style="font-size:20px">' + esc(precioTxt(p)) + '</div><div class="x">' + esc(s.explicacion) + '</div></div>' +
+      '<div class="res-ring">' + ring(s.score, 64) + '<span>Sintonía</span></div></button>';
+  }
+  $('#wz').innerHTML =
+    (altas.length ? '<h2>' + altas.length + (altas.length === 1 ? ' propiedad tiene' : ' propiedades tienen') + ' alta Sintonía con usted</h2><div class="res-list">' + altas.map(item).join('') + '</div>'
+      : '<h2>Todavía no tenemos una propiedad con alta Sintonía</h2><p class="muted">Su perfil queda activo. En cuanto entre una que encaje, le escribimos.</p>') +
+    (otras.length ? '<h2 style="margin-top:28px">También podrían interesarle</h2><div class="res-list">' + otras.map(item).join('') + '</div>' : '') +
+    '<div class="wiz-foot"><span></span><a class="btn" target="_blank" href="' + wa(INI.whatsapp, 'Hola, acabo de crear mi perfil de búsqueda y quiero hablar con un asesor.') + '">Hablar con un asesor</a></div>';
+  api('apiCatalogo').then(function (d) { S.catalogo = d; });
+  $all('.res').forEach(function (b) {
+    b.onclick = function () {
+      var abrir = function () { abrirFicha(b.dataset.id); };
+      if (S.catalogo) abrir(); else api('apiCatalogo').then(function (d) { S.catalogo = d; abrir(); });
+    };
+  });
+}
+
+function terminarPropietario(r, fotos) {
+  window.scrollTo(0, 0);
+  $('.wiz-head').innerHTML = '<div class="eyebrow">Código ' + esc(r.id) + '</div><h1>Gracias, ' + esc(r.nombre) + '.</h1>' +
+    '<p class="muted">Recibimos su propiedad.' + (r.interesados ? ' <b>' + r.interesados + (r.interesados === 1 ? ' comprador registrado tiene' : ' compradores registrados tienen') + ' alta Sintonía con ella.</b>' : '') + '</p>';
+  if (!fotos.length) {
+    $('#wz').innerHTML = '<h2>Falta un paso: las fotos</h2><p class="muted">Su propiedad se publica en cuanto suba las fotos.</p>' +
+      '<div class="wiz-foot"><span></span><button class="btn" id="ir">Subir fotos ahora</button></div>';
+    $('#ir').onclick = function () { INI.id = r.id; go('subir'); };
+    return;
+  }
+  $('#wz').innerHTML = '<h2>Subiendo sus fotos</h2><div class="previews" id="up"></div><div class="bar"><i></i></div><div class="muted" id="upst" style="font-size:13px"></div>';
+  var cajas = fotos.map(function (f) {
+    var d = document.createElement('div'); var i = document.createElement('img'); i.src = URL.createObjectURL(f);
+    d.appendChild(i); $('#up').appendChild(d); return d;
+  });
+  var hechos = 0;
+  (function sig(k) {
+    if (k >= fotos.length) {
+      var pub = !r.privado;
+      $('#wz').insertAdjacentHTML('beforeend',
+        '<div class="okbox"><div class="serif" style="font-size:26px">' + (pub ? 'Su propiedad ya está publicada.' : 'Su propiedad quedó registrada como listado privado.') + '</div>' +
+        hechos + ' fotos recibidas. ' + (pub ? 'Ya la estamos comparando con cada comprador que entra.' : 'Solo la mostraremos a compradores verificados.') + '</div>' +
+        '<div class="wiz-foot"><span></span>' + (pub ? '<button class="btn" id="ver">Ver mi propiedad</button>' : '') + '</div>');
+      if (pub) $('#ver').onclick = function () {
+        go('catalogo');
+        var t = setInterval(function () { if (S.catalogo) { clearInterval(t); abrirFicha(r.id); } }, 150);
+      };
+      return;
+    }
+    $('#upst').textContent = 'Subiendo foto ' + (k + 1) + ' de ' + fotos.length + '…';
+    reducir(fotos[k]).then(function (b64) { return api('apiSubirFoto', r.id, b64); })
+      .then(function () { hechos++; cajas[k].classList.add('ok'); })
+      .catch(function () { cajas[k].style.opacity = .35; })
+      .then(function () { $('#wz .bar i').style.width = Math.round(100 * (k + 1) / fotos.length) + '%'; sig(k + 1); });
+  })(0);
+}
+
+
+/* ================================================================== */
+/* Modo demo: el mismo motor del servidor, con datos en este navegador  */
+/* ================================================================== */
+var DEMO_API = null;
+if (DEMO) (function () {
+  var MATCH_CONFIG = {
+  umbral: 75,                    // score mínimo para mostrar un match
+  umbralCasiMatch: 50,           // score mínimo para mostrar un casi match
+  toleranciaPresupuesto: 0.10,   // 10% sobre el máximo todavía es match
+  toleranciaCasiMatch: 0.20,     // hasta 20% sobre el máximo es casi match
+  tipoCambio: 7.7,               // quetzales por dólar — ajústelo
+  hojaComprador: 'Encuentre su propiedad ideal (respuestas)',
+  hojaPropietario: 'Venda o rente su propiedad (respuestas)',
+  formComprador: 'Encuentre su propiedad ideal',
+  formPropietario: 'Venda o rente su propiedad',
+  hojaMatches: 'Matches inmobiliarios'
+};
+
+var M_AMBIENTES = ['Estudio / oficina en casa', 'Cuarto de servicio', 'Family room', 'Bodega',
+  'Terraza', 'Jardín', 'Piscina', 'Área de BBQ', 'Cuarto de lavandería', 'Walk-in closet'];
+
+var M_GRID = '¿Qué tan importante es cada ambiente?';
+
+function m_evaluar(c, p) {
+  var falla = [], casi = [], cumple = [], noCumple = [];
+  var tc = MATCH_CONFIG.tipoCambio;
+
+  // Operación
+  var opC = m_v(c, '¿Busca comprar o rentar?'), opP = m_v(p, '¿Quiere vender o rentar?');
+  var compraC = opC !== 'Rentar', rentaC = opC !== 'Comprar';
+  var ventaP = opP !== 'Rentar', rentaP = opP !== 'Vender';
+  if (!((compraC && ventaP) || (rentaC && rentaP))) return null;
+  var esRenta = !(compraC && ventaP);
+
+  // Tipo
+  var tipoP = m_v(p, 'Tipo de propiedad');
+  var tiposC = m_lista(c, '¿Qué tipo de propiedad busca?');
+  if (tiposC.length && tiposC.indexOf(tipoP) < 0) return null;
+
+  // Zona
+  var zonaP = m_v(p, 'Zona o municipio');
+  if (m_lista(c, '¿Hay zonas que descarta por completo?').indexOf(zonaP) >= 0) return null;
+  var zonasC = m_lista(c, '¿En qué zonas o municipios sí buscaría?');
+  if (zonasC.length && zonasC.indexOf(zonaP) < 0) return null;
+  cumple.push(zonaP);
+
+  // Presupuesto (todo se compara en quetzales)
+  var monC = m_v(c, 'Moneda de su presupuesto');
+  var minC = m_aQ(m_num(c, 'Presupuesto mínimo'), monC, tc);
+  var maxC = m_aQ(m_num(c, 'Presupuesto máximo'), monC, tc);
+  var precioP = m_aQ(m_num(p, 'Precio que espera'), m_v(p, 'Moneda'), tc);
+  if (maxC && precioP) {
+    if (precioP > maxC * (1 + MATCH_CONFIG.toleranciaCasiMatch)) return null;
+    if (precioP > maxC * (1 + MATCH_CONFIG.toleranciaPresupuesto)) {
+      casi.push('precio ' + Math.round((precioP / maxC - 1) * 100) + '% sobre su máximo');
+    }
+  }
+
+  // Dormitorios y parqueos
+  var checks = [['Dormitorios (mínimo)', 'Dormitorios', 'dormitorios'],
+                ['Parqueos (mínimo)', 'Parqueos', 'parqueos']];
+  for (var i = 0; i < checks.length; i++) {
+    var pide = m_num(c, checks[i][0]), tiene = m_num(p, checks[i][1]);
+    if (pide == null || tiene == null) continue;
+    if (tiene >= pide) cumple.push(tiene + ' ' + checks[i][2]);
+    else if (tiene === pide - 1) casi.push('tiene ' + tiene + ' ' + checks[i][2] + ', pidió ' + pide);
+    else return null;
+  }
+
+  // Estado
+  var estadoP = m_v(p, 'Estado de la propiedad');
+  if (estadoP === 'Necesita remodelación') estadoP = 'Para remodelar';
+  var estadosC = m_lista(c, '¿En qué estado aceptaría la propiedad?');
+  if (estadosC.length && estadoP && estadosC.indexOf(estadoP) < 0) return null;
+
+  // Seguridad
+  var segC = m_v(c, '¿Qué tipo de ubicación busca?'), segP = m_v(p, 'Seguridad');
+  if (segC === 'Condominio cerrado con garita' && segP !== segC) return null;
+  if (segC === 'Residencial con garita' && segP === 'Calle abierta') return null;
+  if (segP && segP !== 'Calle abierta') cumple.push('garita');
+
+  // Forma de pago
+  var pagoC = m_v(c, '¿Cómo pagaría la propiedad?');
+  if (!esRenta && pagoC && pagoC !== 'Contado' &&
+      m_v(p, '¿Acepta compradores con crédito bancario?') === 'No') return null;
+
+  // Ambientes indispensables y deseables
+  var ambP = m_lista(p, '¿Qué ambientes tiene?');
+  var deseables = [];
+  for (var a = 0; a < M_AMBIENTES.length; a++) {
+    var amb = M_AMBIENTES[a];
+    var imp = m_v(c, M_GRID + ' [' + amb + ']');
+    if (imp === 'Indispensable') {
+      if (ambP.indexOf(amb) < 0) return null;
+      cumple.push(amb.toLowerCase());
+    } else if (imp === 'Deseable') {
+      deseables.push(amb);
+    }
+  }
+
+  // Accesibilidad
+  if (m_v(c, '¿Alguien en la familia necesita accesibilidad (sin gradas, elevador)?') === 'Sí') {
+    if (!m_lista(p, 'Accesibilidad').length) return null;
+    cumple.push('accesible');
+  }
+
+  // Mascotas (solo renta)
+  var mascota = String(m_v(c, '¿Tiene mascotas? ¿De qué tipo y tamaño?')).trim();
+  if (esRenta && mascota && !/^no\b/i.test(mascota) &&
+      m_v(p, 'Si es renta: ¿se permiten mascotas?') === 'No') return null;
+
+  if (casi.length > 1) return null;
+
+  /* ---------- Puntos (se normalizan a 100 con los criterios evaluables) ---------- */
+  var gan = 0, pos = 0;
+  function sumar(g, max) { gan += Math.max(0, g); pos += max; }
+
+  // Ambientes deseables (15)
+  if (deseables.length) {
+    var tiene = deseables.filter(function (x) { return ambP.indexOf(x) >= 0; });
+    var falta = deseables.filter(function (x) { return ambP.indexOf(x) < 0; });
+    sumar(5 + 10 * tiene.length / deseables.length, 15);
+    if (tiene.length) cumple.push(tiene.join(', ').toLowerCase());
+    if (falta.length) noCumple.push('sin ' + falta.join(', ').toLowerCase() + ' (deseable)');
+  }
+
+  // Precio (15)
+  if (maxC && precioP) {
+    var piso = minC || 0, rango = Math.max(1, maxC - piso), ptsPrecio;
+    if (precioP <= piso) ptsPrecio = 15;
+    else if (precioP <= maxC) ptsPrecio = 15 - 5 * (precioP - piso) / rango;
+    else ptsPrecio = 5 * (1 - (precioP - maxC) / (maxC * MATCH_CONFIG.toleranciaPresupuesto));
+    sumar(ptsPrecio, 15);
+    var pct = Math.round((precioP / maxC - 1) * 100);
+    if (pct <= 0) cumple.push('precio ' + (-pct) + '% bajo su máximo');
+    else if (!casi.length || casi[0].indexOf('precio') < 0) noCumple.push('precio ' + pct + '% sobre su máximo');
+  }
+
+  // Seguridad y amenidades (15)
+  var amC = m_lista(c, '¿Qué amenidades le gustaría que tuviera el condominio?');
+  var amP = m_lista(p, 'Amenidades del condominio');
+  var ptsSeg = 7;
+  if (amC.length) {
+    var amTiene = amC.filter(function (x) { return amP.indexOf(x) >= 0; });
+    ptsSeg += 8 * amTiene.length / amC.length;
+    if (amTiene.length < amC.length) {
+      noCumple.push('sin ' + amC.filter(function (x) { return amP.indexOf(x) < 0; })
+        .join(', ').toLowerCase());
+    }
+  } else {
+    ptsSeg += 8;
+  }
+  var cuotaMax = m_aQ(m_num(c, 'Cuota de mantenimiento mensual máxima que aceptaría'), monC, tc);
+  var cuotaP = m_aQ(m_num(p, 'Cuota de mantenimiento mensual'), m_v(p, 'Moneda'), tc);
+  if (cuotaMax && cuotaP && cuotaP > cuotaMax) {
+    ptsSeg -= 4;
+    noCumple.push('cuota de mantenimiento mayor a la que acepta');
+  }
+  sumar(ptsSeg, 15);
+
+  // Amueblada (5)
+  var amuC = m_v(c, '¿Amueblada?'), amuP = m_v(p, '¿Se entrega amueblada?');
+  if (amuP && (amuC === 'Amueblada' || amuC === 'Sin amueblar')) {
+    var quiere = amuC === 'Amueblada';
+    var pts = amuP === 'Parcialmente' ? 2.5 : ((amuP === 'Sí') === quiere ? 5 : 0);
+    sumar(pts, 5);
+    if (pts === 5) cumple.push(quiere ? 'amueblada' : 'sin amueblar');
+    else noCumple.push(quiere ? 'no está amueblada del todo' : 'se entrega amueblada');
+  }
+
+  // Vista, luz y privacidad (10)
+  var pares = [['Vista', 'Vista', 'vista'],
+               ['Iluminación natural', 'Iluminación natural', 'luz natural'],
+               ['Privacidad (no colindar con vecinos)', 'Privacidad', 'privacidad']];
+  var peso = 0, acum = 0;
+  pares.forEach(function (x) {
+    var b = m_num(c, x[0]), o = m_num(p, x[1]);
+    if (!b || !o) return;
+    peso += b;
+    acum += b * Math.min(1, o / b);
+    if (b >= 4 && o < b - 1) noCumple.push('menos ' + x[2] + ' de la que busca');
+  });
+  if (peso) sumar(10 * acum / peso, 10);
+
+  // Tamaño y niveles (10)
+  var tam = [['Metros cuadrados de construcción que busca (aproximado)', 'Metros cuadrados de construcción', 3, 'm² de construcción'],
+             ['Metros cuadrados de terreno que busca (aproximado)', 'Metros cuadrados de terreno', 2, 'm² de terreno'],
+             ['Baños completos (mínimo)', 'Baños completos', 3, 'baños']];
+  tam.forEach(function (x) {
+    var b = m_num(c, x[0]), o = m_num(p, x[1]);
+    if (!b || o == null) return;
+    sumar(x[2] * Math.min(1, o / b), x[2]);
+    if (o < b * 0.9) noCumple.push(o + ' ' + x[3] + ' (pidió ' + b + ')');
+  });
+  var nivC = m_v(c, 'Niveles'), nivP = m_num(p, 'Niveles');
+  if (nivP != null && nivC === 'Una sola planta') {
+    sumar(nivP <= 1 ? 2 : 0, 2);
+    if (nivP > 1) noCumple.push('tiene ' + nivP + ' niveles, prefiere una planta');
+  } else if (nivP != null && nivC === 'Dos o más niveles') {
+    sumar(nivP >= 2 ? 2 : 0, 2);
+  }
+
+  var score = pos ? Math.round(100 * gan / pos) : 0;
+  var partes = ['Cumple: ' + cumple.join(', ') + '.'];
+  if (casi.length) partes.push('Casi: ' + casi.join('; ') + '.');
+  if (noCumple.length) partes.push('No cumple: ' + noCumple.join('; ') + '.');
+
+  return {
+    score: score,
+    tipo: casi.length ? 'Casi match' : 'Match',
+    explicacion: partes.join(' ')
+  };
+}
+
+function cargarDatosDePrueba() {
+  var compradores = [
+    m_mezclar({
+      'Nombre completo': 'PRUEBA Andrea Morales', 'Número de WhatsApp': '50255550001',
+      '¿Busca comprar o rentar?': 'Comprar', '¿Qué tipo de propiedad busca?': 'Casa en condominio',
+      '¿Para qué la usaría?': 'Vivienda principal', 'Moneda de su presupuesto': 'Dólares (US$)',
+      'Presupuesto mínimo': 450000, 'Presupuesto máximo': 650000,
+      '¿En qué zonas o municipios sí buscaría?': 'Zona 16, Carretera a El Salvador, Muxbal / Santa Catarina Pinula',
+      '¿Hay zonas que descarta por completo?': 'Zona 1',
+      'Dormitorios (mínimo)': 4, 'Baños completos (mínimo)': 3, 'Parqueos (mínimo)': 3,
+      'Metros cuadrados de construcción que busca (aproximado)': 350,
+      'Metros cuadrados de terreno que busca (aproximado)': 400,
+      'Niveles': 'Me es indiferente', '¿En qué estado aceptaría la propiedad?': 'Lista para habitar',
+      'Vista': 4, 'Iluminación natural': 5, 'Privacidad (no colindar con vecinos)': 4,
+      '¿Qué tipo de ubicación busca?': 'Condominio cerrado con garita',
+      '¿Qué amenidades le gustaría que tuviera el condominio?': 'Club house, Áreas verdes',
+      'Cuota de mantenimiento mensual máxima que aceptaría': 500,
+      '¿Tiene mascotas? ¿De qué tipo y tamaño?': 'Un perro grande',
+      '¿Cómo pagaría la propiedad?': 'Mixto (enganche + crédito)'
+    }, m_ambientes({ 'Estudio / oficina en casa': 'Indispensable', 'Jardín': 'Indispensable',
+      'Cuarto de servicio': 'Deseable', 'Piscina': 'Deseable', 'Terraza': 'Deseable' })),
+    m_mezclar({
+      'Nombre completo': 'PRUEBA Roberto Lemus', 'Número de WhatsApp': '50255550002',
+      '¿Busca comprar o rentar?': 'Rentar', '¿Qué tipo de propiedad busca?': 'Apartamento',
+      '¿Para qué la usaría?': 'Vivienda principal', 'Moneda de su presupuesto': 'Quetzales (Q)',
+      'Presupuesto mínimo': 12000, 'Presupuesto máximo': 18000,
+      '¿En qué zonas o municipios sí buscaría?': 'Zona 10, Zona 14, Zona 15',
+      'Dormitorios (mínimo)': 2, 'Baños completos (mínimo)': 2, 'Parqueos (mínimo)': 2,
+      '¿En qué estado aceptaría la propiedad?': 'Lista para habitar', '¿Amueblada?': 'Amueblada',
+      '¿Qué tipo de ubicación busca?': 'Me es indiferente',
+      '¿Tiene mascotas? ¿De qué tipo y tamaño?': 'Un gato', '¿Cómo pagaría la propiedad?': 'Contado'
+    }, m_ambientes({ 'Estudio / oficina en casa': 'Deseable' })),
+    m_mezclar({
+      'Nombre completo': 'PRUEBA Familia Castillo', 'Número de WhatsApp': '50255550003',
+      '¿Busca comprar o rentar?': 'Comprar', '¿Qué tipo de propiedad busca?': 'Casa, Casa en condominio',
+      '¿Para qué la usaría?': 'Vivienda principal', 'Moneda de su presupuesto': 'Quetzales (Q)',
+      'Presupuesto mínimo': 2500000, 'Presupuesto máximo': 3800000,
+      '¿En qué zonas o municipios sí buscaría?': 'Fraijanes, San José Pinula, Carretera a El Salvador',
+      'Dormitorios (mínimo)': 3, 'Baños completos (mínimo)': 3, 'Parqueos (mínimo)': 2,
+      'Niveles': 'Una sola planta',
+      '¿En qué estado aceptaría la propiedad?': 'Lista para habitar, Para remodelar',
+      '¿Qué tipo de ubicación busca?': 'Residencial con garita',
+      '¿Alguien en la familia necesita accesibilidad (sin gradas, elevador)?': 'Sí',
+      '¿Cómo pagaría la propiedad?': 'Contado'
+    }, m_ambientes({ 'Jardín': 'Indispensable', 'Piscina': 'Deseable', 'Área de BBQ': 'Deseable' }))
+  ];
+
+  var propiedades = [
+    {
+      'Nombre completo': 'PRUEBA Ing. Méndez', 'Número de WhatsApp': '50255560001',
+      '¿Quiere vender o rentar?': 'Vender', 'Moneda': 'Dólares (US$)',
+      'Precio que espera': 595000, 'Precio mínimo que aceptaría': 560000,
+      '¿Acepta compradores con crédito bancario?': 'Sí',
+      'Tipo de propiedad': 'Casa en condominio', 'Zona o municipio': 'Carretera a El Salvador',
+      'Nombre del condominio o residencial (si aplica)': 'Condominio Los Altos (prueba)',
+      'Dormitorios': 4, 'Baños completos': 4, 'Parqueos': 3,
+      'Metros cuadrados de construcción': 420, 'Metros cuadrados de terreno': 500, 'Niveles': 2,
+      'Estado de la propiedad': 'Lista para habitar',
+      '¿Qué ambientes tiene?': 'Estudio / oficina en casa, Cuarto de servicio, Jardín, Terraza, Área de BBQ',
+      'Vista': 4, 'Iluminación natural': 4, 'Privacidad': 3,
+      'Seguridad': 'Condominio cerrado con garita',
+      'Amenidades del condominio': 'Club house, Áreas verdes, Gimnasio',
+      'Cuota de mantenimiento mensual': 450
+    },
+    {
+      'Nombre completo': 'PRUEBA Sra. Rivas', 'Número de WhatsApp': '50255560002',
+      '¿Quiere vender o rentar?': 'Vender', 'Moneda': 'Dólares (US$)', 'Precio que espera': 690000,
+      '¿Acepta compradores con crédito bancario?': 'Sí',
+      'Tipo de propiedad': 'Casa en condominio', 'Zona o municipio': 'Zona 16',
+      'Dormitorios': 4, 'Baños completos': 3, 'Parqueos': 2,
+      'Metros cuadrados de construcción': 380, 'Metros cuadrados de terreno': 350, 'Niveles': 2,
+      'Estado de la propiedad': 'Lista para habitar',
+      '¿Qué ambientes tiene?': 'Estudio / oficina en casa, Jardín, Piscina',
+      'Vista': 5, 'Iluminación natural': 5, 'Privacidad': 4,
+      'Seguridad': 'Condominio cerrado con garita', 'Amenidades del condominio': 'Club house'
+    },
+    {
+      'Nombre completo': 'PRUEBA Lic. Ortiz', 'Número de WhatsApp': '50255560003',
+      '¿Quiere vender o rentar?': 'Rentar', 'Moneda': 'Quetzales (Q)', 'Precio que espera': 15500,
+      'Tipo de propiedad': 'Apartamento', 'Zona o municipio': 'Zona 14',
+      'Dormitorios': 2, 'Baños completos': 2, 'Parqueos': 2, 'Niveles': 1,
+      'Estado de la propiedad': 'Lista para habitar', '¿Se entrega amueblada?': 'Sí',
+      '¿Qué ambientes tiene?': 'Cuarto de lavandería, Walk-in closet',
+      'Seguridad': 'Residencial con garita', 'Si es renta: ¿se permiten mascotas?': 'Solo pequeñas'
+    },
+    {
+      'Nombre completo': 'PRUEBA Don Herrera', 'Número de WhatsApp': '50255560004',
+      '¿Quiere vender o rentar?': 'Vender', 'Moneda': 'Quetzales (Q)', 'Precio que espera': 3200000,
+      '¿Acepta compradores con crédito bancario?': 'No',
+      'Tipo de propiedad': 'Casa', 'Zona o municipio': 'Fraijanes',
+      'Dormitorios': 3, 'Baños completos': 3, 'Parqueos': 4,
+      'Metros cuadrados de construcción': 300, 'Metros cuadrados de terreno': 1200, 'Niveles': 1,
+      'Estado de la propiedad': 'Lista para habitar', '¿Qué ambientes tiene?': 'Jardín, Piscina, Bodega',
+      'Seguridad': 'Residencial con garita',
+      'Accesibilidad': 'Sin gradas en el área principal, Dormitorio en primer nivel'
+    }
+  ];
+
+  m_agregarFilas(MATCH_CONFIG.hojaComprador, compradores);
+  m_agregarFilas(MATCH_CONFIG.hojaPropietario, propiedades);
+  Logger.log('Datos de prueba cargados. Ahora ejecute calcularMatches.');
+}
+
+function m_v(r, t) {
+  var x = r._v ? r._v[t] : r[t];
+  return x === undefined || x === null ? '' : x;
+}
+
+function m_lista(r, t) {
+  var s = String(m_v(r, t)).trim();
+  return s ? s.split(/\s*,\s*/) : [];
+}
+
+function m_num(r, t) {
+  var x = m_v(r, t);
+  if (typeof x === 'number') return x;
+  var s = String(x).replace(/[^0-9.]/g, '');
+  return s === '' ? null : Number(s);
+}
+
+function m_aQ(monto, moneda, tc) {
+  if (monto == null) return null;
+  return /US/.test(String(moneda)) ? monto * tc : monto;
+}
+
+function m_formato(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function m_simbolo(moneda) {
+  return /US/.test(String(moneda)) ? 'US$' : 'Q';
+}
+
+function m_textoPresupuesto(c) {
+  var s = m_simbolo(m_v(c, 'Moneda de su presupuesto'));
+  var min = m_num(c, 'Presupuesto mínimo'), max = m_num(c, 'Presupuesto máximo');
+  return m_v(c, '¿Busca comprar o rentar?') + ' ' +
+    String(m_v(c, '¿Qué tipo de propiedad busca?')).toLowerCase() + ', ' +
+    (min != null ? s + m_formato(min) + ' a ' : 'hasta ') + (max != null ? s + m_formato(max) : '');
+}
+
+function m_descripcionPropiedad(p) {
+  var cond = m_v(p, 'Nombre del condominio o residencial (si aplica)');
+  var m2 = m_v(p, 'Metros cuadrados de construcción');
+  return m_v(p, 'Tipo de propiedad') + ' en ' + m_v(p, 'Zona o municipio') +
+    (cond ? ' (' + cond + ')' : '') + ', ' + m_v(p, 'Dormitorios') + ' dorm.' +
+    (m2 !== '' ? ', ' + m2 + ' m²' : '');
+}
+
+function m_ambientes(mapa) {
+  var o = {};
+  M_AMBIENTES.forEach(function (a) { o[M_GRID + ' [' + a + ']'] = mapa[a] || 'No me importa'; });
+  return o;
+}
+
+function m_mezclar(a, b) {
+  for (var k in b) a[k] = b[k];
+  return a;
+}
+
+var APP = {
+  marca: 'CONSULT-US',
+  lema: 'Propiedades de alto valor en Guatemala',
+  whatsappEmpresa: '50200000000',  // número de WhatsApp del equipo, con 502 y sin espacios
+  correoAvisos: '',                // correo del equipo para avisos de nuevos registros (opcional)
+  comision: 0.05,                  // 5% según la propuesta
+  maxFotos: 30
+};
+
+var ESTADOS_PROPIEDAD = ['Publicada', 'Pausada', 'Vendida', 'Rentada', 'Retirada'];
+
+var ESTADOS_COMPRADOR = ['Activo', 'En negociación', 'Compró / rentó', 'Inactivo'];
+
+function apiCatalogo() {
+  var props = w_propiedades();
+  var compradores = w_compradores();
+  var publicas = props.filter(function (p) { return p.estado === 'Publicada' && !p.privado; });
+  return {
+    urlFormComprador: w_urlForm(MATCH_CONFIG.formComprador),
+    urlFormPropietario: w_urlForm(MATCH_CONFIG.formPropietario),
+    propiedades: publicas.map(function (p) {
+      var alta = 0;
+      compradores.forEach(function (c) {
+        if (c.estado === 'Activo' || c.estado === 'En negociación') {
+          var r = m_evaluar(c._reg, p._reg);
+          if (r && r.tipo === 'Match' && r.score >= MATCH_CONFIG.umbral) alta++;
+        }
+      });
+      var o = w_publica(p);
+      o.demanda = alta;
+      return o;
+    })
+  };
+}
+
+function apiRegistrarComprador(resp) {
+  w_validar(resp);
+  var reg = w_agregarRespuesta(MATCH_CONFIG.hojaComprador, resp);
+  var res = [];
+  w_propiedades().forEach(function (p) {
+    if (p.estado !== 'Publicada' || p.privado) return;
+    var r = m_evaluar(reg, p._reg);
+    if (!r) return;
+    if (r.tipo === 'Match' ? r.score < 60 : r.score < MATCH_CONFIG.umbralCasiMatch) return;
+    res.push({ score: r.score, tipo: r.tipo === 'Match' ? 'Sintonía' : 'Casi',
+      explicacion: r.explicacion, propiedad: w_publica(p) });
+  });
+  res.sort(function (a, b) { return b.score - a.score; });
+  w_avisarEquipo('Nuevo comprador: ' + m_v(reg, 'Nombre completo'),
+    m_v(reg, 'Nombre completo') + ' (' + m_v(reg, 'Número de WhatsApp') + ') busca: ' +
+    m_textoPresupuesto(reg) + '. Opciones en sintonía: ' + res.length);
+  return {
+    nombre: String(m_v(reg, 'Nombre completo')).split(' ')[0],
+    resumen: m_textoPresupuesto(reg),
+    sintonias: res.slice(0, 6)
+  };
+}
+
+function apiRegistrarPropietario(resp) {
+  w_validar(resp);
+  var reg = w_agregarRespuesta(MATCH_CONFIG.hojaPropietario, resp);
+  var p = w_armarPropiedad(reg, {}, {});
+  var interesados = 0;
+  w_compradores().forEach(function (c) {
+    if (c.estado !== 'Activo' && c.estado !== 'En negociación') return;
+    var r = m_evaluar(c._reg, reg);
+    if (r && r.tipo === 'Match' && r.score >= MATCH_CONFIG.umbral) interesados++;
+  });
+  var url = ScriptApp.getService().getUrl();
+  var link = url ? url + '?v=subir&id=' + p.id : '';
+  w_avisarEquipo('Nueva propiedad: ' + p.tipo + ' en ' + p.zona,
+    p.propietario + ' (' + p.telefono + ') registró ' + p.tipo + ' en ' + p.zona + ', ' +
+    p.moneda + ' ' + p.precio + '. Compradores en sintonía: ' + interesados + '. Link de fotos: ' + link);
+  return { id: p.id, nombre: p.propietario.split(' ')[0], interesados: interesados,
+    privado: p.privado, linkFotos: link };
+}
+
+function w_validar(resp) {
+  if (!resp || typeof resp !== 'object') throw new Error('Formulario vacío.');
+  if (!String(resp['Nombre completo'] || '').trim()) throw new Error('Falta el nombre.');
+  if (String(resp['Número de WhatsApp'] || '').replace(/\D/g, '').length < 8) {
+    throw new Error('Revise el número de WhatsApp.');
+  }
+  if (Object.keys(resp).length > 120) throw new Error('Formulario no válido.');
+}
+
+function apiPanel(clave) {
+  w_verificar(clave);
+  var props = w_propiedades();
+  var compradores = w_compradores();
+  var url = ScriptApp.getService().getUrl();
+  var sintonias = [];
+
+  var activasProp = props.filter(function (p) {
+    return ['Vendida', 'Rentada', 'Retirada'].indexOf(p.estado) < 0;
+  });
+
+  compradores.forEach(function (c) {
+    c.sintonias = [];
+    if (c.estado !== 'Activo' && c.estado !== 'En negociación') return;
+    activasProp.forEach(function (p) {
+      var r = m_evaluar(c._reg, p._reg);
+      if (!r) return;
+      if (r.tipo === 'Match' && r.score < MATCH_CONFIG.umbral) return;
+      if (r.tipo === 'Casi match' && r.score < MATCH_CONFIG.umbralCasiMatch) return;
+      var s = { comprador: c.tel, propiedad: p.id, score: r.score,
+        tipo: r.tipo === 'Match' ? 'Sintonía' : 'Casi', explicacion: r.explicacion };
+      c.sintonias.push(s);
+      sintonias.push(s);
+    });
+    c.sintonias.sort(function (a, b) { return b.score - a.score; });
+  });
+
+  return {
+    urlApp: url,
+    urlFormComprador: w_urlForm(MATCH_CONFIG.formComprador),
+    urlFormPropietario: w_urlForm(MATCH_CONFIG.formPropietario),
+    tipoCambio: MATCH_CONFIG.tipoCambio,
+    comision: APP.comision,
+    estadosPropiedad: ESTADOS_PROPIEDAD,
+    estadosComprador: ESTADOS_COMPRADOR,
+    propiedades: props.map(function (p) {
+      var o = w_publica(p);
+      o.propietario = p.propietario;
+      o.telefono = p.telefono;
+      o.correo = p.correo;
+      o.servicio = p.servicio;
+      o.direccion = p.direccion;
+      o.precioMinimo = p.precioMinimo;
+      o.estadoFecha = p.estadoFecha;
+      o.linkFotos = url ? url + '?v=subir&id=' + p.id : '';
+      return o;
+    }),
+    compradores: compradores.map(function (c) {
+      var o = {};
+      for (var k in c) if (k !== '_reg') o[k] = c[k];
+      return o;
+    }),
+    sintonias: sintonias
+  };
+}
+
+function apiEstadoPropiedad(clave, id, estado) {
+  w_verificar(clave);
+  if (ESTADOS_PROPIEDAD.indexOf(estado) < 0) throw new Error('Estado no válido');
+  w_guardarEstado('est_' + id, estado);
+  return true;
+}
+
+function apiEstadoComprador(clave, tel, estado) {
+  w_verificar(clave);
+  if (ESTADOS_COMPRADOR.indexOf(estado) < 0) throw new Error('Estado no válido');
+  w_guardarEstado('cmp_' + tel, estado);
+  return true;
+}
+
+function w_propiedades() {
+  var regs = w_leerTodas(MATCH_CONFIG.hojaPropietario);
+  var fotos = w_indiceFotos();
+  var estados = w_estados('est_');
+  return regs.map(function (r) { return w_armarPropiedad(r, fotos, estados); })
+    .sort(function (a, b) { return b.fecha < a.fecha ? -1 : 1; });
+}
+
+function w_armarPropiedad(r, fotos, estados) {
+  var id = w_id(r);
+  var listaFotos = fotos[id] || [];
+  var guardado = estados[id];
+  var estado = guardado ? guardado.estado : 'Publicada';
+  if (estado === 'Publicada' && !listaFotos.length) estado = 'Esperando fotos';
+  var ts = r.ts instanceof Date ? r.ts : new Date(r.ts);
+  return {
+    id: id,
+    _reg: r,
+    fecha: isNaN(ts) ? '' : ts.toISOString(),
+    estado: estado,
+    estadoFecha: guardado ? guardado.fecha : '',
+    privado: /privado/i.test(m_v(r, '¿Cómo quiere que se muestre?')),
+    operacion: m_v(r, '¿Quiere vender o rentar?'),
+    tipo: m_v(r, 'Tipo de propiedad'),
+    zona: m_v(r, 'Zona o municipio'),
+    condominio: m_v(r, 'Nombre del condominio o residencial (si aplica)'),
+    moneda: m_simbolo(m_v(r, 'Moneda')),
+    precio: m_num(r, 'Precio que espera'),
+    precioQ: m_aQ(m_num(r, 'Precio que espera'), m_v(r, 'Moneda'), MATCH_CONFIG.tipoCambio),
+    precioMinimo: m_num(r, 'Precio mínimo que aceptaría'),
+    dormitorios: m_num(r, 'Dormitorios'),
+    banos: m_num(r, 'Baños completos'),
+    mediosBanos: m_num(r, 'Medios baños'),
+    parqueos: m_num(r, 'Parqueos'),
+    m2c: m_num(r, 'Metros cuadrados de construcción'),
+    m2t: m_num(r, 'Metros cuadrados de terreno'),
+    niveles: m_num(r, 'Niveles'),
+    anio: m_num(r, 'Año de construcción o de la última remodelación'),
+    estadoProp: m_v(r, 'Estado de la propiedad'),
+    ambientes: m_lista(r, '¿Qué ambientes tiene?'),
+    amenidades: m_lista(r, 'Amenidades del condominio'),
+    seguridad: m_v(r, 'Seguridad'),
+    amueblada: m_v(r, '¿Se entrega amueblada?'),
+    cuota: m_num(r, 'Cuota de mantenimiento mensual'),
+    mascotas: m_v(r, 'Si es renta: ¿se permiten mascotas?'),
+    descripcion: String(m_v(r, '¿Qué es lo que más le gusta de vivir ahí?')),
+    fotos: listaFotos,
+    propietario: String(m_v(r, 'Nombre completo')),
+    telefono: String(m_v(r, 'Número de WhatsApp')),
+    correo: String(m_v(r, 'Correo electrónico')),
+    servicio: m_v(r, '¿Qué tipo de servicio le interesa?'),
+    direccion: String(m_v(r, 'Dirección exacta'))
+  };
+}
+
+function w_publica(p) {
+  var campos = ['id', 'fecha', 'estado', 'privado', 'operacion', 'tipo', 'zona', 'condominio',
+    'moneda', 'precio', 'precioQ', 'dormitorios', 'banos', 'mediosBanos', 'parqueos', 'm2c', 'm2t',
+    'niveles', 'anio', 'estadoProp', 'ambientes', 'amenidades', 'seguridad', 'amueblada', 'cuota',
+    'mascotas', 'descripcion', 'fotos'];
+  var o = {};
+  campos.forEach(function (k) { o[k] = p[k]; });
+  return o;
+}
+
+function w_compradores() {
+  var regs = w_leerTodas(MATCH_CONFIG.hojaComprador);
+  var porTel = {}, orden = [];
+  regs.forEach(function (r) {
+    var tel = String(m_v(r, 'Número de WhatsApp')).replace(/\D/g, '') || ('fila' + r.fila);
+    if (!(tel in porTel)) orden.push(tel);
+    porTel[tel] = r;
+  });
+  var estados = w_estados('cmp_');
+  return orden.map(function (tel) {
+    var r = porTel[tel];
+    var ts = r.ts instanceof Date ? r.ts : new Date(r.ts);
+    var monC = m_v(r, 'Moneda de su presupuesto');
+    return {
+      _reg: r,
+      tel: tel,
+      nombre: String(m_v(r, 'Nombre completo')),
+      telefono: String(m_v(r, 'Número de WhatsApp')),
+      correo: String(m_v(r, 'Correo electrónico')),
+      fecha: isNaN(ts) ? '' : ts.toISOString(),
+      estado: estados[tel] ? estados[tel].estado : 'Activo',
+      estadoFecha: estados[tel] ? estados[tel].fecha : '',
+      operacion: m_v(r, '¿Busca comprar o rentar?'),
+      tipos: m_lista(r, '¿Qué tipo de propiedad busca?'),
+      zonas: m_lista(r, '¿En qué zonas o municipios sí buscaría?'),
+      moneda: m_simbolo(monC),
+      presupuestoMin: m_num(r, 'Presupuesto mínimo'),
+      presupuestoMax: m_num(r, 'Presupuesto máximo'),
+      presupuestoMaxQ: m_aQ(m_num(r, 'Presupuesto máximo'), monC, MATCH_CONFIG.tipoCambio),
+      dormitorios: m_num(r, 'Dormitorios (mínimo)'),
+      pago: m_v(r, '¿Cómo pagaría la propiedad?'),
+      plazo: m_v(r, '¿Para cuándo necesita mudarse o cerrar el trato?'),
+      exclusivas: m_v(r, '¿Le interesa tener acceso a propiedades exclusivas (no publicadas)?'),
+      estiloVida: String(m_v(r, 'Cuéntenos cómo es un día normal en su casa ideal')),
+      busca: m_textoPresupuesto(r)
+    };
+  });
+}
+
+function w_html(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+
+var w_leerTodas, w_id, w_indiceFotos, w_estados, w_guardarEstado, w_urlForm, w_verificar, w_avisarEquipo, w_agregarRespuesta, m_agregarFilas;
+
+
+  var CLAVE_DB = 'inmoDemo_v3';
+  var DB = null;
+  var ScriptApp = { getService: function () { return { getUrl: function () { return ''; } }; } };
+  var Logger = { log: function () {} };
+
+  function nuevoId() {
+    var h = ''; for (var i = 0; i < 6; i++) h += '0123456789ABCDEF'[Math.floor(Math.random() * 16)];
+    return 'P' + h;
+  }
+  function guardarDB() {
+    try { localStorage.setItem(CLAVE_DB, JSON.stringify(DB)); }
+    catch (e) {
+      try {
+        var sinFotos = JSON.parse(JSON.stringify(DB));
+        for (var k in sinFotos.fotos) sinFotos.fotos[k] = sinFotos.fotos[k].filter(function (x) { return x.indexOf('data:') !== 0; });
+        localStorage.setItem(CLAVE_DB, JSON.stringify(sinFotos));
+      } catch (e2) {}
+    }
+  }
+  function cargarDB() {
+    try {
+      var t = localStorage.getItem(CLAVE_DB);
+      if (!t) return false;
+      DB = JSON.parse(t);
+      DB.prop.concat(DB.comp).forEach(function (r) { r.ts = new Date(r.ts); });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // Sustitutos de Google (hojas, Drive, propiedades del script)
+  w_leerTodas = function (nombre) { return nombre === MATCH_CONFIG.hojaPropietario ? DB.prop : DB.comp; };
+  w_id = function (r) { return r.id; };
+  w_indiceFotos = function () { return DB.fotos; };
+  w_estados = function (pre) {
+    var o = {}; for (var k in DB.estados) if (k.indexOf(pre) === 0) o[k.slice(pre.length)] = DB.estados[k]; return o;
+  };
+  w_guardarEstado = function (k, e) { DB.estados[k] = { estado: e, fecha: new Date().toISOString() }; guardarDB(); };
+  w_urlForm = function () { return ''; };
+  w_verificar = function () {};
+  w_avisarEquipo = function () {};
+  w_agregarRespuesta = function (nombre, resp) {
+    var reg = { fila: 0, ts: new Date(), id: nuevoId(), _v: {} };
+    for (var k in resp) reg._v[k] = Array.isArray(resp[k]) ? resp[k].join(', ') : resp[k];
+    (nombre === MATCH_CONFIG.hojaPropietario ? DB.prop : DB.comp).push(reg);
+    guardarDB();
+    return reg;
+  };
+  var diasAtras = 1;
+  m_agregarFilas = function (nombre, regs) {
+    regs.forEach(function (r) {
+      var v = {}; for (var k in r) v[k] = typeof r[k] === 'string' ? r[k].replace(/^PRUEBA /, '').replace(/ \(prueba\)$/, '') : r[k];
+      (nombre === MATCH_CONFIG.hojaPropietario ? DB.prop : DB.comp).push(
+        { fila: 0, ts: new Date(Date.now() - (diasAtras++) * 2.3 * 864e5), id: nuevoId(), _v: v });
+    });
+  };
+
+  function sembrar() {
+    DB = { prop: [], comp: [], fotos: {}, estados: {} };
+    cargarDatosDePrueba();
+    m_agregarFilas(MATCH_CONFIG.hojaPropietario, [
+      { 'Nombre completo': 'Familia Aguilar', 'Número de WhatsApp': '50255560005', '¿Quiere vender o rentar?': 'Vender',
+        'Moneda': 'Dólares (US$)', 'Precio que espera': 340000, 'Tipo de propiedad': 'Apartamento', 'Zona o municipio': 'Zona 10',
+        'Nombre del condominio o residencial (si aplica)': 'Edificio Céntrica', 'Dormitorios': 3, 'Baños completos': 3, 'Parqueos': 2,
+        'Metros cuadrados de construcción': 190, 'Niveles': 1, 'Año de construcción o de la última remodelación': 2018,
+        'Estado de la propiedad': 'Lista para habitar', '¿Qué ambientes tiene?': 'Estudio / oficina en casa, Terraza, Cuarto de servicio',
+        'Amenidades del condominio': 'Gimnasio, Salón de eventos', 'Seguridad': 'Residencial con garita', 'Cuota de mantenimiento mensual': 310,
+        '¿Acepta compradores con crédito bancario?': 'Sí', '¿Qué es lo que más le gusta de vivir ahí?': 'La vista a toda la ciudad desde el piso 14.' },
+      { 'Nombre completo': 'Arq. Sofía Paz', 'Número de WhatsApp': '50255560006', '¿Quiere vender o rentar?': 'Vender',
+        'Moneda': 'Dólares (US$)', 'Precio que espera': 520000, 'Tipo de propiedad': 'Casa en condominio', 'Zona o municipio': 'Muxbal / Santa Catarina Pinula',
+        'Nombre del condominio o residencial (si aplica)': 'Hacienda Muxbal', 'Dormitorios': 4, 'Baños completos': 4, 'Parqueos': 3,
+        'Metros cuadrados de construcción': 400, 'Metros cuadrados de terreno': 420, 'Niveles': 2, 'Estado de la propiedad': 'Lista para habitar',
+        '¿Qué ambientes tiene?': 'Estudio / oficina en casa, Jardín, Family room', 'Seguridad': 'Condominio cerrado con garita',
+        'Amenidades del condominio': 'Áreas verdes', '¿Acepta compradores con crédito bancario?': 'Sí' },
+      { 'Nombre completo': 'Sr. Julio Estrada', 'Número de WhatsApp': '50255560007', '¿Quiere vender o rentar?': 'Vender',
+        'Moneda': 'Dólares (US$)', 'Precio que espera': 410000, 'Tipo de propiedad': 'Casa', 'Zona o municipio': 'Zona 15',
+        'Dormitorios': 3, 'Baños completos': 3, 'Parqueos': 2, 'Metros cuadrados de construcción': 280, 'Niveles': 2,
+        'Estado de la propiedad': 'Lista para habitar', '¿Qué ambientes tiene?': 'Jardín', 'Seguridad': 'Residencial con garita' }
+    ]);
+    m_agregarFilas(MATCH_CONFIG.hojaComprador, [
+      m_mezclar({ 'Nombre completo': 'Daniel Fuentes', 'Número de WhatsApp': '50255550004', '¿Busca comprar o rentar?': 'Comprar',
+        '¿Qué tipo de propiedad busca?': 'Casa en condominio', 'Moneda de su presupuesto': 'Dólares (US$)', 'Presupuesto mínimo': 400000,
+        'Presupuesto máximo': 600000, '¿En qué zonas o municipios sí buscaría?': 'Zona 16, Carretera a El Salvador, Muxbal / Santa Catarina Pinula',
+        'Dormitorios (mínimo)': 4, 'Parqueos (mínimo)': 3, '¿Qué tipo de ubicación busca?': 'Condominio cerrado con garita',
+        '¿Cómo pagaría la propiedad?': 'Crédito bancario', '¿Para cuándo necesita mudarse o cerrar el trato?': 'De 3 a 6 meses' },
+        m_ambientes({ 'Jardín': 'Indispensable', 'Estudio / oficina en casa': 'Deseable' })),
+      m_mezclar({ 'Nombre completo': 'Grupo Inversor Petén', 'Número de WhatsApp': '50255550006', '¿Busca comprar o rentar?': 'Comprar',
+        '¿Qué tipo de propiedad busca?': 'Apartamento', 'Moneda de su presupuesto': 'Dólares (US$)', 'Presupuesto mínimo': 250000,
+        'Presupuesto máximo': 400000, '¿En qué zonas o municipios sí buscaría?': 'Zona 10, Zona 14, Zona 4', 'Dormitorios (mínimo)': 2,
+        'Parqueos (mínimo)': 2, '¿Qué tipo de ubicación busca?': 'Me es indiferente', '¿Cómo pagaría la propiedad?': 'Contado',
+        '¿Para cuándo necesita mudarse o cerrar el trato?': 'Menos de 3 meses' }, m_ambientes({ 'Terraza': 'Deseable' })),
+      m_mezclar({ 'Nombre completo': 'Pedro Alvarado', 'Número de WhatsApp': '50255550007', '¿Busca comprar o rentar?': 'Comprar',
+        '¿Qué tipo de propiedad busca?': 'Casa', 'Moneda de su presupuesto': 'Dólares (US$)', 'Presupuesto máximo': 440000,
+        '¿En qué zonas o municipios sí buscaría?': 'Zona 15', 'Dormitorios (mínimo)': 3, '¿Cómo pagaría la propiedad?': 'Crédito bancario' }, {})
+    ]);
+    DB.prop.forEach(function (r, i) {
+      if (r._v['Nombre completo'] === 'Arq. Sofía Paz') return;
+      var arr = []; for (var k = 0; k < 8 + (i * 3) % 9; k++) arr.push('ph:' + k);
+      DB.fotos[r.id] = arr;
+      if (r._v['Nombre completo'] === 'Sr. Julio Estrada') DB.estados['est_' + r.id] = { estado: 'Vendida', fecha: new Date(Date.now() - 5 * 864e5).toISOString() };
+    });
+    DB.comp.forEach(function (r) {
+      var nom = r._v['Nombre completo'];
+      if (nom === 'Roberto Lemus') DB.estados['cmp_' + r._v['Número de WhatsApp']] = { estado: 'En negociación', fecha: new Date(Date.now() - 864e5).toISOString() };
+      if (nom === 'Pedro Alvarado') DB.estados['cmp_' + r._v['Número de WhatsApp']] = { estado: 'Compró / rentó', fecha: new Date(Date.now() - 5 * 864e5).toISOString() };
+    });
+    guardarDB();
+  }
+
+  if (!cargarDB()) sembrar();
+
+  function copia(x) { return JSON.parse(JSON.stringify(x)); }
+  DEMO_API = {
+    apiCatalogo: function () { return copia(apiCatalogo()); },
+    apiPanel: function () { return copia(apiPanel('demo')); },
+    apiEstadoPropiedad: function (k, id, e) { return apiEstadoPropiedad(k, id, e); },
+    apiEstadoComprador: function (k, t, e) { return apiEstadoComprador(k, t, e); },
+    apiRegistrarComprador: function (r) { return copia(apiRegistrarComprador(r)); },
+    apiRegistrarPropietario: function (r) { return copia(apiRegistrarPropietario(r)); },
+    apiInfoSubida: function (id) {
+      var r = DB.prop.find(function (x) { return x.id === id; }) || DB.prop[0];
+      return { id: r.id, tipo: r._v['Tipo de propiedad'], zona: r._v['Zona o municipio'],
+        propietario: String(r._v['Nombre completo']).split(' ')[0], fotos: (DB.fotos[r.id] || []).length, max: 30 };
+    },
+    apiSubirFoto: function (id, b64) {
+      (DB.fotos[id] = DB.fotos[id] || []).push('data:image/jpeg;base64,' + b64);
+      guardarDB();
+      return { total: DB.fotos[id].length };
+    },
+    reiniciar: function () { try { localStorage.removeItem(CLAVE_DB); } catch (e) {} sembrar(); },
+    primeraSinFotos: function () {
+      var r = DB.prop.find(function (x) { return !(DB.fotos[x.id] || []).length; }) || DB.prop[0];
+      return r.id;
+    }
+  };
+})();
+
+
+go(INI.vista);
+</script>
+</body>
+</html>

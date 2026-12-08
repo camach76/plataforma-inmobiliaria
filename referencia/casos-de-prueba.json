@@ -1,0 +1,266 @@
+{
+ "compradores": [
+  {
+   "Nombre completo": "Andrea Morales",
+   "Número de WhatsApp": "50255550001",
+   "¿Busca comprar o rentar?": "Comprar",
+   "¿Qué tipo de propiedad busca?": "Casa en condominio",
+   "¿Para qué la usaría?": "Vivienda principal",
+   "Moneda de su presupuesto": "Dólares (US$)",
+   "Presupuesto mínimo": 450000,
+   "Presupuesto máximo": 650000,
+   "¿En qué zonas o municipios sí buscaría?": "Zona 16, Carretera a El Salvador, Muxbal / Santa Catarina Pinula",
+   "¿Hay zonas que descarta por completo?": "Zona 1",
+   "Dormitorios (mínimo)": 4,
+   "Baños completos (mínimo)": 3,
+   "Parqueos (mínimo)": 3,
+   "Metros cuadrados de construcción que busca (aproximado)": 350,
+   "Metros cuadrados de terreno que busca (aproximado)": 400,
+   "Niveles": "Me es indiferente",
+   "¿En qué estado aceptaría la propiedad?": "Lista para habitar",
+   "Vista": 4,
+   "Iluminación natural": 5,
+   "Privacidad (no colindar con vecinos)": 4,
+   "¿Qué tipo de ubicación busca?": "Condominio cerrado con garita",
+   "¿Qué amenidades le gustaría que tuviera el condominio?": "Club house, Áreas verdes",
+   "Cuota de mantenimiento mensual máxima que aceptaría": 500,
+   "¿Tiene mascotas? ¿De qué tipo y tamaño?": "Un perro grande",
+   "¿Cómo pagaría la propiedad?": "Mixto (enganche + crédito)",
+   "¿Qué tan importante es cada ambiente? [Estudio / oficina en casa]": "Indispensable",
+   "¿Qué tan importante es cada ambiente? [Cuarto de servicio]": "Deseable",
+   "¿Qué tan importante es cada ambiente? [Family room]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Bodega]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Terraza]": "Deseable",
+   "¿Qué tan importante es cada ambiente? [Jardín]": "Indispensable",
+   "¿Qué tan importante es cada ambiente? [Piscina]": "Deseable",
+   "¿Qué tan importante es cada ambiente? [Área de BBQ]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Cuarto de lavandería]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Walk-in closet]": "No me importa"
+  },
+  {
+   "Nombre completo": "Roberto Lemus",
+   "Número de WhatsApp": "50255550002",
+   "¿Busca comprar o rentar?": "Rentar",
+   "¿Qué tipo de propiedad busca?": "Apartamento",
+   "¿Para qué la usaría?": "Vivienda principal",
+   "Moneda de su presupuesto": "Quetzales (Q)",
+   "Presupuesto mínimo": 12000,
+   "Presupuesto máximo": 18000,
+   "¿En qué zonas o municipios sí buscaría?": "Zona 10, Zona 14, Zona 15",
+   "Dormitorios (mínimo)": 2,
+   "Baños completos (mínimo)": 2,
+   "Parqueos (mínimo)": 2,
+   "¿En qué estado aceptaría la propiedad?": "Lista para habitar",
+   "¿Amueblada?": "Amueblada",
+   "¿Qué tipo de ubicación busca?": "Me es indiferente",
+   "¿Tiene mascotas? ¿De qué tipo y tamaño?": "Un gato",
+   "¿Cómo pagaría la propiedad?": "Contado",
+   "¿Qué tan importante es cada ambiente? [Estudio / oficina en casa]": "Deseable",
+   "¿Qué tan importante es cada ambiente? [Cuarto de servicio]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Family room]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Bodega]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Terraza]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Jardín]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Piscina]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Área de BBQ]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Cuarto de lavandería]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Walk-in closet]": "No me importa"
+  },
+  {
+   "Nombre completo": "Familia Castillo",
+   "Número de WhatsApp": "50255550003",
+   "¿Busca comprar o rentar?": "Comprar",
+   "¿Qué tipo de propiedad busca?": "Casa, Casa en condominio",
+   "¿Para qué la usaría?": "Vivienda principal",
+   "Moneda de su presupuesto": "Quetzales (Q)",
+   "Presupuesto mínimo": 2500000,
+   "Presupuesto máximo": 3800000,
+   "¿En qué zonas o municipios sí buscaría?": "Fraijanes, San José Pinula, Carretera a El Salvador",
+   "Dormitorios (mínimo)": 3,
+   "Baños completos (mínimo)": 3,
+   "Parqueos (mínimo)": 2,
+   "Niveles": "Una sola planta",
+   "¿En qué estado aceptaría la propiedad?": "Lista para habitar, Para remodelar",
+   "¿Qué tipo de ubicación busca?": "Residencial con garita",
+   "¿Alguien en la familia necesita accesibilidad (sin gradas, elevador)?": "Sí",
+   "¿Cómo pagaría la propiedad?": "Contado",
+   "¿Qué tan importante es cada ambiente? [Estudio / oficina en casa]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Cuarto de servicio]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Family room]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Bodega]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Terraza]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Jardín]": "Indispensable",
+   "¿Qué tan importante es cada ambiente? [Piscina]": "Deseable",
+   "¿Qué tan importante es cada ambiente? [Área de BBQ]": "Deseable",
+   "¿Qué tan importante es cada ambiente? [Cuarto de lavandería]": "No me importa",
+   "¿Qué tan importante es cada ambiente? [Walk-in closet]": "No me importa"
+  }
+ ],
+ "propiedades": [
+  {
+   "Nombre completo": "Ing. Méndez",
+   "Número de WhatsApp": "50255560001",
+   "¿Quiere vender o rentar?": "Vender",
+   "Moneda": "Dólares (US$)",
+   "Precio que espera": 595000,
+   "Precio mínimo que aceptaría": 560000,
+   "¿Acepta compradores con crédito bancario?": "Sí",
+   "Tipo de propiedad": "Casa en condominio",
+   "Zona o municipio": "Carretera a El Salvador",
+   "Nombre del condominio o residencial (si aplica)": "Condominio Los Altos",
+   "Dormitorios": 4,
+   "Baños completos": 4,
+   "Parqueos": 3,
+   "Metros cuadrados de construcción": 420,
+   "Metros cuadrados de terreno": 500,
+   "Niveles": 2,
+   "Estado de la propiedad": "Lista para habitar",
+   "¿Qué ambientes tiene?": "Estudio / oficina en casa, Cuarto de servicio, Jardín, Terraza, Área de BBQ",
+   "Vista": 4,
+   "Iluminación natural": 4,
+   "Privacidad": 3,
+   "Seguridad": "Condominio cerrado con garita",
+   "Amenidades del condominio": "Club house, Áreas verdes, Gimnasio",
+   "Cuota de mantenimiento mensual": 450
+  },
+  {
+   "Nombre completo": "Sra. Rivas",
+   "Número de WhatsApp": "50255560002",
+   "¿Quiere vender o rentar?": "Vender",
+   "Moneda": "Dólares (US$)",
+   "Precio que espera": 690000,
+   "¿Acepta compradores con crédito bancario?": "Sí",
+   "Tipo de propiedad": "Casa en condominio",
+   "Zona o municipio": "Zona 16",
+   "Dormitorios": 4,
+   "Baños completos": 3,
+   "Parqueos": 2,
+   "Metros cuadrados de construcción": 380,
+   "Metros cuadrados de terreno": 350,
+   "Niveles": 2,
+   "Estado de la propiedad": "Lista para habitar",
+   "¿Qué ambientes tiene?": "Estudio / oficina en casa, Jardín, Piscina",
+   "Vista": 5,
+   "Iluminación natural": 5,
+   "Privacidad": 4,
+   "Seguridad": "Condominio cerrado con garita",
+   "Amenidades del condominio": "Club house"
+  },
+  {
+   "Nombre completo": "Lic. Ortiz",
+   "Número de WhatsApp": "50255560003",
+   "¿Quiere vender o rentar?": "Rentar",
+   "Moneda": "Quetzales (Q)",
+   "Precio que espera": 15500,
+   "Tipo de propiedad": "Apartamento",
+   "Zona o municipio": "Zona 14",
+   "Dormitorios": 2,
+   "Baños completos": 2,
+   "Parqueos": 2,
+   "Niveles": 1,
+   "Estado de la propiedad": "Lista para habitar",
+   "¿Se entrega amueblada?": "Sí",
+   "¿Qué ambientes tiene?": "Cuarto de lavandería, Walk-in closet",
+   "Seguridad": "Residencial con garita",
+   "Si es renta: ¿se permiten mascotas?": "Solo pequeñas"
+  },
+  {
+   "Nombre completo": "Don Herrera",
+   "Número de WhatsApp": "50255560004",
+   "¿Quiere vender o rentar?": "Vender",
+   "Moneda": "Quetzales (Q)",
+   "Precio que espera": 3200000,
+   "¿Acepta compradores con crédito bancario?": "No",
+   "Tipo de propiedad": "Casa",
+   "Zona o municipio": "Fraijanes",
+   "Dormitorios": 3,
+   "Baños completos": 3,
+   "Parqueos": 4,
+   "Metros cuadrados de construcción": 300,
+   "Metros cuadrados de terreno": 1200,
+   "Niveles": 1,
+   "Estado de la propiedad": "Lista para habitar",
+   "¿Qué ambientes tiene?": "Jardín, Piscina, Bodega",
+   "Seguridad": "Residencial con garita",
+   "Accesibilidad": "Sin gradas en el área principal, Dormitorio en primer nivel"
+  }
+ ],
+ "esperado": [
+  {
+   "comprador": 0,
+   "propiedad": 0,
+   "resultado": {
+    "score": 87,
+    "tipo": "Match",
+    "explicacion": "Cumple: Carretera a El Salvador, 4 dormitorios, 3 parqueos, garita, estudio / oficina en casa, jardín, cuarto de servicio, terraza, precio 8% bajo su máximo. No cumple: sin piscina (deseable)."
+   }
+  },
+  {
+   "comprador": 0,
+   "propiedad": 1,
+   "resultado": {
+    "score": 62,
+    "tipo": "Casi match",
+    "explicacion": "Cumple: Zona 16, 4 dormitorios, garita, estudio / oficina en casa, jardín, piscina. Casi: tiene 2 parqueos, pidió 3. No cumple: sin cuarto de servicio, terraza (deseable); precio 6% sobre su máximo; sin áreas verdes; 350 m² de terreno (pidió 400)."
+   }
+  },
+  {
+   "comprador": 0,
+   "propiedad": 2,
+   "resultado": null
+  },
+  {
+   "comprador": 0,
+   "propiedad": 3,
+   "resultado": null
+  },
+  {
+   "comprador": 1,
+   "propiedad": 0,
+   "resultado": null
+  },
+  {
+   "comprador": 1,
+   "propiedad": 1,
+   "resultado": null
+  },
+  {
+   "comprador": 1,
+   "propiedad": 2,
+   "resultado": {
+    "score": 76,
+    "tipo": "Match",
+    "explicacion": "Cumple: Zona 14, 2 dormitorios, 2 parqueos, garita, precio 14% bajo su máximo, amueblada. No cumple: sin estudio / oficina en casa (deseable)."
+   }
+  },
+  {
+   "comprador": 1,
+   "propiedad": 3,
+   "resultado": null
+  },
+  {
+   "comprador": 2,
+   "propiedad": 0,
+   "resultado": null
+  },
+  {
+   "comprador": 2,
+   "propiedad": 1,
+   "resultado": null
+  },
+  {
+   "comprador": 2,
+   "propiedad": 2,
+   "resultado": null
+  },
+  {
+   "comprador": 2,
+   "propiedad": 3,
+   "resultado": {
+    "score": 85,
+    "tipo": "Match",
+    "explicacion": "Cumple: Fraijanes, 3 dormitorios, 4 parqueos, garita, jardín, accesible, piscina, precio 16% bajo su máximo. No cumple: sin área de bbq (deseable)."
+   }
+  }
+ ]
+}
