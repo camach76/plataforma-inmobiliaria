@@ -5,6 +5,7 @@ import { Pie } from '@/components/Pie';
 import { SubirFotosPagina } from '@/components/SubirFotosPagina';
 import { propiedadConToken } from '@/lib/fotos-servidor';
 
+export const maxDuration = 300; // el estudio de renta corre en segundo plano al publicarse
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Subir fotos', robots: { index: false, follow: false } };
 

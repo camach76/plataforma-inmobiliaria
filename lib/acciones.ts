@@ -6,6 +6,7 @@ import { FORM_COMPRADOR, FORM_PROPIETARIO, MAX_FOTOS } from '@/lib/formularios';
 import { propiedadConToken } from '@/lib/fotos-servidor';
 import { type PropiedadPublica, COLUMNAS, type Fila, aPublica, fotosDe } from '@/lib/propiedades';
 import { CONFIG, type Respuestas, aQ, etiquetaTipo, evaluar, num, textoPresupuesto, v } from '@/lib/sintonia';
+import { iniciarEstudio } from '@/lib/inversion/mercado';
 import { buscarParaComprador } from '@/lib/radar/correr';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { type RespuestasLimpias, validarRespuestas } from '@/lib/validacion';
@@ -227,6 +228,7 @@ export async function confirmarFotos(id: string, token: string, paths: string[])
       if (cambiada?.length) {
         await db.from('historial').insert({ tipo: 'propiedad', ref_id: p.id, estado_anterior: 'Esperando fotos', estado_nuevo: 'Publicada' });
         publicada = true;
+        after(() => iniciarEstudio(p.id)); // estudio de renta de la zona, en segundo plano
       }
     }
     return { ok: true, total, publicada };

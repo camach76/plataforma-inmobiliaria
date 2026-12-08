@@ -1,6 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
+import { iniciarEstudio } from '@/lib/inversion/mercado';
 import { z } from 'zod';
 import { requerirEquipoAccion } from '@/lib/panel/auth';
 import { ESTADOS_COMPRADOR, ESTADOS_PROPIEDAD } from '@/lib/panel/tipos';
@@ -32,6 +34,7 @@ export async function cambiarEstadoPropiedad(id: unknown, estado: unknown): Prom
   if (error) return { ok: false, error: 'No se pudo guardar el cambio.' };
   const { error: eH } = await db.from('historial').insert({ tipo: 'propiedad', ref_id: i.data, estado_anterior: actual.estado, estado_nuevo: e.data, usuario: miembro.userId });
   if (eH) console.error('historial propiedad', eH);
+  if (e.data === 'Publicada') after(() => iniciarEstudio(i.data));
   revalidatePath('/panel', 'layout');
   return { ok: true, estado: e.data };
 }

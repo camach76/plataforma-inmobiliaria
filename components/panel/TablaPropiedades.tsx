@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { Fragment, useMemo, useState } from 'react';
 import { cambiarEstadoPropiedad } from '@/lib/panel/acciones';
 import { enlaceWhatsApp, dinero } from '@/lib/formato';
@@ -81,6 +82,7 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
                         <div><span className="muted">Correo:</span> {p.correo || '—'}</div>
                         <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                           <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(`Hola ${primerNombre(p.propietario)}, `, p.telefono)}>WhatsApp al propietario</a>
+                          <Link className="btn ghost sm" href={`/panel/propiedades/${p.id}/estudio`}>Estudio de renta</Link>
                           {linkPublico && <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={linkPublico}>Ver en el catálogo</a>}
                         </div>
                       </div>

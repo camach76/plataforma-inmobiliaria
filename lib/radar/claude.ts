@@ -34,7 +34,7 @@ function textoFinal(content: Anthropic.ContentBlock[]): string {
 }
 
 /** Llama a Claude con las herramientas dadas; maneja pause_turn (turnos largos) y suma el consumo. */
-async function correr(opts: {
+export async function correr(opts: {
   system: string;
   mensaje: string;
   herramientas: Anthropic.Messages.ToolUnion[];

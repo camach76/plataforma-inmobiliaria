@@ -21,6 +21,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { href: '/panel/compradores', texto: `Compradores · ${d.compradores.filter(compradorActivo).length}` },
     { href: '/panel/sintonia', texto: `Sintonía · ${d.sintonias.length}` },
     { href: '/panel/radar', texto: `Radar · ${radar.externas.filter((e) => e.estado === 'Nueva').length} nuevas` },
+    { href: '/panel/financiamiento', texto: 'Financiamiento' },
   ];
   return (
     <>

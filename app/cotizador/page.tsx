@@ -1,24 +1,27 @@
 import type { Metadata } from 'next';
-import { Cotizador } from '@/components/Cotizador';
+import { ElegirPropiedad } from '@/components/cotizador/ElegirPropiedad';
 import { Encabezado } from '@/components/Encabezado';
 import { Pie } from '@/components/Pie';
-import { estadoDesdeParams, proximoMesTexto } from '@/lib/cotizador-url';
+import { dinero } from '@/lib/formato';
+import { listarPublicas, tituloDe } from '@/lib/propiedades';
 
-export const metadata: Metadata = { title: 'Cotizador de compra con financiamiento' };
+export const metadata: Metadata = { title: 'Cotizador de compra' };
 export const dynamic = 'force-dynamic';
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
-export default async function PaginaCotizador({ searchParams }: Props) {
-  const sp = await searchParams;
-  const planos: Record<string, string | undefined> = {};
-  for (const [k, v] of Object.entries(sp)) planos[k] = Array.isArray(v) ? v[0] : v;
-  const inicial = estadoDesdeParams(planos, proximoMesTexto());
-  const tipoCambio = Number(process.env.TIPO_CAMBIO) || 7.7;
+export default async function PaginaCotizador() {
+  const todas = await listarPublicas();
+  const venta = todas.filter((p) => p.operacion !== 'Rentar' && p.precio);
   return (
     <>
       <Encabezado />
-      <Cotizador inicial={inicial} tipoCambio={tipoCambio} />
+      <main className="wrap" style={{ padding: '40px 28px 60px' }}>
+        <div className="eyebrow">Cotizador</div>
+        <h1 className="serif" style={{ fontSize: 'clamp(34px,4.5vw,52px)', fontWeight: 500, margin: '8px 0 6px', lineHeight: 1.05 }}>Calcule su compra con financiamiento</h1>
+        <p style={{ color: 'var(--ink-2)', maxWidth: 620, margin: '0 0 28px' }}>Elija la propiedad que le interesa. Verá su cuota mensual y, si la quiere como negocio, cuánto le dejaría rentarla.</p>
+        {venta.length === 0
+          ? <div className="box">Por ahora no hay propiedades en venta publicadas.</div>
+          : <ElegirPropiedad opciones={venta.map((p) => ({ id: p.id, texto: `${tituloDe(p)} · ${p.zona} · ${dinero(p.moneda, p.precio)}` }))} />}
+      </main>
       <Pie />
     </>
   );

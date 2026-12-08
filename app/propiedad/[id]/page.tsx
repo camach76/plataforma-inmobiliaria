@@ -95,7 +95,7 @@ export default async function Ficha({ params }: Props) {
             <a className="btn" style={{ marginTop: 18 }} target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(msg)}>Me interesa</a>
             <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(visita)}>Agendar visita</a>
             {p.operacion !== 'Rentar' && p.precio != null && (
-              <Link className="btn ghost" href={`/cotizador?precio=${p.precio}&moneda=${p.moneda === 'US$' ? 'USD' : 'GTQ'}`}>Calcular mi cuota</Link>
+              <Link className="btn ghost" href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>
             )}
             <Link className="btn brass" href="/sintonia">Conocer mi Sintonía</Link>
             <div className="note">La dirección exacta se comparte al confirmar la visita. Las visitas se coordinan con compradores precalificados.</div>
