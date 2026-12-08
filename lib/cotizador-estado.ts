@@ -1,10 +1,10 @@
+import { convertir } from '@/lib/moneda';
 import { type MonedaProp, type OpcionFin, tasaDe } from '@/lib/financiamiento-reglas';
 
 /** Lo que mueve el cliente en el cotizador de una propiedad (el precio, la moneda y los m² son de la propiedad). */
 export type EstadoCot = {
   tab: 'vivir' | 'negocio';
   mc: MonedaProp;                   // moneda del crédito (puede ser distinta a la del precio)
-  rentaMon: MonedaProp;             // moneda en que se prueba la renta por m²
   fin: string;                      // 'b12' = opción de la tabla, 'privado' o 'contado'
   anios: number | null;
   enganchePct: number | null;
@@ -17,7 +17,7 @@ export type EstadoCot = {
   admPct: number | null;
   compraPct: number | null;
   plusvaliaPct: number | null;
-  rentaM2: number | null;           // en rentaMon; null = la recomendada
+  rentaM2: number | null;           // en la moneda del crédito; null = la recomendada
 };
 
 export type Financiamiento = {
@@ -47,7 +47,7 @@ export const primeraDisponible = (opciones: OpcionFin[], moneda: MonedaProp) => 
 export function estadoInicial(opciones: OpcionFin[], inicio: string, moneda: MonedaProp): EstadoCot {
   const primera = primeraDisponible(opciones, moneda);
   const e: EstadoCot = {
-    tab: 'vivir', mc: moneda, rentaMon: moneda, fin: primera ? `b${primera.id}` : 'privado', anios: 20, enganchePct: 20, tasaPrivada: 10, cuotaPrivada: 'fija',
+    tab: 'vivir', mc: moneda, fin: primera ? `b${primera.id}` : 'privado', anios: 20, enganchePct: 20, tasaPrivada: 10, cuotaPrivada: 'fija',
     inicio, mantenimiento: 0, otros: 0, mesesVacios: 1, admPct: 0, compraPct: 0, plusvaliaPct: 0, rentaM2: null,
   };
   return e;
@@ -58,6 +58,16 @@ const num = (v: string | undefined, min: number, max: number): number | undefine
   const n = Number(v);
   return Number.isFinite(n) && n >= min && n <= max ? n : undefined;
 };
+
+/**
+ * Cambia la moneda del crédito y de todo el cálculo. Lo que escribió el cliente en dinero (mantenimiento,
+ * otros gastos, renta por m²) se convierte con el tipo de cambio; los porcentajes y los plazos no cambian.
+ */
+export function cambiarMoneda(e: EstadoCot, nueva: MonedaProp, tc: number): EstadoCot {
+  if (e.mc === nueva) return e;
+  const conv = (x: number | null, dec: number) => (x == null ? null : Math.round(convertir(x, e.mc, nueva, tc) * 10 ** dec) / 10 ** dec);
+  return { ...e, mc: nueva, mantenimiento: conv(e.mantenimiento, 0), otros: conv(e.otros, 0), rentaM2: conv(e.rentaM2, 2) };
+}
 
 /** Ajusta plazo y enganche a lo que permite la opción elegida (y cambia de opción si ya no ofrece crédito en esa moneda). */
 export function ajustar(e0: EstadoCot, opciones: OpcionFin[]): EstadoCot {
@@ -77,7 +87,6 @@ export function ajustar(e0: EstadoCot, opciones: OpcionFin[]): EstadoCot {
 export function estadoDesdeParams(p: Record<string, string | undefined>, opciones: OpcionFin[], monedaPropiedad: MonedaProp, inicio: string, conNegocio: boolean): EstadoCot {
   const mc: MonedaProp = p.mc === 'Q' || p.mc === 'US$' ? p.mc : monedaPropiedad;
   const e = estadoInicial(opciones, inicio, mc);
-  if (p.rm === 'Q' || p.rm === 'US$') e.rentaMon = p.rm;
   if (p.tab === 'negocio' && conNegocio) e.tab = 'negocio';
   if (p.fin === 'contado' || p.fin === 'privado') e.fin = p.fin;
   else if (p.fin && opciones.some((o) => `b${o.id}` === p.fin && tasaDe(o, mc) != null)) e.fin = p.fin;
@@ -107,7 +116,7 @@ export function paramsDesdeEstado(e: EstadoCot): string {
   q.set('inicio', e.inicio);
   if (e.tab === 'negocio') {
     pon('mant', e.mantenimiento); pon('otros', e.otros); pon('vac', e.mesesVacios); pon('adm', e.admPct);
-    pon('compra', e.compraPct); pon('plus', e.plusvaliaPct); pon('renta', e.rentaM2); q.set('rm', e.rentaMon);
+    pon('compra', e.compraPct); pon('plus', e.plusvaliaPct); pon('renta', e.rentaM2);
   }
   return q.toString();
 }

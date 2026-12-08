@@ -1,12 +1,12 @@
 'use client';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Campo } from '@/components/cotizador/Campo';
 import { Negocio } from '@/components/cotizador/Negocio';
 import { Vivir } from '@/components/cotizador/Vivir';
 import { type EstudioCot, type PropiedadCot, fmt } from '@/components/cotizador/util';
 import { Monto, NotaCambio, useMoneda } from '@/components/Moneda';
 import { compararOpciones } from '@/lib/comparar';
-import { type EstadoCot, ajustar, financiamientoDe, paramsDesdeEstado } from '@/lib/cotizador-estado';
+import { type EstadoCot, ajustar, cambiarMoneda, financiamientoDe, paramsDesdeEstado } from '@/lib/cotizador-estado';
 import { type OpcionFin, fechaCorta, tasaDe } from '@/lib/financiamiento-reglas';
 import { convertir, otraMoneda } from '@/lib/moneda';
 
@@ -15,14 +15,26 @@ const NOMBRE = { Q: 'quetzales', 'US$': 'dólares' } as const;
 export function CotizadorPropiedad({ p, opciones, inicial, estudio }: {
   p: PropiedadCot; opciones: OpcionFin[]; inicial: EstadoCot; estudio: EstudioCot;
 }) {
-  const { vista, tc: tcInfo } = useMoneda();
+  const { vista, cambios, tc: tcInfo } = useMoneda();
   const tc = tcInfo.valor;
   const [e, setE] = useState<EstadoCot>(inicial);
   const [aviso, setAviso] = useState('');
   const conNegocio = p.m2 != null && p.m2 > 0;
   const mc = e.mc; // moneda del crédito; todo el cálculo va en ella
   const otra = otraMoneda(mc);
-  const set = (c: Partial<EstadoCot>) => setE((a) => ajustar({ ...a, ...c }, opciones));
+  // Un solo cambio de moneda para las dos pestañas: se convierten los valores que escribió el cliente.
+  const set = (c: Partial<EstadoCot>) => setE((a) => {
+    const { mc: nueva, ...resto } = c;
+    const base = nueva && nueva !== a.mc ? cambiarMoneda(a, nueva, tc) : a;
+    return ajustar({ ...base, ...resto }, opciones);
+  });
+  // Si el visitante cambia Q / US$ en el encabezado, el cotizador completo pasa a esa moneda.
+  const ultimoCambio = useRef(cambios);
+  useEffect(() => {
+    if (cambios === ultimoCambio.current) return;
+    ultimoCambio.current = cambios;
+    setE((a) => (a.mc === vista ? a : ajustar(cambiarMoneda(a, vista, tc), opciones)));
+  }, [cambios, vista, tc, opciones]);
   const fin = financiamientoDe(e, opciones);
 
   // La propiedad vista desde la moneda del crédito (el precio se convierte con el tipo de cambio del día).
@@ -142,7 +154,7 @@ export function CotizadorPropiedad({ p, opciones, inicial, estudio }: {
 
       {e.tab === 'vivir' || !conNegocio
         ? <Vivir p={pc} e={e} set={set} fin={fin} dinero={dinero} equivalente={equivalente} descFin={descFin} copiarLink={copiarLink} aviso={aviso} />
-        : <Negocio p={pc} e={e} set={set} fin={fin} dinero={dinero} descFin={descFin} copiarLink={copiarLink} aviso={aviso} tipoCambio={tc} estudio={estudio} />}
+        : <Negocio p={pc} precioOriginal={p.precio} monedaOriginal={p.moneda} e={e} set={set} fin={fin} dinero={dinero} descFin={descFin} copiarLink={copiarLink} aviso={aviso} tipoCambio={tc} estudio={estudio} />}
 
       {comparacion.length > 0 && (
         <section className="box" style={{ marginTop: 24 }}>

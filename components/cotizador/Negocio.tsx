@@ -1,34 +1,25 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef } from 'react';
-import { NotaCambio } from '@/components/Moneda';
 import { Campo } from '@/components/cotizador/Campo';
 import { type EstudioCot, type PropiedadCot, fmt } from '@/components/cotizador/util';
 import { type EstadoCot, type Financiamiento } from '@/lib/cotizador-estado';
 import { enlaceWhatsApp } from '@/lib/formato';
-import { convertir, type Moneda } from '@/lib/moneda';
-import { analizarInversion, recomendarRenta, type EntradaInversion, type MercadoRenta } from '@/lib/inversion';
+import { type Moneda } from '@/lib/moneda';
+import { calcularNegocio, mercadoEnMoneda } from '@/lib/negocio';
 import { pedirEstudioRenta } from '@/lib/inversion/acciones';
 
 const ETIQUETA = { rentable: 'Rentable', justo: 'Justo', 'no rentable': 'No se paga sola' } as const;
 const COLOR = { rentable: ['var(--good-soft)', 'var(--good)'], justo: ['var(--warn-soft)', 'var(--warn)'], 'no rentable': ['#fbe4e2', '#b3261e'] } as const;
 
-export function Negocio({ p, e, set, fin, dinero, descFin, copiarLink, aviso, tipoCambio, estudio }: {
-  p: PropiedadCot; e: EstadoCot; set: (c: Partial<EstadoCot>) => void; fin: Financiamiento;
+export function Negocio({ p, precioOriginal, monedaOriginal, e, set, fin, dinero, descFin, copiarLink, aviso, tipoCambio, estudio }: {
+  p: PropiedadCot; precioOriginal: number; monedaOriginal: Moneda; e: EstadoCot; set: (c: Partial<EstadoCot>) => void; fin: Financiamiento;
   dinero: (x: number, dec?: number) => string; descFin: string; copiarLink: () => void; aviso: string;
   tipoCambio: number; estudio: EstudioCot;
 }) {
   const router = useRouter();
   const metros = p.m2 as number;
-  const f = p.moneda === 'Q' ? tipoCambio : 1; // el estudio guarda dólares; p ya viene en la moneda del crédito
-  const mc = p.moneda;
-  const rm = e.rentaMon;
-  const fR = rm === 'Q' ? tipoCambio : 1;
-  const toR = (x: number) => convertir(x, mc, rm, tipoCambio); // del crédito a la moneda de la renta
-  const toC = (x: number) => convertir(x, rm, mc, tipoCambio);
-  const dR = (x: number, dec = 0) => `${rm} ${fmt(x, dec)}`;
-  const cambiarMonedaRenta = (m: Moneda) => set({ rentaMon: m, rentaM2: e.rentaM2 != null ? Math.round(convertir(e.rentaM2, rm, m, tipoCambio) * 100) / 100 : null });
-
+  const f = p.moneda === 'Q' ? tipoCambio : 1; // para escalar los pasos de las casillas; p ya viene en la moneda del crédito
   // Pide el estudio la primera vez y, mientras se hace, revisa cada pocos segundos.
   const pedido = useRef(false);
   useEffect(() => {
@@ -41,35 +32,15 @@ export function Negocio({ p, e, set, fin, dinero, descFin, copiarLink, aviso, ti
     return () => clearInterval(t);
   }, [estudio.estado, router]);
 
-  const mercado: MercadoRenta | null = useMemo(() => (
-    estudio.estado === 'listo' && estudio.minM2Usd != null && estudio.maxM2Usd != null && estudio.medianaM2Usd != null
-      ? { minM2: estudio.minM2Usd * f, maxM2: estudio.maxM2Usd * f, medianaM2: estudio.medianaM2Usd * f, comparables: estudio.comparables } : null
-  ), [estudio, f]);
-
-  const calc = useMemo(() => {
-    try {
-      if (fin.tasa == null || e.anios == null || e.mantenimiento == null || e.otros == null || e.mesesVacios == null || e.admPct == null || e.compraPct == null || e.plusvaliaPct == null || e.enganchePct == null)
-        throw new Error('vacío');
-      const base: EntradaInversion = {
-        precio: p.precio, metros, enganche: fin.tipo === 'contado' ? p.precio : (p.precio * e.enganchePct) / 100,
-        tasaAnual: fin.tasa, anios: e.anios, tipoCuota: fin.tipoCuota, mantenimiento: e.mantenimiento, otrosGastos: e.otros,
-        vacanciaPct: (e.mesesVacios / 12) * 100, administracionPct: e.admPct, gastosCompraPct: e.compraPct, plusvaliaPct: e.plusvaliaPct, rentaM2: 0,
-      };
-      const rec = recomendarRenta(base, mercado);
-      const rentaC = e.rentaM2 != null ? toC(e.rentaM2) : rec.rentaRecomendadaM2; // el cálculo siempre va en la moneda del crédito
-      const renta = e.rentaM2 ?? toR(rec.rentaRecomendadaM2);
-      return { a: analizarInversion({ ...base, rentaM2: rentaC }), rec, renta, base, error: '' };
-    } catch { return { a: null, rec: null, renta: 0, base: null, error: 'Revise los valores marcados: hay alguno vacío o fuera del rango permitido.' }; }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.precio, metros, e, fin, mercado, rm, tipoCambio]);
+  const mercado = useMemo(() => mercadoEnMoneda(estudio, p.moneda, tipoCambio), [estudio, p.moneda, tipoCambio]);
+  const calc = useMemo(() => calcularNegocio({ precioPropiedad: precioOriginal, monedaPropiedad: monedaOriginal, tc: tipoCambio, metros, e, fin, estudio }), [precioOriginal, monedaOriginal, tipoCambio, metros, e, fin, estudio]);
 
   const { a, rec, renta, error } = calc;
   const topeRenta = useMemo(() => {
-    if (!a || !rec) return 50 * fR;
-    const t = Math.max(toR(a.rentaEquilibrioM2) * 1.8, toR(rec.rentaRecomendadaM2) * 1.5, toR(mercado?.maxM2 ?? 0) * 1.4, renta * 1.2, 10 * fR);
+    if (!a || !rec) return 50 * f;
+    const t = Math.max((a.rentaEquilibrioM2) * 1.8, (rec.rentaRecomendadaM2) * 1.5, (mercado?.maxM2 ?? 0) * 1.4, renta * 1.2, 10 * f);
     return Math.ceil(Math.min(t, 10000));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a, rec, mercado, renta, fR, rm, tipoCambio]);
+  }, [a, rec, mercado, renta, f]);
   const pct = (x: number) => `${Math.max(0, Math.min(100, (x / topeRenta) * 100))}%`;
 
   const filaRes = (k: string, v: string, fuerte = false) => <tr key={k}><td>{k}</td><td>{fuerte ? <b>{v}</b> : v}</td></tr>;
@@ -84,9 +55,9 @@ export function Negocio({ p, e, set, fin, dinero, descFin, copiarLink, aviso, ti
       `• Precio: ${dinero(p.precio)} (${fmt(metros)} m²)`,
       `• Financiamiento: ${fin.tipo === 'contado' ? 'de contado' : `${eng}`}`,
       `• Cuota: ${dinero(a.cuota)} · Gastos totales al mes: ${dinero(a.gastosMensuales)}`,
-      `• Renta probada: ${dR(renta, 2)} por m² = ${dR(toR(a.rentaMensual))} al mes`,
+      `• Renta probada: ${dinero(renta, 2)} por m² = ${dinero((a.rentaMensual))} al mes`,
       `• ${a.flujoMensual >= 0 ? 'Le queda' : 'Le falta'} al mes: ${dinero(Math.abs(a.flujoMensual))} · Retorno: ${fmt(a.retornoEfectivoPct, 1)} % al año`,
-      `• Recomendación: rentar a ${dR(toR(rec.rentaRecomendadaM2), 2)} por m²`,
+      `• Recomendación: rentar a ${dinero((rec.rentaRecomendadaM2), 2)} por m²`,
     ].join('\n');
   }
 
@@ -94,20 +65,6 @@ export function Negocio({ p, e, set, fin, dinero, descFin, copiarLink, aviso, ti
     <>
       <section className="box" style={{ marginBottom: 24 }}>
         <div className="fields">
-          <div className="field">
-            <label className="lbl">Moneda en que prueba la renta por m²</label>
-            <div className="seg">
-              <button type="button" className={rm === 'Q' ? 'on' : ''} onClick={() => cambiarMonedaRenta('Q')}>Quetzales</button>
-              <button type="button" className={rm === 'US$' ? 'on' : ''} onClick={() => cambiarMonedaRenta('US$')}>Dólares</button>
-            </div>
-            {rm !== mc && (
-              <>
-                <div className="muted" style={{ fontSize: 13.5, marginTop: 8 }}>Su renta es en {rm === 'Q' ? 'quetzales' : 'dólares'} y su crédito en {mc === 'Q' ? 'quetzales' : 'dólares'}: la renta se convierte con el tipo de cambio del día antes de calcular el flujo.</div>
-                <div className="cz-aviso" style={{ marginTop: 8 }}>Si sus ingresos son en quetzales y su crédito en dólares, su cuota en quetzales sube cuando sube el dólar.</div>
-              </>
-            )}
-            <NotaCambio siempre />
-          </div>
           <Campo half etiqueta="Mantenimiento mensual" sufijo={p.moneda} valor={e.mantenimiento} onCambio={(v) => set({ mantenimiento: v })} min={0} max={1e7} paso={Math.round(25 * f)} sliderMax={Math.round(3000 * f)} />
           <Campo half etiqueta="Otros gastos mensuales (IUSI, seguro…)" sufijo={p.moneda} valor={e.otros} onCambio={(v) => set({ otros: v })} min={0} max={1e7} paso={Math.round(25 * f)} sliderMax={Math.round(3000 * f)} />
           <Campo half etiqueta="Meses vacíos al año" sufijo="1 mes ≈ 8 %" valor={e.mesesVacios} onCambio={(v) => set({ mesesVacios: v })} min={0} max={10} paso={0.5} sliderMax={6} />
@@ -122,9 +79,9 @@ export function Negocio({ p, e, set, fin, dinero, descFin, copiarLink, aviso, ti
           <section className="box cz-resumen">
             <div className="eyebrow">Nuestra recomendación</div>
             <p style={{ fontSize: 17, margin: '8px 0 12px', lineHeight: 1.55 }}>
-              Si le interesa esta propiedad como negocio, nuestra recomendación es rentarla a <b>{dR(toR(rec.rentaRecomendadaM2), 2)} por m²</b> ({dR(toR(rec.rentaRecomendadaM2 * metros))} al mes).{' '}
+              Si le interesa esta propiedad como negocio, nuestra recomendación es rentarla a <b>{dinero((rec.rentaRecomendadaM2), 2)} por m²</b> ({dinero((rec.rentaRecomendadaM2 * metros))} al mes).{' '}
               {fin.tipo === 'contado' ? 'Pagando de contado' : `Con enganche de ${dinero((p.precio * (e.enganchePct ?? 0)) / 100)} y ${descFin}`}, su cuota es {dinero(a.cuota)}, el mantenimiento {dinero(e.mantenimiento ?? 0)}{' '}
-              y rentando a {dR(renta, 2)} por m² {a.flujoMensual >= 0 ? <>le quedarían <b>{dinero(a.flujoMensual)}</b> al mes</> : <>le faltarían <b>{dinero(-a.flujoMensual)}</b> al mes</>}, un retorno de <b>{fmt(a.retornoEfectivoPct, 1)} % al año</b>.
+              y rentando a {dinero(renta, 2)} por m² {a.flujoMensual >= 0 ? <>le quedarían <b>{dinero(a.flujoMensual)}</b> al mes</> : <>le faltarían <b>{dinero(-a.flujoMensual)}</b> al mes</>}, un retorno de <b>{fmt(a.retornoEfectivoPct, 1)} % al año</b>.
             </p>
             <EstudioTexto estudio={estudio} rec={rec.veredicto} dinero={dinero} engancheMercado={rec.engancheParaMercado} />
           </section>
@@ -132,19 +89,19 @@ export function Negocio({ p, e, set, fin, dinero, descFin, copiarLink, aviso, ti
           <section className="box" style={{ margin: '24px 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
               <label className="lbl" style={{ margin: 0, fontSize: 17 }}>Renta por m² que quiere probar</label>
-              <div><span className="serif" style={{ fontSize: 34, fontWeight: 600 }}>{dR(renta, 2)}</span> <span className="muted">por m² · {dR(toR(a.rentaMensual))} al mes</span></div>
+              <div><span className="serif" style={{ fontSize: 34, fontWeight: 600 }}>{dinero(renta, 2)}</span> <span className="muted">por m² · {dinero((a.rentaMensual))} al mes</span></div>
             </div>
             <div className="cz-marcas">
-              {mercado && <div className="cz-banda" style={{ left: pct(toR(mercado.minM2)), width: `calc(${pct(toR(mercado.maxM2))} - ${pct(toR(mercado.minM2))})` }} title="Lo que se paga en la zona" />}
-              <Marca x={pct(toR(a.rentaEquilibrioM2))} texto="Equilibrio" color="#b3261e" alto={0} />
-              <Marca x={pct(toR(rec.rentaRecomendadaM2))} texto="Recomendada" color="var(--good)" alto={1} />
+              {mercado && <div className="cz-banda" style={{ left: pct((mercado.minM2)), width: `calc(${pct((mercado.maxM2))} - ${pct((mercado.minM2))})` }} title="Lo que se paga en la zona" />}
+              <Marca x={pct((a.rentaEquilibrioM2))} texto="Equilibrio" color="#b3261e" alto={0} />
+              <Marca x={pct((rec.rentaRecomendadaM2))} texto="Recomendada" color="var(--good)" alto={1} />
             </div>
             <input type="range" className="cz-range cz-grande" min={0} max={topeRenta} step={0.5} value={Math.min(renta, topeRenta)}
               onChange={(ev) => set({ rentaM2: Number(ev.target.value) })} aria-label="Renta por m² que quiere probar" />
             <div className="legend" style={{ marginTop: 10, flexWrap: 'wrap' }}>
-              <span><i style={{ background: '#b3261e' }} />Equilibrio: {dR(toR(a.rentaEquilibrioM2), 2)} (se paga todo justo)</span>
-              <span><i style={{ background: 'var(--good)' }} />Recomendada: {dR(toR(rec.rentaRecomendadaM2), 2)}</span>
-              {mercado && <span><i style={{ background: '#d9c9a8' }} />Mercado de la zona: {dR(toR(mercado.minM2), 2)} a {dR(toR(mercado.maxM2), 2)}</span>}
+              <span><i style={{ background: '#b3261e' }} />Equilibrio: {dinero((a.rentaEquilibrioM2), 2)} (se paga todo justo)</span>
+              <span><i style={{ background: 'var(--good)' }} />Recomendada: {dinero((rec.rentaRecomendadaM2), 2)}</span>
+              {mercado && <span><i style={{ background: '#d9c9a8' }} />Mercado de la zona: {dinero((mercado.minM2), 2)} a {dinero((mercado.maxM2), 2)}</span>}
             </div>
             {e.rentaM2 != null && <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={() => set({ rentaM2: null })}>Volver a la renta recomendada</button>}
           </section>
@@ -152,13 +109,13 @@ export function Negocio({ p, e, set, fin, dinero, descFin, copiarLink, aviso, ti
           <div className="cz-grid">
             <div className="cz-res">
               <div className="box" style={{ background: COLOR[a.semaforo][0], borderColor: COLOR[a.semaforo][1] }}>
-                <div className="eyebrow" style={{ color: COLOR[a.semaforo][1] }}>Resultado con {dR(renta, 2)} por m²</div>
+                <div className="eyebrow" style={{ color: COLOR[a.semaforo][1] }}>Resultado con {dinero(renta, 2)} por m²</div>
                 <div className="serif" style={{ fontSize: 40, fontWeight: 600, color: COLOR[a.semaforo][1], lineHeight: 1.1 }}>{ETIQUETA[a.semaforo]}</div>
                 {a.semaforo === 'no rentable' && (
                   <p style={{ margin: '8px 0 0' }}>
                     {a.engancheNecesario != null
-                      ? <>Para que {dR(renta, 2)} por m² cubra todo, el enganche tendría que ser <b>{dinero(a.engancheNecesario)}</b>.</>
-                      : <>Con {dR(renta, 2)} por m² la renta no alcanza ni para cubrir el mantenimiento y los otros gastos.</>}
+                      ? <>Para que {dinero(renta, 2)} por m² cubra todo, el enganche tendría que ser <b>{dinero(a.engancheNecesario)}</b>.</>
+                      : <>Con {dinero(renta, 2)} por m² la renta no alcanza ni para cubrir el mantenimiento y los otros gastos.</>}
                   </p>
                 )}
               </div>

@@ -2,14 +2,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { type Moneda, type TipoCambio, aMoneda, notaTipoCambio, verMonto } from '@/lib/moneda';
 
-type Valor = { vista: Moneda; elegir: (m: Moneda) => void; tc: TipoCambio };
-const Contexto = createContext<Valor>({ vista: 'Q', elegir: () => {}, tc: { valor: 7.7, fecha: '', origen: 'configuracion' } });
+/** `cambios` sube solo cuando el visitante elige moneda (no cuando se lee lo guardado al abrir la página). */
+type Valor = { vista: Moneda; cambios: number; elegir: (m: Moneda) => void; tc: TipoCambio };
+const Contexto = createContext<Valor>({ vista: 'Q', cambios: 0, elegir: () => {}, tc: { valor: 7.7, fecha: '', origen: 'configuracion' } });
 
 const LLAVE = 'moneda-vista';
 
 /** Guarda en el navegador la moneda en que el visitante quiere ver los montos. */
 export function ProveedorMoneda({ tc, children }: { tc: TipoCambio; children: React.ReactNode }) {
   const [vista, setVista] = useState<Moneda>('Q');
+  const [cambios, setCambios] = useState(0);
   useEffect(() => {
     try {
       const g = localStorage.getItem(LLAVE);
@@ -18,9 +20,10 @@ export function ProveedorMoneda({ tc, children }: { tc: TipoCambio; children: Re
   }, []);
   const elegir = useCallback((m: Moneda) => {
     setVista(m);
+    setCambios((n) => n + 1);
     try { localStorage.setItem(LLAVE, m); } catch { /* no pasa nada */ }
   }, []);
-  const valor = useMemo(() => ({ vista, elegir, tc }), [vista, elegir, tc]);
+  const valor = useMemo(() => ({ vista, cambios, elegir, tc }), [vista, cambios, elegir, tc]);
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
 
