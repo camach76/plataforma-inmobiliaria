@@ -66,7 +66,7 @@ b,strong{font-weight:600}
 .solo-cel{display:none}
 .portada-in{position:relative;max-width:1240px;margin:0 auto;padding:200px 32px 90px;display:flex;flex-direction:column;gap:30px}
 .etiqueta{align-self:flex-start;font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--atrio-text);background:var(--atrio-accent);padding:7px 14px;border-radius:999px;text-transform:uppercase}
-.portada h1{margin:0;font-weight:700;font-size:clamp(40px,5vw,68px);line-height:1.04;color:#fff;max-width:640px;text-wrap:balance}
+.portada h1{margin:0;font-weight:700;font-size:clamp(40px,5vw,62px);line-height:1.04;color:#fff;max-width:720px;text-wrap:balance}
 .portada p.sub{margin:0;font-size:19px;line-height:1.55;color:#E8E3D8;max-width:560px}
 .buscador{margin-top:14px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);max-width:1040px;display:flex;flex-direction:column;gap:16px}
 .buscador .tabs-b{display:flex;gap:8px;flex-wrap:wrap}
