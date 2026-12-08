@@ -103,6 +103,8 @@ button,select,input{font:inherit;color:inherit}
 .tech td:first-child{color:var(--muted);width:45%}
 .side{position:sticky;top:90px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
 .side .btn{width:100%;justify-content:center;margin-top:10px}
+.cotiza-m{display:none;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0 4px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.side .cotiza-btn{font-size:15px;padding:13px 18px}
 .side .note{font-size:12.5px;color:var(--muted);margin-top:14px}
 .close{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.94);border-bottom:1px solid var(--line)}
 .close .wrap{display:flex;align-items:center;height:60px;gap:12px}
@@ -241,6 +243,7 @@ textarea.inp{resize:vertical;font-family:var(--sans)}
   .tips{grid-template-columns:1fr}
   .wrap{padding:0 18px}
   .hide-m{display:none}
+  .cotiza-m{display:flex}
   .demo{left:16px;right:16px;justify-content:center;flex-wrap:wrap}
   .brand span{display:none}
   .brand b{letter-spacing:.14em;font-size:13px}

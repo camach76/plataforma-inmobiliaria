@@ -62,6 +62,15 @@ export default async function Ficha({ params }: Props) {
             <Galeria id={p.id} fotos={p.fotos} alt={`${p.tipo} en ${p.zona}`} />
             <div className="eyebrow" style={{ marginTop: 22 }}>{p.zona}</div>
             <h1>{tituloDe(p)}</h1>
+            {p.operacion !== 'Rentar' && p.precio != null && (
+              <div className="cotiza-m">
+                <div>
+                  <div className="price" style={{ fontSize: 28 }}>{dinero(p.moneda, p.precio)}</div>
+                  {p.moneda === 'US$' && p.precioQ != null && <div className="muted" style={{ fontSize: 12.5 }}>≈ {corto(p.precioQ)}</div>}
+                </div>
+                <Link className="btn brass" href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>
+              </div>
+            )}
             {p.esEjemplo && (
               <div className="aviso-ej">Propiedad de ejemplo: los datos y las fotos son de muestra y no corresponden a una propiedad real.</div>
             )}
@@ -92,11 +101,11 @@ export default async function Ficha({ params }: Props) {
             <div className="eyebrow">{p.operacion === 'Rentar' ? 'Renta mensual' : 'Precio'}</div>
             <div className="price" style={{ fontSize: 36, margin: '4px 0 2px' }}>{dinero(p.moneda, p.precio)}</div>
             {p.moneda === 'US$' && p.precioQ != null && <div className="muted" style={{ fontSize: 13 }}>≈ {corto(p.precioQ)}</div>}
-            <a className="btn" style={{ marginTop: 18 }} target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(msg)}>Me interesa</a>
-            <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(visita)}>Agendar visita</a>
             {p.operacion !== 'Rentar' && p.precio != null && (
-              <Link className="btn ghost" href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>
+              <Link className="btn brass cotiza-btn" style={{ marginTop: 18 }} href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>
             )}
+            <a className="btn" style={{ marginTop: 10 }} target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(msg)}>Me interesa</a>
+            <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(visita)}>Agendar visita</a>
             <Link className="btn brass" href="/sintonia">Conocer mi Sintonía</Link>
             <div className="note">La dirección exacta se comparte al confirmar la visita. Las visitas se coordinan con compradores precalificados.</div>
           </aside>

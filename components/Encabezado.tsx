@@ -10,7 +10,6 @@ export function Encabezado() {
           <span>Propiedades</span>
         </Link>
         <nav>
-          <Link className="btn ghost hide-m" href="/cotizador">Cotizador</Link>
           <Link className="btn ghost hide-m" href="/vender">Vender mi propiedad</Link>
           <Link className="btn" href="/sintonia">Encontrar mi Sintonía</Link>
         </nav>

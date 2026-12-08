@@ -3,6 +3,10 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   // Las fotos viven en Supabase Storage; se muestran con <img> normal.
   poweredByHeader: false,
+  async redirects() {
+    // El cotizador general ya no existe: solo se abre desde cada propiedad.
+    return [{ source: '/cotizador', destination: '/', permanent: true }];
+  },
   async headers() {
     return [
       {
