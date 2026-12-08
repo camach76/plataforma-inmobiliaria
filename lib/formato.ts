@@ -9,13 +9,6 @@ export function dinero(moneda: string, x: number | null): string {
   return x == null ? 'Consultar' : `${moneda} ${numero(x)}`;
 }
 
-export function corto(q: number | null): string {
-  if (q == null) return '—';
-  if (q >= 1e6) return 'Q ' + (q / 1e6).toFixed(q >= 1e8 ? 0 : 1) + ' M';
-  if (q >= 1e3) return 'Q ' + Math.round(q / 1e3) + ' mil';
-  return 'Q ' + numero(q);
-}
-
 export function enlaceWhatsApp(texto: string, tel?: string): string {
   const numeroWa = String(tel ?? process.env.NEXT_PUBLIC_WHATSAPP_EMPRESA ?? '').replace(/\D/g, '');
   return `https://wa.me/${numeroWa}?text=${encodeURIComponent(texto)}`;

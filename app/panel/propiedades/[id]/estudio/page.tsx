@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Monto, NotaCambio } from '@/components/Moneda';
 import { BotonEstudio } from '@/components/panel/BotonEstudio';
 import { obtenerEstudio } from '@/lib/inversion/mercado';
 import { requerirEquipo } from '@/lib/panel/auth';
@@ -38,20 +39,21 @@ export default async function EstudioRenta({ params }: { params: Promise<{ id: s
                 {e.estado === 'listo' && (
                   <div style={{ marginTop: 8 }}>
                     {e.medianaM2Usd != null
-                      ? <>Renta por m² en dólares: mínimo <b>US$ {n(e.minM2Usd!)}</b> · mediana <b>US$ {n(e.medianaM2Usd)}</b> · máximo <b>US$ {n(e.maxM2Usd!)}</b> ({e.comparables.length} comparables)</>
+                      ? <>Renta por m²: mínimo <b><Monto moneda="US$" valor={e.minM2Usd!} dec={2} enLinea /></b> · mediana <b><Monto moneda="US$" valor={e.medianaM2Usd} dec={2} enLinea /></b> · máximo <b><Monto moneda="US$" valor={e.maxM2Usd!} dec={2} enLinea /></b> ({e.comparables.length} comparables)</>
                       : 'No se encontraron anuncios comparables.'}
                   </div>
                 )}
                 {e.frases.map((f, i) => <p key={i} style={{ margin: '8px 0 0' }}>{f}</p>)}
               </div>
               {e.comparables.length > 0 && (
+                <><NotaCambio siempre />
                 <table className="data">
-                  <thead><tr><th>Anuncio</th><th>Fuente</th><th>Renta</th><th>m²</th><th>US$ por m²</th></tr></thead>
+                  <thead><tr><th>Anuncio</th><th>Fuente</th><th>Renta</th><th>m²</th><th>Renta por m²</th></tr></thead>
                   <tbody>{e.comparables.map((c) => (
                     <tr key={c.url}><td><a href={c.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>{c.titulo || c.url}</a></td><td>{c.fuente}</td>
-                      <td>{c.moneda} {n(c.renta)}</td><td>{n(c.m2)}</td><td><b>{n(c.rentaM2Usd)}</b></td></tr>
+                      <td><Monto moneda={c.moneda === 'Q' ? 'Q' : 'US$'} valor={c.renta} etiqueta="Anuncio" pequeno /></td><td>{n(c.m2)}</td><td><b><Monto moneda="US$" valor={c.rentaM2Usd} dec={2} etiqueta="Equivale a" pequeno /></b></td></tr>
                   ))}</tbody>
-                </table>
+                </table></>
               )}
             </>
           )}

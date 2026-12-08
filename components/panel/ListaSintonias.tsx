@@ -4,6 +4,7 @@ import { enlaceWhatsApp } from '@/lib/formato';
 import { precioTxt, primerNombre, titulo } from '@/lib/panel/texto';
 import type { PanelComprador, PanelPropiedad, PanelSintonia } from '@/lib/panel/tipos';
 import { Anillo } from '../Anillo';
+import { PrecioPropiedad } from '../Moneda';
 import { Foto } from '../Foto';
 
 const FILTROS = [['Sintonía', 'Sintonía alta (75+)'], ['Casi', 'Casi sintonía'], ['Todas', 'Todas']] as const;
@@ -33,7 +34,7 @@ export function ListaSintonias({ sintonias, compradores, propiedades, origen }: 
                 <Anillo score={s.score} size={56} />
                 <div className="th-img" style={{ width: 56, height: 56 }}><Foto id={p.id} url={p.fotos[0]} alt={titulo(p)} /></div>
                 <div>
-                  <div className="t">{c.nombre} <span className="muted">→</span> {titulo(p)}, {p.zona} · {precioTxt(p)}{s.tipo === 'Casi' && <> <span className="status st-esp">casi</span></>}</div>
+                  <div className="t">{c.nombre} <span className="muted">→</span> {titulo(p)}, {p.zona} · <PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} pequeno />{s.tipo === 'Casi' && <> <span className="status st-esp">casi</span></>}</div>
                   <div className="x">{s.explicacion}</div>
                 </div>
                 <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(msg, c.telefono)}>Enviar</a>

@@ -9,6 +9,7 @@ import { CONFIG, type Respuestas, aQ, etiquetaTipo, evaluar, num, textoPresupues
 import { iniciarEstudio } from '@/lib/inversion/mercado';
 import { buscarParaComprador } from '@/lib/radar/correr';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 import { type RespuestasLimpias, validarRespuestas } from '@/lib/validacion';
 
 const SINTONIA_MIN = 60; // mismo criterio que la demo
@@ -48,6 +49,7 @@ export async function registrarComprador(entrada: unknown): Promise<RespuestaCom
 
   try {
     const db = supabaseServidor();
+    const tc = (await obtenerTipoCambio()).valor;
     const { data, error } = await db
       .from('compradores')
       .insert({
@@ -56,7 +58,7 @@ export async function registrarComprador(entrada: unknown): Promise<RespuestaCom
         telefono: String(r['Número de WhatsApp']),
         correo: String(r['Correo electrónico']),
         operacion: String(r['¿Busca comprar o rentar?']),
-        presupuesto_max_q: aQ(max, v(r, 'Moneda de su presupuesto'), CONFIG.tipoCambio),
+        presupuesto_max_q: aQ(max, v(r, 'Moneda de su presupuesto'), tc),
       })
       .select('id')
       .single();
@@ -80,7 +82,7 @@ export async function registrarComprador(entrada: unknown): Promise<RespuestaCom
 
     const sintonias: SintoniaPublica[] = [];
     for (const f of props) {
-      const res = evaluar(r, f.respuestas as Respuestas);
+      const res = evaluar(r, f.respuestas as Respuestas, tc);
       if (!res) continue;
       if (res.tipo === 'Match' ? res.score < SINTONIA_MIN : res.score < CASI_MIN) continue;
       sintonias.push({ score: res.score, tipo: etiquetaTipo(res.tipo), explicacion: res.explicacion, propiedad: aPublica(f, fotos.get(f.id) ?? []) });
@@ -118,6 +120,7 @@ export async function registrarPropietario(entrada: unknown): Promise<RespuestaP
 
   try {
     const db = supabaseServidor();
+    const tc = (await obtenerTipoCambio()).valor;
     const { data, error } = await db
       .from('propiedades')
       .insert({
@@ -129,7 +132,7 @@ export async function registrarPropietario(entrada: unknown): Promise<RespuestaP
         condominio: rl['Nombre del condominio o residencial (si aplica)'] ? String(rl['Nombre del condominio o residencial (si aplica)']) : null,
         moneda: String(rl['Moneda']),
         precio,
-        precio_q: aQ(precio, rl['Moneda'], CONFIG.tipoCambio),
+        precio_q: aQ(precio, rl['Moneda'], tc),
         dormitorios: num(r, 'Dormitorios'),
         banos: num(r, 'Baños completos'),
         parqueos: num(r, 'Parqueos'),
@@ -148,7 +151,7 @@ export async function registrarPropietario(entrada: unknown): Promise<RespuestaP
     const { data: compradores } = await db.from('compradores').select('respuestas').in('estado', ['Activo', 'En negociación']);
     let interesados = 0;
     for (const c of compradores ?? []) {
-      const res = evaluar(c.respuestas as Respuestas, r);
+      const res = evaluar(c.respuestas as Respuestas, r, tc);
       if (res && res.tipo === 'Match' && res.score >= CONFIG.umbral) interesados++;
     }
 

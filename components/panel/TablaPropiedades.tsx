@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import { Fragment, useMemo, useState } from 'react';
 import { cambiarEstadoPropiedad } from '@/lib/panel/acciones';
-import { enlaceWhatsApp, dinero } from '@/lib/formato';
+import { enlaceWhatsApp } from '@/lib/formato';
+import { Monto, PrecioPropiedad } from '../Moneda';
+import { aMoneda } from '@/lib/moneda';
 import { precioTxt, hace, titulo, primerNombre } from '@/lib/panel/texto';
 import { ESTADOS_PROPIEDAD, type PanelComprador, type PanelPropiedad, type PanelSintonia, propiedadActiva } from '@/lib/panel/tipos';
 import { Anillo } from '../Anillo';
@@ -60,7 +62,7 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
                   <td><div className="th-img"><Foto id={p.id} url={p.fotos[0]} alt={titulo(p)} /></div></td>
                   <td><b>{titulo(p)}</b>
                     <div className="muted" style={{ fontSize: 13 }}>{p.zona} · {p.id} · {hace(p.fecha)}{p.privado && <> · <b>privada</b></>}</div></td>
-                  <td className="num">{precioTxt(p)}</td>
+                  <td className="num"><PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} pequeno /></td>
                   <td>
                     {p.estado === 'Esperando fotos' && p.fotos.length === 0
                       ? <span className="status st-esp">Esperando fotos</span>
@@ -77,7 +79,7 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
                       <div style={{ fontSize: 13.5, lineHeight: 1.8 }}>
                         <div className="eyebrow" style={{ marginBottom: 4 }}>Datos confidenciales</div>
                         <div><span className="muted">Dirección:</span> {p.direccion || '—'}</div>
-                        <div><span className="muted">Precio mínimo:</span> {dinero(p.moneda, p.precioMinimo)}</div>
+                        <div><span className="muted">Precio mínimo:</span> <Monto moneda={aMoneda(p.moneda)} valor={p.precioMinimo} etiqueta="Original" /></div>
                         <div><span className="muted">Servicio:</span> {p.servicio || '—'}</div>
                         <div><span className="muted">Correo:</span> {p.correo || '—'}</div>
                         <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>

@@ -4,25 +4,39 @@ import { Campo } from '@/components/cotizador/Campo';
 import { Negocio } from '@/components/cotizador/Negocio';
 import { Vivir } from '@/components/cotizador/Vivir';
 import { type EstudioCot, type PropiedadCot, fmt } from '@/components/cotizador/util';
+import { Monto, NotaCambio, useMoneda } from '@/components/Moneda';
+import { compararOpciones } from '@/lib/comparar';
 import { type EstadoCot, ajustar, financiamientoDe, paramsDesdeEstado } from '@/lib/cotizador-estado';
 import { type OpcionFin, fechaCorta, tasaDe } from '@/lib/financiamiento-reglas';
+import { convertir, otraMoneda } from '@/lib/moneda';
 
-export function CotizadorPropiedad({ p, opciones, tipoCambio, inicial, estudio }: {
-  p: PropiedadCot; opciones: OpcionFin[]; tipoCambio: number; inicial: EstadoCot; estudio: EstudioCot;
+const NOMBRE = { Q: 'quetzales', 'US$': 'dólares' } as const;
+
+export function CotizadorPropiedad({ p, opciones, inicial, estudio }: {
+  p: PropiedadCot; opciones: OpcionFin[]; inicial: EstadoCot; estudio: EstudioCot;
 }) {
+  const { vista, tc: tcInfo } = useMoneda();
+  const tc = tcInfo.valor;
   const [e, setE] = useState<EstadoCot>(inicial);
   const [aviso, setAviso] = useState('');
   const conNegocio = p.m2 != null && p.m2 > 0;
-  const m = p.moneda;
-  const otra = m === 'US$' ? 'Q' : 'US$';
-  const set = (c: Partial<EstadoCot>) => setE((a) => ajustar({ ...a, ...c }, opciones, m));
-  const fin = financiamientoDe(e, opciones, m);
+  const mc = e.mc; // moneda del crédito; todo el cálculo va en ella
+  const otra = otraMoneda(mc);
+  const set = (c: Partial<EstadoCot>) => setE((a) => ajustar({ ...a, ...c }, opciones));
+  const fin = financiamientoDe(e, opciones);
 
-  const dinero = useCallback((x: number, dec = 0) => `${m} ${fmt(x, dec)}`, [m]);
-  const equivalente = useCallback((x: number) => `≈ ${otra} ${fmt(m === 'US$' ? x * tipoCambio : x / tipoCambio)}`, [m, otra, tipoCambio]);
+  // La propiedad vista desde la moneda del crédito (el precio se convierte con el tipo de cambio del día).
+  const pc: PropiedadCot = useMemo(() => ({ ...p, moneda: mc, precio: convertir(p.precio, p.moneda, mc, tc) }), [p, mc, tc]);
+
+  const dinero = useCallback((x: number, dec = 0) => `${mc} ${fmt(x, dec)}`, [mc]);
+  const equivalente = useCallback((x: number) => `≈ ${otra} ${fmt(convertir(x, mc, otra, tc))}`, [mc, otra, tc]);
 
   const enganchePct = fin.tipo === 'contado' ? 100 : e.enganchePct;
-  const enganche = enganchePct == null ? null : (p.precio * enganchePct) / 100;
+  const enganche = enganchePct == null ? null : (pc.precio * enganchePct) / 100;
+
+  const comparacion = useMemo(() => compararOpciones({
+    opciones, precio: p.precio, monedaPrecio: p.moneda, vista, tc, anios: e.anios ?? 20, enganchePct: e.enganchePct ?? 20, inicio: e.inicio,
+  }), [opciones, p.precio, p.moneda, vista, tc, e.anios, e.enganchePct, e.inicio]);
 
   async function copiarLink() {
     const url = `${location.origin}/propiedad/${p.id}/cotizar?${paramsDesdeEstado(e)}`;
@@ -43,10 +57,10 @@ export function CotizadorPropiedad({ p, opciones, tipoCambio, inicial, estudio }
       <h1 className="serif" style={{ fontSize: 'clamp(32px,4.2vw,48px)', fontWeight: 500, margin: '8px 0 20px', lineHeight: 1.05 }}>Calcule su compra</h1>
 
       <section className="box cz-fijos">
-        <div><div className="eyebrow">Precio de la propiedad</div><div className="serif cz-dato">{dinero(p.precio)}</div><div className="muted" style={{ fontSize: 13 }}>{equivalente(p.precio)}</div></div>
+        <div><div className="eyebrow">Precio de la propiedad</div><div className="serif cz-dato"><Monto moneda={p.moneda} valor={p.precio} /></div></div>
         <div><div className="eyebrow">Construcción</div><div className="serif cz-dato">{p.m2 ? `${fmt(p.m2)} m²` : '—'}</div></div>
-        <div><div className="eyebrow">Precio por m²</div><div className="serif cz-dato">{p.m2 ? dinero(p.precio / p.m2) : '—'}</div></div>
-        <div className="muted" style={{ fontSize: 12.5, alignSelf: 'end' }}>Estos datos son de la propiedad y no se pueden cambiar.</div>
+        <div><div className="eyebrow">Precio por m²</div><div className="serif cz-dato">{p.m2 ? <Monto moneda={p.moneda} valor={p.precio / p.m2} /> : '—'}</div></div>
+        <div className="muted" style={{ fontSize: 12.5, alignSelf: 'end' }}>Estos datos son de la propiedad y no se pueden cambiar.<NotaCambio siempre /></div>
       </section>
 
       <div className="seg" style={{ margin: '22px 0' }}>
@@ -57,9 +71,28 @@ export function CotizadorPropiedad({ p, opciones, tipoCambio, inicial, estudio }
       <section className="box" style={{ marginBottom: 24 }}>
         <div className="fields">
           <div className="field">
+            <label className="lbl">Moneda del crédito</label>
+            <div className="seg">
+              <button type="button" className={mc === 'Q' ? 'on' : ''} onClick={() => set({ mc: 'Q' })}>Quetzales</button>
+              <button type="button" className={mc === 'US$' ? 'on' : ''} onClick={() => set({ mc: 'US$' })}>Dólares</button>
+            </div>
+            {mc !== p.moneda && (
+              <div className="muted" style={{ fontSize: 13.5, marginTop: 8 }}>
+                La propiedad está en {NOMBRE[p.moneda]} y usted pide el crédito en {NOMBRE[mc]}: el precio se convierte con el tipo de cambio del día. Para el crédito vale <b>{dinero(pc.precio)}</b>.
+              </div>
+            )}
+            <div className="cz-aviso" style={{ marginTop: 8 }}>Si sus ingresos son en quetzales y su crédito en dólares, su cuota en quetzales sube cuando sube el dólar.</div>
+          </div>
+
+          <div className="field">
             <label className="lbl">¿Cómo va a financiar?</label>
             <select className="inp" value={e.fin} onChange={(ev) => set({ fin: ev.target.value })}>
-              {opciones.map((o) => <option key={o.id} value={`b${o.id}`}>{o.entidad} · {o.producto} · {fmt(tasaDe(o, m) ?? 0, 2)} %</option>)}
+              {opciones.map((o) => {
+                const t = tasaDe(o, mc);
+                return t == null
+                  ? <option key={o.id} value={`b${o.id}`} disabled>{o.entidad} · {o.producto} — No ofrece este crédito en {NOMBRE[mc]}</option>
+                  : <option key={o.id} value={`b${o.id}`}>{o.entidad} · {o.producto} · {fmt(t, 2)} %</option>;
+              })}
               <option value="privado">Préstamo privado, financiera o cooperativa</option>
               <option value="contado">Pago al contado</option>
             </select>
@@ -102,14 +135,41 @@ export function CotizadorPropiedad({ p, opciones, tipoCambio, inicial, estudio }
           )}
 
           {fin.tipo === 'contado' && (
-            <div className="field muted">Sin crédito: usted paga {dinero(p.precio)} y no hay cuota.</div>
+            <div className="field muted">Sin crédito: usted paga {dinero(pc.precio)} y no hay cuota.</div>
           )}
         </div>
       </section>
 
       {e.tab === 'vivir' || !conNegocio
-        ? <Vivir p={p} e={e} set={set} fin={fin} dinero={dinero} equivalente={equivalente} descFin={descFin} copiarLink={copiarLink} aviso={aviso} />
-        : <Negocio p={p} e={e} set={set} fin={fin} dinero={dinero} descFin={descFin} copiarLink={copiarLink} aviso={aviso} tipoCambio={tipoCambio} estudio={estudio} />}
+        ? <Vivir p={pc} e={e} set={set} fin={fin} dinero={dinero} equivalente={equivalente} descFin={descFin} copiarLink={copiarLink} aviso={aviso} />
+        : <Negocio p={pc} e={e} set={set} fin={fin} dinero={dinero} descFin={descFin} copiarLink={copiarLink} aviso={aviso} tipoCambio={tc} estudio={estudio} />}
+
+      {comparacion.length > 0 && (
+        <section className="box" style={{ marginTop: 24 }}>
+          <h3>Comparar opciones</h3>
+          <div className="sub">
+            Todas las opciones de los bancos, en quetzales y en dólares, con el mismo precio, enganche y plazo que usted eligió (se ajustan al máximo y al mínimo de cada entidad).
+            Los montos se ven en {NOMBRE[vista]}; cámbielo arriba con el selector Q / US$. De menor a mayor cuota.
+          </div>
+          <div className="tabla-scroll">
+            <table className="data">
+              <thead><tr><th>Entidad</th><th>Moneda del crédito</th><th>Tasa</th><th>Cuota mensual</th><th>Total de intereses</th></tr></thead>
+              <tbody>
+                {comparacion.map((f) => (
+                  <tr key={`${f.id}-${f.moneda}`}>
+                    <td><b>{f.entidad}</b><div className="muted" style={{ fontSize: 12.5 }}>{f.producto} · {f.anios} años</div></td>
+                    <td>{NOMBRE[f.moneda]}</td>
+                    <td>{fmt(f.tasa, 2)} %</td>
+                    <td><b>{vista} {fmt(f.cuota)}</b>{f.tipoCuota === 'decreciente' && <span className="cz-eq">primera cuota (decreciente)</span>}</td>
+                    <td>{vista} {fmt(f.intereses)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <NotaCambio siempre />
+        </section>
+      )}
     </main>
   );
 }

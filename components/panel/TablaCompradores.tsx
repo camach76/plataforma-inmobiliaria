@@ -6,6 +6,7 @@ import { hace, precioTxt, primerNombre, titulo } from '@/lib/panel/texto';
 import { ESTADOS_COMPRADOR, type PanelComprador, type PanelPropiedad, type PanelSintonia, compradorActivo } from '@/lib/panel/tipos';
 import type { DatosRadar } from '@/lib/radar/tipos';
 import { Anillo } from '../Anillo';
+import { PrecioPropiedad } from '../Moneda';
 import { BotonBuscar } from './BotonBuscar';
 import { ItemRadar } from './ItemRadar';
 import { SelectorEstado } from './SelectorEstado';
@@ -69,7 +70,7 @@ export function TablaCompradores({ compradores, propiedades, sintonias, origen, 
                           return (
                             <div className="pair" key={s.propiedadId}>
                               <Anillo score={s.score} size={46} />
-                              <div><div className="t">{titulo(p)} · {p.zona} · {precioTxt(p)}{s.tipo === 'Casi' && <> <span className="status st-esp">casi</span></>}</div><div className="x">{s.explicacion}</div></div>
+                              <div><div className="t">{titulo(p)} · {p.zona} · <PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} pequeno />{s.tipo === 'Casi' && <> <span className="status st-esp">casi</span></>}</div><div className="x">{s.explicacion}</div></div>
                               <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(msg, c.telefono)}>Enviar por WhatsApp</a>
                             </div>
                           );

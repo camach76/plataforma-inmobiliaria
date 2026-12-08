@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { type Respuestas, evaluar } from '@/lib/sintonia';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 import { type Anuncio, DOMINIO_TEXTO_PEGADO, validarAnuncios } from '@/lib/radar/anuncios';
 import { buscarAnuncios, extraerDeTexto } from '@/lib/radar/claude';
 import { describirComprador } from '@/lib/radar/perfil';
@@ -57,10 +58,11 @@ async function guardarExternas(anuncios: Anuncio[], fuenteFija?: string) {
 
 /** Evalúa cada anuncio contra cada comprador con el mismo motor y guarda los de 60 puntos o más. */
 async function cruzar(compradores: { id: string; respuestas: Respuestas }[], externas: { id: string; datos: Respuestas }[]): Promise<number> {
+  const tc = (await obtenerTipoCambio()).valor;
   const filas: { comprador_id: string; externa_id: string; score: number; tipo: string; explicacion: string }[] = [];
   for (const c of compradores) {
     for (const e of externas) {
-      const r = evaluar(c.respuestas, e.datos);
+      const r = evaluar(c.respuestas, e.datos, tc);
       if (!r || r.score < SINTONIA_MINIMA_RADAR) continue;
       filas.push({ comprador_id: c.id, externa_id: e.id, score: r.score, tipo: r.tipo === 'Match' ? 'Sintonía' : 'Casi', explicacion: r.explicacion });
     }

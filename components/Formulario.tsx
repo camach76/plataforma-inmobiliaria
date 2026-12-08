@@ -5,7 +5,8 @@ import { type RespuestaComprador, type RespuestaPropietario, registrarComprador,
 import { type Campo, FORM_COMPRADOR, FORM_PROPIETARIO, MAX_FOTOS, MIN_FOTOS_RECOMENDADAS } from '@/lib/formularios';
 import { type EstadoFoto, subirFotos } from '@/lib/fotos-cliente';
 import { enlaceWhatsApp, numero } from '@/lib/formato';
-import { precioTexto, tituloDe } from '@/lib/propiedades-texto';
+import { tituloDe } from '@/lib/propiedades-texto';
+import { PrecioPropiedad } from './Moneda';
 import { Anillo } from './Anillo';
 import { Foto } from './Foto';
 import { SelectorFotos } from './SelectorFotos';
@@ -231,7 +232,7 @@ function ResultadoComprador({ r }: { r: Extract<RespuestaComprador, { ok: true }
       <div>
         <div className="eyebrow">{s.propiedad.zona}</div>
         <div className="t">{tituloDe(s.propiedad)}</div>
-        <div className="price" style={{ fontSize: 20 }}>{precioTexto(s.propiedad)}</div>
+        <div className="price" style={{ fontSize: 20 }}><PrecioPropiedad moneda={s.propiedad.moneda} precio={s.propiedad.precio} operacion={s.propiedad.operacion} /></div>
         <div className="x">{s.explicacion}</div>
       </div>
       <div className="res-ring"><Anillo score={s.score} size={64} /><span>{s.tipo}</span></div>

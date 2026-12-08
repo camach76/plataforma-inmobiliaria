@@ -6,7 +6,9 @@ import { Compartir } from '@/components/Compartir';
 import { Encabezado } from '@/components/Encabezado';
 import { Galeria } from '@/components/Galeria';
 import { Pie } from '@/components/Pie';
-import { corto, dinero, enlaceWhatsApp, numero } from '@/lib/formato';
+import { Monto, NotaCambio, PrecioPropiedad } from '@/components/Moneda';
+import { enlaceWhatsApp, numero } from '@/lib/formato';
+import { aMoneda } from '@/lib/moneda';
 import { obtenerPublica, precioTexto, tituloDe } from '@/lib/propiedades';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +33,7 @@ export default async function Ficha({ params }: Props) {
   const msg = `Hola, me interesa la propiedad ${p.id}: ${tituloDe(p)} en ${p.zona} (${precioTexto(p)}). ${link}`.trim();
   const visita = `Hola, quiero agendar una visita a la propiedad ${p.id}. ${link}`.trim();
 
-  const tech: [string, string][] = [
+  const tech: [string, React.ReactNode][] = [
     ['Operación', p.operacion === 'Rentar' ? 'Renta' : p.operacion === 'Vender' ? 'Venta' : 'Venta o renta'],
     ['Metros de construcción', p.m2c != null ? `${numero(p.m2c)} m²` : ''],
     ['Metros de terreno', p.m2t != null ? `${numero(p.m2t)} m²` : ''],
@@ -41,7 +43,7 @@ export default async function Ficha({ params }: Props) {
     ['Medios baños', p.mediosBanos != null ? String(p.mediosBanos) : ''],
     ['Amueblada', p.amueblada],
     ['Seguridad', p.seguridad],
-    ['Cuota de mantenimiento', p.cuota != null ? `${dinero(p.moneda, p.cuota)} / mes` : ''],
+    ['Cuota de mantenimiento', p.cuota != null ? <Monto moneda={aMoneda(p.moneda)} valor={p.cuota} sufijo=" / mes" etiqueta="Cuota" /> : ''],
     ['Mascotas', p.operacion === 'Rentar' ? p.mascotas : ''],
   ];
   const filas = tech.filter(([, v]) => v !== '');
@@ -65,8 +67,7 @@ export default async function Ficha({ params }: Props) {
             {p.operacion !== 'Rentar' && p.precio != null && (
               <div className="cotiza-m">
                 <div>
-                  <div className="price" style={{ fontSize: 28 }}>{dinero(p.moneda, p.precio)}</div>
-                  {p.moneda === 'US$' && p.precioQ != null && <div className="muted" style={{ fontSize: 12.5 }}>≈ {corto(p.precioQ)}</div>}
+                  <div className="price" style={{ fontSize: 28 }}><PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} /></div>
                 </div>
                 <Link className="btn brass" href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>
               </div>
@@ -99,8 +100,8 @@ export default async function Ficha({ params }: Props) {
           </div>
           <aside className="side">
             <div className="eyebrow">{p.operacion === 'Rentar' ? 'Renta mensual' : 'Precio'}</div>
-            <div className="price" style={{ fontSize: 36, margin: '4px 0 2px' }}>{dinero(p.moneda, p.precio)}</div>
-            {p.moneda === 'US$' && p.precioQ != null && <div className="muted" style={{ fontSize: 13 }}>≈ {corto(p.precioQ)}</div>}
+            <div className="price" style={{ fontSize: 36, margin: '4px 0 2px' }}><PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} /></div>
+            <NotaCambio monedas={[aMoneda(p.moneda)]} />
             {p.operacion !== 'Rentar' && p.precio != null && (
               <Link className="btn brass cotiza-btn" style={{ marginTop: 18 }} href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>
             )}

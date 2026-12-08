@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cotizarCuotas } from '../lib/cuotas';
-import { categoriaDe, opcionesPara, type OpcionFin } from '../lib/financiamiento-reglas';
+import { categoriaDe, opcionesDelTipo, type OpcionFin } from '../lib/financiamiento-reglas';
 
 describe('cuotas', () => {
   it('cuota fija: todas iguales y cierra en cero (coincide con la pizarra: 3,483.25)', () => {
@@ -29,11 +29,10 @@ describe('opciones de financiamiento', () => {
     expect(categoriaDe('Local u oficina')).toBe('comercial');
     expect(categoriaDe('Finca')).toBe('comercial');
   });
-  it('filtra por tipo y por tasa en la moneda', () => {
-    const lista = [o(['vivienda'], 7, null), o(['vivienda'], null, 8), o(['terreno'], 9, 9)];
-    expect(opcionesPara(lista, 'Casa', 'Q')).toHaveLength(1);
-    expect(opcionesPara(lista, 'Casa', 'US$')).toHaveLength(1);
-    expect(opcionesPara(lista, 'Terreno', 'US$')).toHaveLength(1);
-    expect(opcionesPara(lista, 'Finca', 'US$')).toHaveLength(0);
+  it('filtra por tipo y deja las que ofrecen crédito en alguna moneda', () => {
+    const lista = [o(['vivienda'], 7, null), o(['vivienda'], null, 8), o(['terreno'], 9, 9), o(['vivienda'], null, null)];
+    expect(opcionesDelTipo(lista, 'Casa')).toHaveLength(2);
+    expect(opcionesDelTipo(lista, 'Terreno')).toHaveLength(1);
+    expect(opcionesDelTipo(lista, 'Finca')).toHaveLength(0);
   });
 });

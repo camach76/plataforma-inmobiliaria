@@ -15,8 +15,11 @@ function lunesLocal(ms: number): number {
 
 export type Evento = { t: string; clase: 'in' | 'out' | 'buy'; icono: string; texto: string; negrita: string; resto: string };
 
+/** Si trae montoQ, el navegador lo muestra en la moneda elegida (valor queda como texto en quetzales). */
+export type Kpi = { titulo: string; valor: string | number; detalle: string; montoQ?: number; conEquivalente?: boolean };
+
 export type Resumen = {
-  kpis: { titulo: string; valor: string | number; detalle: string }[];
+  kpis: Kpi[];
   semanas: { etiquetas: string[]; entradas: number[]; salidas: number[] };
   zonas: { zona: string; propiedades: number; compradores: number }[];
   hueco: { zona: string; diferencia: number } | null;
@@ -49,14 +52,14 @@ export function calcularResumen(d: Entrada): Resumen {
   const demanda = compA.filter((c) => c.operacion !== 'Rentar').reduce((s, c) => s + (c.presupuestoMaxQ || 0), 0);
   const altas = d.sintonias.filter((s) => s.tipo === 'Sintonía' && s.score >= 75);
 
-  const kpis = [
+  const kpis: Kpi[] = [
     { titulo: 'Propiedades activas', valor: act.length,
       detalle: `${act.filter((p) => p.estado === 'Publicada').length} publicadas · ${act.filter((p) => p.estado === 'Esperando fotos').length} sin fotos` },
-    { titulo: 'Valor del inventario', valor: corto(valor),
-      detalle: `${venta.length} en venta · ≈ US$ ${Math.round(valor / d.tipoCambio).toLocaleString('en-US')}` },
-    { titulo: 'Comisión potencial', valor: corto(valor * COMISION), detalle: `${Math.round(COMISION * 100)}% sobre el inventario en venta` },
+    { titulo: 'Valor del inventario', valor: corto(valor), montoQ: valor, conEquivalente: true,
+      detalle: `${venta.length} en venta` },
+    { titulo: 'Comisión potencial', valor: corto(valor * COMISION), montoQ: valor * COMISION, detalle: `${Math.round(COMISION * 100)}% sobre el inventario en venta` },
     { titulo: 'Compradores activos', valor: compA.length, detalle: `${compA.filter((c) => c.estado === 'En negociación').length} en negociación` },
-    { titulo: 'Demanda registrada', valor: corto(demanda), detalle: 'Suma de presupuestos máximos de compra' },
+    { titulo: 'Demanda registrada', valor: corto(demanda), montoQ: demanda, detalle: 'Suma de presupuestos máximos de compra' },
     { titulo: 'Sintonías altas', valor: altas.length, detalle: `${d.sintonias.length - altas.length} casi sintonías por revisar` },
   ];
 

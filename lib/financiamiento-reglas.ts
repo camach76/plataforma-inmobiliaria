@@ -27,10 +27,10 @@ export function categoriaDe(tipo: string): Categoria {
 
 export const tasaDe = (o: OpcionFin, moneda: MonedaProp): number | null => (moneda === 'Q' ? o.tasaQ : o.tasaUsd);
 
-/** Solo las opciones que aplican al tipo de propiedad y tienen tasa en su moneda. */
-export function opcionesPara(opciones: OpcionFin[], tipo: string, moneda: MonedaProp): OpcionFin[] {
+/** Las opciones que aplican al tipo de propiedad y ofrecen crédito en alguna de las dos monedas. */
+export function opcionesDelTipo(opciones: OpcionFin[], tipo: string): OpcionFin[] {
   const cat = categoriaDe(tipo);
-  return opciones.filter((o) => o.aplicaA.includes(cat) && tasaDe(o, moneda) != null);
+  return opciones.filter((o) => o.aplicaA.includes(cat) && (o.tasaQ != null || o.tasaUsd != null));
 }
 
 export function fechaCorta(iso: string): string {

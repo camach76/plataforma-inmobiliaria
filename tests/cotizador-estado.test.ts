@@ -10,7 +10,7 @@ const banco: OpcionFin = {
 describe('estado del cotizador', () => {
   it('con un banco la tasa y el tipo de cuota son los del banco, en la moneda de la propiedad', () => {
     const e = estadoDesdeParams({ fin: 'b3' }, [banco], 'US$', '2026-01', true);
-    const f = financiamientoDe(e, [banco], 'US$');
+    const f = financiamientoDe(e, [banco]);
     expect(f.tipo).toBe('banco');
     expect(f.tasa).toBe(8.0);
     expect(f.tipoCuota).toBe('fija');
@@ -23,8 +23,23 @@ describe('estado del cotizador', () => {
   it('una opción que no existe o sin tasa en esa moneda cae en la primera disponible', () => {
     const sinUsd = { ...banco, tasaUsd: null };
     const e = estadoDesdeParams({ fin: 'b3' }, [sinUsd], 'US$', '2026-01', true);
-    expect(e.fin).toBe('b3'); // la lista que llega ya viene filtrada; sin tasa cae a privado
-    expect(financiamientoDe(e, [sinUsd], 'US$').tipo).toBe('privado');
+    expect(e.fin).toBe('privado'); // el banco no ofrece dólares: pasa a préstamo privado
+    expect(financiamientoDe(e, [sinUsd]).tipo).toBe('privado');
+  });
+  it('la moneda del crédito arranca en la de la propiedad y el cliente la puede cambiar: cada una usa su tasa', () => {
+    const a = estadoDesdeParams({ fin: 'b3' }, [banco], 'US$', '2026-01', true);
+    expect(a.mc).toBe('US$');
+    expect(financiamientoDe(a, [banco]).tasa).toBe(8.0);
+    const b = estadoDesdeParams({ fin: 'b3', mc: 'Q' }, [banco], 'US$', '2026-01', true);
+    expect(b.mc).toBe('Q');
+    expect(financiamientoDe(b, [banco]).tasa).toBe(8.5);
+  });
+  it('un banco solo en quetzales (como el FHA) no se puede elegir en dólares', () => {
+    const fha = { ...banco, id: 9, entidad: 'FHA', tasaUsd: null };
+    const e = estadoDesdeParams({ fin: 'b9', mc: 'US$' }, [fha, banco], 'Q', '2026-01', true);
+    expect(e.fin).toBe('b3'); // cae al primer banco que sí ofrece dólares
+    const q = estadoDesdeParams({ fin: 'b9', mc: 'Q' }, [fha, banco], 'Q', '2026-01', true);
+    expect(q.fin).toBe('b9');
   });
   it('ida y vuelta por el link', () => {
     const a = estadoDesdeParams({ tab: 'negocio', fin: 'privado', tasa: '11', cuota: 'decreciente', anios: '12', eng: '35', mant: '500', otros: '120', vac: '2', adm: '8', compra: '3', plus: '4', renta: '21.5' }, [banco], 'US$', '2026-01', true);

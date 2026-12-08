@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { numero } from '@/lib/formato';
-import { type PropiedadPublica, precioTexto, tituloDe } from '@/lib/propiedades';
+import { type PropiedadPublica, tituloDe } from '@/lib/propiedades';
+import { PrecioPropiedad } from './Moneda';
 import { Foto } from './Foto';
 
 export function Especificaciones({ p }: { p: PropiedadPublica }) {
@@ -30,7 +31,7 @@ export function Tarjeta({ p }: { p: PropiedadPublica }) {
       <div className="body">
         <div className="eyebrow">{p.zona}</div>
         <div className="title">{tituloDe(p)}</div>
-        <div className="price">{precioTexto(p)}</div>
+        <div className="price"><PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} /></div>
         <Especificaciones p={p} />
       </div>
     </Link>

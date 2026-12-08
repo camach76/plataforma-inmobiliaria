@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { SelectorMoneda } from '@/components/Moneda';
 import { PanelTabs } from '@/components/panel/PanelTabs';
 import { MARCA } from '@/lib/formato';
 import { requerirEquipo } from '@/lib/panel/auth';
@@ -29,6 +30,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div className="wrap">
           <Link className="brand" href="/panel"><b>{MARCA}</b><span>Panel</span></Link>
           <nav>
+            <SelectorMoneda />
             <span className="muted hide-m" style={{ fontSize: 13 }}>{miembro.nombre}</span>
             <Link className="btn ghost sm hide-m" href="/vender">Registrar propiedad</Link>
             <Link className="btn ghost sm hide-m" href="/sintonia">Registrar comprador</Link>

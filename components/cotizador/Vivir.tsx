@@ -75,12 +75,12 @@ export function Vivir({ p, e, set, fin, dinero, equivalente, descFin, copiarLink
               </div>
               <div className="box">
                 <table className="tech"><tbody>
-                  <tr><td>Precio</td><td><b>{dinero(c.precio)}</b></td></tr>
-                  <tr><td>Enganche ({fmt(e.enganchePct ?? 0, 1)} %)</td><td>{dinero(c.enganche)}</td></tr>
-                  <tr><td>Monto financiado</td><td>{dinero(c.financiado)}</td></tr>
+                  <tr><td>Precio</td><td><b>{dinero(c.precio)}</b><span className="cz-eq">{equivalente(c.precio)}</span></td></tr>
+                  <tr><td>Enganche ({fmt(e.enganchePct ?? 0, 1)} %)</td><td>{dinero(c.enganche)}<span className="cz-eq">{equivalente(c.enganche)}</span></td></tr>
+                  <tr><td>Monto financiado</td><td>{dinero(c.financiado)}<span className="cz-eq">{equivalente(c.financiado)}</span></td></tr>
                   {!cuotaFija && <tr><td>Abono fijo a capital (mensual)</td><td>{dinero(c.abonoCapital, 2)}</td></tr>}
-                  <tr><td>Total de intereses</td><td>{dinero(c.totalIntereses)}</td></tr>
-                  <tr><td>Total pagado (enganche + cuotas)</td><td><b>{dinero(c.totalPagado)}</b></td></tr>
+                  <tr><td>Total de intereses</td><td>{dinero(c.totalIntereses)}<span className="cz-eq">{equivalente(c.totalIntereses)}</span></td></tr>
+                  <tr><td>Total pagado (enganche + cuotas)</td><td><b>{dinero(c.totalPagado)}</b><span className="cz-eq">{equivalente(c.totalPagado)}</span></td></tr>
                 </tbody></table>
               </div>
             </>

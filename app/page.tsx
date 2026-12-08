@@ -5,7 +5,10 @@ import { Encabezado } from '@/components/Encabezado';
 import { Filtros } from '@/components/Filtros';
 import { Pie } from '@/components/Pie';
 import { Tarjeta } from '@/components/Tarjeta';
+import { NotaCambio } from '@/components/Moneda';
 import { LEMA } from '@/lib/formato';
+import { aMoneda, convertir } from '@/lib/moneda';
+import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 import { listarPublicas } from '@/lib/propiedades';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +21,8 @@ export default async function Catalogo({ searchParams }: { searchParams: Params 
     const v = sp[k];
     return (Array.isArray(v) ? v[0] : v) ?? '';
   };
-  const f = { op: un('op'), tipo: un('tipo'), zona: un('zona'), dorm: un('dorm'), max: un('max') };
+  const f = { op: un('op'), tipo: un('tipo'), zona: un('zona'), dorm: un('dorm'), max: un('max'), mon: un('mon') === 'US$' ? 'US$' as const : 'Q' as const };
+  const tc = (await obtenerTipoCambio()).valor;
 
   let todas: Awaited<ReturnType<typeof listarPublicas>> = [];
   let error = '';
@@ -36,7 +40,8 @@ export default async function Catalogo({ searchParams }: { searchParams: Params 
     if (f.tipo && p.tipo !== f.tipo) return false;
     if (f.zona && p.zona !== f.zona) return false;
     if (f.dorm && (p.dormitorios ?? 0) < Number(f.dorm)) return false;
-    if (f.max && Number(f.max) > 0 && (p.precioQ ?? 0) > Number(f.max)) return false;
+    // El tope se interpreta en la moneda en que el visitante lo escribió.
+    if (f.max && Number(f.max) > 0 && p.precio != null && convertir(p.precio, aMoneda(p.moneda), f.mon, tc) > Number(f.max)) return false;
     return true;
   });
 
@@ -76,8 +81,9 @@ export default async function Catalogo({ searchParams }: { searchParams: Params 
           <>
             <div className="count-line">
               <h2>{lista.length} {lista.length === 1 ? 'propiedad' : 'propiedades'}</h2>
-              <span className="muted">Precios convertidos a quetzales para filtrar</span>
+              <span className="muted">El precio máximo se compara en la moneda elegida arriba</span>
             </div>
+            <NotaCambio monedas={[...new Set(lista.map((p) => aMoneda(p.moneda)))]} />
             {lista.length ? (
               <div className="grid">{lista.map((p) => <Tarjeta key={p.id} p={p} />)}</div>
             ) : (

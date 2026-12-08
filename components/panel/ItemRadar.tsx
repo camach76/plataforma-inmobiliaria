@@ -1,5 +1,7 @@
 'use client';
-import { enlaceWhatsApp, dinero } from '@/lib/formato';
+import { enlaceWhatsApp } from '@/lib/formato';
+import { aMoneda } from '@/lib/moneda';
+import { Monto } from '../Moneda';
 import { cambiarEstadoExterna } from '@/lib/radar/acciones';
 import { ESTADOS_EXTERNA } from '@/lib/radar/config';
 import { type PanelExterna, type PanelSintoniaExt, mensajeContactoExterna } from '@/lib/radar/tipos';
@@ -17,7 +19,7 @@ export function ItemRadar({ e, s, nombreComprador, aviso }: Props) {
         <div className="t">
           {e.fuente} tiene esta propiedad · {s.score}% de {s.tipo === 'Casi' ? 'Casi sintonía' : 'Sintonía'} con {nombreComprador}
         </div>
-        <div style={{ fontSize: 14, marginTop: 2 }}>{e.titulo}{e.zona && ` · ${e.zona}`}{e.precio != null && ` · ${dinero(e.moneda, e.precio)}`}</div>
+        <div style={{ fontSize: 14, marginTop: 2 }}>{e.titulo}{e.zona && ` · ${e.zona}`}{e.precio != null && <> · <Monto moneda={aMoneda(e.moneda)} valor={e.precio} etiqueta="Anuncio" pequeno /></>}</div>
         {e.resumen && <div className="x">{e.resumen}</div>}
         <div className="x">{s.explicacion}</div>
         {e.contacto && <div className="x">Contacto publicado: {e.contacto}</div>}

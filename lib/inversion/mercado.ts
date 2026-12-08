@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabaseServidor } from '@/lib/supabase/servidor';
+import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 import { correr } from '@/lib/radar/claude';
 import { TIPO_HERRAMIENTA_BUSQUEDA } from '@/lib/radar/config';
 import { fuentesActivas } from '@/lib/radar/correr';
@@ -82,7 +83,7 @@ export async function estudiar(id: string): Promise<void> {
     const fuentes = await fuentesActivas();
     if (!fuentes.length) throw new Error('No hay fuentes activas. Active al menos una en Radar → Fuentes.');
     const dominios = fuentes.map((f) => f.dominio);
-    const tc = Number(process.env.TIPO_CAMBIO) || 7.7;
+    const tc = (await obtenerTipoCambio()).valor;
     const m2 = Number(p.m2_construccion);
 
     const system = `Eres analista de mercado inmobiliario de CONSULT-US en Guatemala. Buscas en portales públicos anuncios de RENTA vigentes de propiedades parecidas a una propiedad dada, para estimar cuánto se paga de renta por m². Solo búsqueda web en páginas públicas.

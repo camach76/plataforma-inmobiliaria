@@ -5,7 +5,7 @@ import { Encabezado } from '@/components/Encabezado';
 import { Pie } from '@/components/Pie';
 import { estadoDesdeParams, proximoMesTexto } from '@/lib/cotizador-estado';
 import { opcionesActivas } from '@/lib/financiamiento';
-import { opcionesPara } from '@/lib/financiamiento-reglas';
+import { opcionesDelTipo } from '@/lib/financiamiento-reglas';
 import { obtenerEstudio } from '@/lib/inversion/mercado';
 import { obtenerPublica, tituloDe } from '@/lib/propiedades';
 
@@ -31,7 +31,7 @@ export default async function PaginaCotizar({ params, searchParams }: Props) {
   const planos: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(sp)) planos[k] = Array.isArray(v) ? v[0] : v;
 
-  const opciones = opcionesPara(await opcionesActivas(), p.tipo, moneda);
+  const opciones = opcionesDelTipo(await opcionesActivas(), p.tipo);
   const inicial = estadoDesdeParams(planos, opciones, moneda, proximoMesTexto(), conNegocio);
   const est = conNegocio ? await obtenerEstudio(id) : null;
 
@@ -41,7 +41,6 @@ export default async function PaginaCotizar({ params, searchParams }: Props) {
       <CotizadorPropiedad
         p={{ id: p.id, tipo: p.tipo, zona: p.zona, moneda, precio: p.precio, m2: conNegocio ? p.m2c : null }}
         opciones={opciones}
-        tipoCambio={Number(process.env.TIPO_CAMBIO) || 7.7}
         inicial={inicial}
         estudio={{
           estado: est?.estado ?? null, frases: est?.frases ?? [], comparables: est?.comparables.length ?? 0,

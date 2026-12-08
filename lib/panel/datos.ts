@@ -2,6 +2,8 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { CONFIG, type Respuestas, evaluar, lista, simbolo, textoPresupuesto } from '@/lib/sintonia';
 import { supabaseServidor, urlFoto } from '@/lib/supabase/servidor';
+import { obtenerTipoCambio } from '@/lib/tipo-cambio';
+import type { TipoCambio } from '@/lib/moneda';
 import {
   type FilaHistorial, type PanelComprador, type PanelPropiedad, type PanelSintonia,
   compradorActivo, propiedadActiva,
@@ -20,6 +22,7 @@ export type DatosPanel = {
   sintonias: PanelSintonia[];
   historial: FilaHistorial[];
   tipoCambio: number;
+  tipoCambioInfo: TipoCambio;
   origen: string;
 };
 
@@ -98,10 +101,11 @@ export async function cargarDatosPanel(): Promise<DatosPanel> {
   // Sintonía al vuelo: compradores activos × propiedades activas
   const respProp = new Map((pr.data ?? []).map((p) => [p.id, p.respuestas as Respuestas]));
   const respComp = new Map((co.data ?? []).map((c) => [c.id, c.respuestas as Respuestas]));
+  const tcActual = await obtenerTipoCambio();
   const sintonias: PanelSintonia[] = [];
   for (const c of compradores.filter(compradorActivo)) {
     for (const p of propiedades.filter(propiedadActiva)) {
-      const res = evaluar(respComp.get(c.id)!, respProp.get(p.id)!);
+      const res = evaluar(respComp.get(c.id)!, respProp.get(p.id)!, tcActual.valor);
       if (!res) continue;
       if (res.tipo === 'Match' ? res.score < 60 : res.score < CONFIG.umbralCasiMatch) continue;
       sintonias.push({ compradorId: c.id, propiedadId: p.id, score: res.score, tipo: res.tipo === 'Match' ? 'Sintonía' : 'Casi', explicacion: res.explicacion });
@@ -112,7 +116,8 @@ export async function cargarDatosPanel(): Promise<DatosPanel> {
   return {
     propiedades, compradores, sintonias,
     historial: (hi.data ?? []) as FilaHistorial[],
-    tipoCambio: CONFIG.tipoCambio,
+    tipoCambio: tcActual.valor,
+    tipoCambioInfo: tcActual,
     origen: await origenActual(),
   };
 }

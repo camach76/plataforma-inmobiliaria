@@ -21,7 +21,6 @@ export const CONFIG = {
   umbralCasiMatch: 50, // score mínimo para mostrar una casi sintonía
   toleranciaPresupuesto: 0.1, // 10% sobre el máximo todavía es sintonía
   toleranciaCasiMatch: 0.2, // hasta 20% sobre el máximo es casi sintonía
-  tipoCambio: Number(process.env.TIPO_CAMBIO) || 7.7, // quetzales por dólar
 };
 
 export const AMBIENTES = [
@@ -36,7 +35,7 @@ export function etiquetaTipo(tipo: Resultado['tipo']): 'Sintonía' | 'Casi sinto
   return tipo === 'Match' ? 'Sintonía' : 'Casi sintonía';
 }
 
-export function evaluar(c: Respuestas, p: Respuestas, tipoCambio: number = CONFIG.tipoCambio): Resultado | null {
+export function evaluar(c: Respuestas, p: Respuestas, tipoCambio: number): Resultado | null {
   const casi: string[] = [];
   const cumple: string[] = [];
   const noCumple: string[] = [];

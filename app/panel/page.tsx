@@ -1,3 +1,4 @@
+import { Kpi } from '@/components/panel/Kpi';
 import { Grafica } from '@/components/panel/Grafica';
 import { VerDatos } from '@/components/panel/VerDatos';
 import { enlaceWhatsApp } from '@/lib/formato';
@@ -23,9 +24,7 @@ export default async function PanelResumen() {
     <>
       <div className="kpis">
         {r.kpis.map((k) => (
-          <div className="kpi" key={k.titulo}>
-            <div className="eyebrow">{k.titulo}</div><div className="v">{k.valor}</div><div className="s">{k.detalle}</div>
-          </div>
+          <Kpi key={k.titulo} k={k} />
         ))}
       </div>
 
