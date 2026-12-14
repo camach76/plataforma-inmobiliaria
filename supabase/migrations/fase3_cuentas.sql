@@ -109,3 +109,17 @@ create policy "cliente y equipo leen solicitudes" on solicitudes_exclusivas for 
 drop policy if exists "equipo edita solicitudes" on solicitudes_exclusivas;
 create policy "equipo edita solicitudes" on solicitudes_exclusivas for update to authenticated
   using (es_equipo()) with check (es_equipo());
+
+-- ---------------------------------------------------------------------
+-- Equipo inicial: quien hoy entra al panel con correo y contraseña.
+-- Mete a "equipo" a todos los usuarios de Authentication que tienen identidad de correo y contraseña
+-- (los que entran solo con Google no tienen esa identidad, así que no se agregan).
+-- Si ya estaban en "equipo", no se toca nada. Correr esto UNA vez, antes de que los clientes empiecen a entrar:
+-- si más adelante alguien se registra con correo y contraseña y vuelve a correr este archivo, quedaría en el equipo.
+-- ---------------------------------------------------------------------
+insert into equipo (user_id, nombre, rol)
+select u.id, coalesce(nullif(u.raw_user_meta_data ->> 'full_name', ''), split_part(u.email, '@', 1)), 'asesor'
+from auth.users u
+where u.email is not null
+  and exists (select 1 from auth.identities i where i.user_id = u.id and i.provider = 'email')
+on conflict (user_id) do nothing;
