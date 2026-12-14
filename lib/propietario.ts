@@ -4,6 +4,9 @@ import { K_VISIBILIDAD, MONEDAS, OP_EXCLUSIVA, incluyeRenta, incluyeVenta } from
 import { type Respuestas, aQ, num } from '@/lib/sintonia/motor';
 import type { RespuestasLimpias } from '@/lib/validacion';
 
+export const SERVICIO_EXCLUSIVA = 'Servicio integral hasta el cierre';
+const AMUEBLADA_A_VENTA: Record<string, string> = { Amueblada: 'Sí', 'Semi amueblada': 'Parcialmente', 'Sin amueblar': 'No' };
+
 const texto = (x: unknown): string | null => (x == null || x === '' ? null : String(x));
 
 export type FilaNueva = {
@@ -46,6 +49,12 @@ export function prepararPropiedad(rl: RespuestasLimpias, tc: number): FilaNueva 
   const exclusiva = rl[K_VISIBILIDAD] === OP_EXCLUSIVA;
   const venta = incluyeVenta(rl);
   const renta = incluyeRenta(rl);
+
+  // Exclusiva: el servicio es siempre el integral
+  if (exclusiva) respuestas['¿Qué tipo de servicio le interesa?'] = SERVICIO_EXCLUSIVA;
+  // Si se renta, la respuesta de "¿Se renta amueblada?" también vale para "¿Se entrega amueblada?"
+  const amuRenta = AMUEBLADA_A_VENTA[String(rl['¿Se renta amueblada?'])];
+  if (renta && amuRenta) respuestas['¿Se entrega amueblada?'] = amuRenta;
   const monedaVenta = String(rl['Moneda'] ?? MONEDAS[0]);
   const monedaRenta = String(rl['Moneda de la renta'] ?? MONEDAS[0]);
   const precioVenta = venta ? num(r, 'Precio que espera') : null;

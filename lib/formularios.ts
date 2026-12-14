@@ -205,7 +205,8 @@ export const FORM_PROPIETARIO: Formulario = {
       F('Número de WhatsApp', 'tel8', { req: true, ayuda: 'Solo los 8 números, sin código de país.' }),
       F('Correo electrónico', 'email', { req: true, ayuda: 'Ejemplo: nombre@correo.com' }),
       F('¿Cuál es su relación con la propiedad?', 'una', { req: true, ops: ['Soy el propietario', 'Apoderado', 'Familiar del propietario', 'Representante de una sociedad'] }),
-      F('¿Qué tipo de servicio le interesa?', 'una', { req: true, ops: ['Publicar por mi cuenta (autónomo)', 'Asesoría parcial', 'Servicio integral hasta el cierre', 'Quiero que me expliquen'] }),
+      // En exclusiva no se pregunta: se guarda "Servicio integral hasta el cierre" (ver lib/propietario.ts)
+      F('¿Qué tipo de servicio le interesa?', 'una', { req: true, si: (r) => !esExclusiva(r), ops: ['Publicar por mi cuenta (autónomo)', 'Asesoría parcial', 'Servicio integral hasta el cierre', 'Quiero que me expliquen'] }),
       F('¿Está publicada con otra inmobiliaria o en redes sociales?', 'una', { req: true, ops: ['No', 'Sí, sin exclusividad', 'Sí, con exclusividad'] }),
       F('¿Acepta que la compartamos con otros asesores para venderla más rápido?', 'una', { req: true, ops: ['Sí', 'No', 'Quiero que me expliquen'] }),
     ] },
@@ -265,7 +266,8 @@ export const FORM_PROPIETARIO: Formulario = {
       F('¿Posee planos?', 'una', { medio: true, ops: ['Sí', 'No'] }),
       F('Estado de la propiedad', 'una', { req: true, ops: ['Lista para habitar', 'Necesita remodelación', ESTADO_PLANOS] }),
       F('¿Es cesión de derechos?', 'una', { req: true, si: (r) => txt(r, 'Estado de la propiedad') === ESTADO_PLANOS, ops: ['Sí', 'No'] }),
-      F('¿Se entrega amueblada?', 'una', { req: true, si: incluyeVenta, ops: ['Sí', 'No', 'Parcialmente'] }),
+      // Si también se renta, vale la respuesta de "¿Se renta amueblada?" (ver lib/propietario.ts)
+      F('¿Se entrega amueblada?', 'una', { req: true, si: (r) => incluyeVenta(r) && !incluyeRenta(r), ops: ['Sí', 'No', 'Parcialmente'] }),
     ] },
     { titulo: 'Espacios', campos: [
       F('¿Qué ambientes tiene?', 'varias', { ops: AMBIENTES }),

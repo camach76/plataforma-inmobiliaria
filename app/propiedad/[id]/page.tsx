@@ -51,7 +51,7 @@ export default async function Ficha({ params }: Props) {
     ['Cesión de derechos', p.cesionDerechos],
     ['Planos', p.planos === 'Sí' ? 'Cuenta con planos' : ''],
     ['Medios baños', p.mediosBanos != null ? String(p.mediosBanos) : ''],
-    ['Amueblada', conVenta ? p.amueblada : ''],
+    ['Amueblada', conVenta && !conRenta ? p.amueblada : ''],
     ['Amueblada (en renta)', conRenta ? p.rentaAmueblada : ''],
     ['La renta incluye mantenimiento', conRenta ? p.rentaIncluyeMantenimiento : ''],
     ['Seguridad', p.seguridad],

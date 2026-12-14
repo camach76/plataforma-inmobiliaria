@@ -292,3 +292,38 @@ describe('Fase 1 · el motor de Sintonía con los campos nuevos', () => {
     expect(si.score).toBeGreaterThan(no.score);
   });
 });
+
+describe('Fase 1 · ajustes tras prueba', () => {
+  const exclusiva = () => ({ ...ventaCasa(), '¿Cómo quiere publicar su propiedad?': 'Exclusiva ATRIO' });
+  it('exclusiva: no pregunta el tipo de servicio y guarda "Servicio integral hasta el cierre"', () => {
+    const sinServicio = sin(exclusiva(), '¿Qué tipo de servicio le interesa?');
+    const r = ok(sinServicio);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(prepararPropiedad(r.respuestas, 7.7).respuestas['¿Qué tipo de servicio le interesa?']).toBe('Servicio integral hasta el cierre');
+    // aunque llegue otra respuesta, se queda la integral
+    const otra = ok({ ...exclusiva(), '¿Qué tipo de servicio le interesa?': 'Asesoría parcial' });
+    if (otra.ok) expect(prepararPropiedad(otra.respuestas, 7.7).respuestas['¿Qué tipo de servicio le interesa?']).toBe('Servicio integral hasta el cierre');
+  });
+  it('abierta: el tipo de servicio sigue siendo obligatorio', () => {
+    expect(ok(sin(ventaCasa(), '¿Qué tipo de servicio le interesa?')).ok).toBe(false);
+  });
+  it('si se renta, "¿Se entrega amueblada?" no se pide y se usa "¿Se renta amueblada?"', () => {
+    const conRenta = (op: string, amu: string) => ({
+      ...sin(ventaCasa(), '¿Se entrega amueblada?'), '¿Quiere vender o rentar?': op, 'Renta mensual': 4000,
+      '¿La renta incluye mantenimiento?': 'No', '¿Se renta amueblada?': amu,
+    });
+    for (const [amu, esperado] of [['Amueblada', 'Sí'], ['Semi amueblada', 'Parcialmente'], ['Sin amueblar', 'No']]) {
+      const r = ok(conRenta('Cualquiera de las dos', amu));
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(prepararPropiedad(r.respuestas, 7.7).respuestas['¿Se entrega amueblada?']).toBe(esperado);
+    }
+    // aunque el navegador mande la pregunta oculta, manda la de renta
+    const r = ok({ ...conRenta('Cualquiera de las dos', 'Amueblada'), '¿Se entrega amueblada?': 'No' });
+    if (r.ok) expect(prepararPropiedad(r.respuestas, 7.7).respuestas['¿Se entrega amueblada?']).toBe('Sí');
+  });
+  it('solo venta: sigue pidiendo "¿Se entrega amueblada?"', () => {
+    expect(ok(ventaCasa()).ok).toBe(true);
+    expect(ok(sin(ventaCasa(), '¿Se entrega amueblada?')).ok).toBe(false);
+  });
+});
