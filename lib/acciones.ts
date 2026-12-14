@@ -11,6 +11,7 @@ import { CONFIG, type Respuestas, aQ, etiquetaTipo, evaluar, num, textoPresupues
 import { iniciarEstudio } from '@/lib/inversion/mercado';
 import { buscarParaComprador } from '@/lib/radar/correr';
 import { googleDisponible } from '@/lib/cuenta/google';
+import { iniciarEstudioAutomatico } from '@/lib/estudio/motor';
 import { asegurarPerfil } from '@/lib/cuenta/perfil';
 import { usuarioActual } from '@/lib/cuenta/sesion';
 import { miembroActual } from '@/lib/panel/auth';
@@ -141,6 +142,10 @@ export async function registrarPropietario(entrada: unknown): Promise<RespuestaP
     const { data, error } = await db.from('propiedades').insert(fila).select('id, token_fotos').single();
     if (error || !data) throw error ?? new Error('sin datos');
     await db.from('historial').insert({ tipo: 'propiedad', ref_id: data.id, estado_anterior: null, estado_nuevo: 'Esperando fotos' });
+
+    // Estudio de mercado en segundo plano: el propietario no espera por esto
+    const propiedadId = data.id as string;
+    after(() => iniciarEstudioAutomatico(propiedadId));
 
     // Compradores activos con alta sintonía
     const { data: compradores } = await db.from('compradores').select('respuestas').in('estado', ['Activo', 'En negociación']);

@@ -13,6 +13,7 @@ export type PropiedadDeCuenta = {
   foto: string | null;
   tokenFotos: string;
   resumen: ResumenEventos;
+  estudio: 'listo' | 'preparando' | 'revision' | 'ninguno'; // estudio de mercado, como lo ve el dueño
 };
 
 export type DatosCuenta = { propiedades: PropiedadDeCuenta[]; eventosDisponibles: boolean };
@@ -42,6 +43,19 @@ export async function cargarCuenta(userId: string): Promise<DatosCuenta> {
   }
   const resumen = resumirEventos(eventos, ids, Date.now());
 
+  // Estudio de mercado más reciente de cada propiedad (si falta correr fase4_estudios.sql, queda 'ninguno')
+  const estudios = new Map<string, string>();
+  if (ids.length) {
+    const r = await db.from('estudios_mercado').select('propiedad_id, estado, creado').in('propiedad_id', ids).order('creado', { ascending: false });
+    for (const e of r.data ?? []) if (!estudios.has(e.propiedad_id)) estudios.set(e.propiedad_id, e.estado);
+  }
+  const estadoEstudio = (id: string, exclusiva: boolean): PropiedadDeCuenta['estudio'] => {
+    const e = estudios.get(id);
+    if (!e) return 'ninguno';
+    if (e === 'listo' || e === 'enviado') return 'listo';
+    return e === 'revision' && exclusiva ? 'revision' : 'preparando';
+  };
+
   return {
     eventosDisponibles,
     propiedades: filas.map((f) => ({
@@ -53,6 +67,7 @@ export async function cargarCuenta(userId: string): Promise<DatosCuenta> {
       foto: fotos.get(f.id)?.[0] ?? null,
       tokenFotos: f.token_fotos,
       resumen: resumen[f.id],
+      estudio: estadoEstudio(f.id, f.visibilidad === 'exclusiva'),
     })),
   };
 }

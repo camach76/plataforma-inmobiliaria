@@ -10,6 +10,7 @@ import { salir } from '@/lib/panel/sesion-acciones';
 import { compradorActivo, propiedadActiva, propiedadNueva } from '@/lib/panel/tipos';
 import { contarPrecalPendientes } from '@/lib/panel/precalificaciones';
 import { contarSolicitudesNuevas } from '@/lib/panel/solicitudes-exclusivas';
+import { contarEstudiosRevision } from '@/lib/estudio/panel';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // agregar un anuncio o buscar en el mercado puede tardar
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: { absolute: 'Panel · ATRIO' }, robot
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const miembro = await requerirEquipo(); // segunda barrera, además del proxy
-  const [d, radar, precalPendientes, exclusivasNuevas] = await Promise.all([datosPanel(), datosRadar(), contarPrecalPendientes(), contarSolicitudesNuevas()]);
+  const [d, radar, precalPendientes, exclusivasNuevas, estudiosRevision] = await Promise.all([datosPanel(), datosRadar(), contarPrecalPendientes(), contarSolicitudesNuevas(), contarEstudiosRevision()]);
   const tabs = [
     { href: '/panel', texto: 'Resumen' },
     { href: '/panel/propiedades', texto: `Propiedades · ${d.propiedades.filter(propiedadActiva).length}` },
@@ -27,6 +28,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { href: '/panel/precalificaciones', texto: `Precalificaciones · ${precalPendientes} pendientes` },
     { href: '/panel/nuevas', texto: `Nuevas propiedades · ${d.propiedades.filter(propiedadNueva).length}` },
     { href: '/panel/exclusivas', texto: `Exclusivas — solicitudes · ${exclusivasNuevas}` },
+    { href: '/panel/estudios', texto: `Estudios de mercado · ${estudiosRevision} por revisar` },
     { href: '/panel/financiamiento', texto: 'Financiamiento' },
   ];
   return (

@@ -123,7 +123,19 @@ export default async function MiCuenta({ searchParams }: Props) {
 
         <section className="estudio-cuenta" aria-label="Estudio de mercado">
           <h3>Estudio de mercado</h3>
-          <p style={{ margin: 0 }}>Su estudio de mercado estará aquí.</p>
+          {!datos?.propiedades.length && <p style={{ margin: 0 }}>Su estudio de mercado estará aquí.</p>}
+          {datos?.propiedades.map((p) => (
+            <div className="estudio-fila" key={p.id}>
+              <span><b>{p.tipo}{p.zona ? ` en ${p.zona}` : ''}</b> <span className="muted">· {p.id}</span></span>
+              {p.estudio === 'listo'
+                ? <span className="estudio-listo">Listo <a className="btn sm" href={`/mi-cuenta/estudio/${p.id}`}>Descargar PDF</a></span>
+                : p.estudio === 'revision'
+                  ? <span>Ekaterina está revisando su estudio</span>
+                  : p.estudio === 'preparando'
+                    ? <span>Preparando su estudio…</span>
+                    : <span className="muted">Aún no tiene estudio</span>}
+            </div>
+          ))}
         </section>
         <p className="muted" style={{ fontSize: 13, marginTop: 18 }}>
           Por su privacidad y la de los compradores, aquí solo ve cantidades. Los datos de quienes se interesan los maneja el equipo de ATRIO.

@@ -544,3 +544,17 @@ select.inp{appearance:auto}
   .cuenta-nums{grid-template-columns:repeat(2,1fr)}
   .cuenta-nums .num-g:last-child{grid-column:span 2}
 }
+
+/* ===== Fase 4: estudio de mercado ===== */
+.estudio-cuenta{text-align:left}
+.estudio-cuenta h3{text-align:center}
+.estudio-fila{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);font-size:14.5px}
+.estudio-listo{display:inline-flex;gap:12px;align-items:center;font-weight:700;color:var(--atrio-cta)}
+.est-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;margin:12px 0}
+.est-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.est-kpi b{display:block;font-family:var(--display);font-size:22px;color:var(--atrio-primary)}
+.est-kpi span{font-size:12.5px;color:var(--muted)}
+.est-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;margin:10px 0}
+.est-pick label{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px}
+.est-pick input{margin-top:3px;width:18px;height:18px}
+.est-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px;margin:12px 0}

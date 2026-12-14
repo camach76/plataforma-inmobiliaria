@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
+  // La librería que arma los PDF se carga tal cual en el servidor (no se empaqueta)
+  serverExternalPackages: ['@react-pdf/renderer'],
   // Las fotos viven en Supabase Storage; se muestran con <img> normal.
   poweredByHeader: false,
   async redirects() {
