@@ -16,7 +16,7 @@ export function Especificaciones({ p }: { p: PropiedadPublica }) {
   );
 }
 
-export function Tarjeta({ p, sintonias = 0 }: { p: PropiedadPublica; sintonias?: number }) {
+export function Tarjeta({ p, sintonias = 0, cuota }: { p: PropiedadPublica; sintonias?: number; cuota?: string }) {
   const nueva = Date.now() - new Date(p.fecha).getTime() < 7 * 864e5;
   return (
     <Link className="card" href={`/propiedad/${p.id}`}>
@@ -37,6 +37,7 @@ export function Tarjeta({ p, sintonias = 0 }: { p: PropiedadPublica; sintonias?:
         {p.operacion === 'Cualquiera de las dos' && p.precioRenta != null && (
           <div className="muted" style={{ fontSize: 13.5 }}>o renta <Monto moneda={aMoneda(p.monedaRenta)} valor={p.precioRenta} sufijo=" / mes" etiqueta="Renta" pequeno /></div>
         )}
+        {cuota && <div className="cuota-tag">{cuota}</div>}
         <Especificaciones p={p} />
       </div>
     </Link>

@@ -1,3 +1,4 @@
+import { ENGANCHE_MAX_PCT, ENGANCHE_MIN_PCT, PLAZO_MAX } from '@/lib/cuota-maxima';
 import { convertir } from '@/lib/moneda';
 import { type MonedaProp, type OpcionFin, tasaDe } from '@/lib/financiamiento-reglas';
 
@@ -29,16 +30,16 @@ export type Financiamiento = {
   minEnganchePct: number;
 };
 
-export const MAX_ENGANCHE_PCT = 99;
+export const MAX_ENGANCHE_PCT = ENGANCHE_MAX_PCT; // 90 %
 
 export function financiamientoDe(e: EstadoCot, opciones: OpcionFin[]): Financiamiento {
   const moneda = e.mc;
   if (e.fin === 'contado') return { tipo: 'contado', opcion: null, tasa: 0, tipoCuota: 'fija', maxAnios: 30, minEnganchePct: 100 };
   const o = e.fin.startsWith('b') ? opciones.find((x) => `b${x.id}` === e.fin) : undefined;
   if (o && tasaDe(o, moneda) != null) {
-    return { tipo: 'banco', opcion: o, tasa: tasaDe(o, moneda), tipoCuota: o.tipoCuota, maxAnios: Math.min(30, o.plazoMaxAnios), minEnganchePct: Math.min(o.enganchePct, MAX_ENGANCHE_PCT) };
+    return { tipo: 'banco', opcion: o, tasa: tasaDe(o, moneda), tipoCuota: o.tipoCuota, maxAnios: Math.min(PLAZO_MAX, o.plazoMaxAnios), minEnganchePct: Math.max(ENGANCHE_MIN_PCT, Math.min(o.enganchePct, MAX_ENGANCHE_PCT)) };
   }
-  return { tipo: 'privado', opcion: null, tasa: e.tasaPrivada, tipoCuota: e.cuotaPrivada, maxAnios: 30, minEnganchePct: 0 };
+  return { tipo: 'privado', opcion: null, tasa: e.tasaPrivada, tipoCuota: e.cuotaPrivada, maxAnios: PLAZO_MAX, minEnganchePct: ENGANCHE_MIN_PCT };
 }
 
 /** Primera opción de banco que ofrece crédito en esa moneda. */

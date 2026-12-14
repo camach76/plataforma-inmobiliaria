@@ -1,16 +1,17 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Grafica } from '@/components/panel/Grafica';
 import { fmt, mesTexto, type PropiedadCot } from '@/components/cotizador/util';
 import { type EstadoCot, type Financiamiento } from '@/lib/cotizador-estado';
 import { cotizarCuotas } from '@/lib/cuotas';
+import { filasAnuales, filasMensuales } from '@/lib/tabla-pagos';
 import { enlaceWhatsApp } from '@/lib/formato';
 
-export function Vivir({ p, e, set, fin, dinero, equivalente, descFin, copiarLink, aviso }: {
+export function Vivir({ p, e, set, fin, dinero, descFin, copiarLink, aviso, botonBanco }: {
   p: PropiedadCot; e: EstadoCot; set: (c: Partial<EstadoCot>) => void; fin: Financiamiento;
-  dinero: (x: number, dec?: number) => string; equivalente: (x: number) => string; descFin: string; copiarLink: () => void; aviso: string;
+  dinero: (x: number, dec?: number) => string; descFin: string; copiarLink: () => void; aviso: string;
+  botonBanco?: React.ReactNode; // "Precalificarme con este banco"
 }) {
-  const [verMeses, setVerMeses] = useState(false);
   const contado = fin.tipo === 'contado';
 
   const { c, error } = useMemo(() => {
@@ -53,7 +54,7 @@ export function Vivir({ p, e, set, fin, dinero, equivalente, descFin, copiarLink
             <div className="box cz-hero">
               <div className="eyebrow">Pago al contado</div>
               <div className="cz-big">{dinero(p.precio)}</div>
-              <div className="muted">{equivalente(p.precio)} · no hay cuota mensual</div>
+              <div className="muted">No hay cuota mensual</div>
             </div>
           )}
           {!contado && !c && <div className="box"><b>{error}</b></div>}
@@ -62,25 +63,23 @@ export function Vivir({ p, e, set, fin, dinero, equivalente, descFin, copiarLink
               <div className="box cz-hero">
                 <div className="eyebrow">{cuotaFija ? 'Su cuota mensual (fija)' : 'Su primera cuota (la más alta)'}</div>
                 <div className="cz-big">{dinero(c.primeraCuota, 2)}</div>
-                <div className="muted">{equivalente(c.primeraCuota)} · desde {mesTexto(`${e.inicio}-01`)}</div>
+                <div className="muted">Desde {mesTexto(`${e.inicio}-01`)}</div>
                 {!cuotaFija && (
                   <>
                     <div className="cz-sep" />
                     <div className="eyebrow">Última cuota</div>
                     <div className="cz-big" style={{ fontSize: 34 }}>{dinero(c.ultimaCuota, 2)}</div>
-                    <div className="muted">{equivalente(c.ultimaCuota)} · {mesTexto(c.tabla[c.tabla.length - 1].mes)}</div>
+                    <div className="muted">{mesTexto(c.tabla[c.tabla.length - 1].mes)}</div>
                     <div className="muted" style={{ fontSize: 13, marginTop: 8 }}>La cuota baja cada mes porque el capital se abona parejo y los intereses se cobran sobre el saldo.</div>
                   </>
                 )}
               </div>
               <div className="box">
                 <table className="tech"><tbody>
-                  <tr><td>Precio</td><td><b>{dinero(c.precio)}</b><span className="cz-eq">{equivalente(c.precio)}</span></td></tr>
-                  <tr><td>Enganche ({fmt(e.enganchePct ?? 0, 1)} %)</td><td>{dinero(c.enganche)}<span className="cz-eq">{equivalente(c.enganche)}</span></td></tr>
-                  <tr><td>Monto financiado</td><td>{dinero(c.financiado)}<span className="cz-eq">{equivalente(c.financiado)}</span></td></tr>
+                  <tr><td>Precio</td><td><b>{dinero(c.precio)}</b></td></tr>
+                  <tr><td>Enganche ({fmt(e.enganchePct ?? 0, 1)} %)</td><td>{dinero(c.enganche)}</td></tr>
+                  <tr><td>Monto financiado</td><td>{dinero(c.financiado)}</td></tr>
                   {!cuotaFija && <tr><td>Abono fijo a capital (mensual)</td><td>{dinero(c.abonoCapital, 2)}</td></tr>}
-                  <tr><td>Total de intereses</td><td>{dinero(c.totalIntereses)}<span className="cz-eq">{equivalente(c.totalIntereses)}</span></td></tr>
-                  <tr><td>Total pagado (enganche + cuotas)</td><td><b>{dinero(c.totalPagado)}</b><span className="cz-eq">{equivalente(c.totalPagado)}</span></td></tr>
                 </tbody></table>
               </div>
             </>
@@ -89,6 +88,7 @@ export function Vivir({ p, e, set, fin, dinero, equivalente, descFin, copiarLink
             <a className="btn" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(wa)}>Enviar esta cotización por WhatsApp</a>
             <button type="button" className="btn ghost" onClick={copiarLink}>{aviso || 'Copiar link'}</button>
           </div>
+          {botonBanco}
         </div>
 
         {c && (
@@ -101,31 +101,41 @@ export function Vivir({ p, e, set, fin, dinero, equivalente, descFin, copiarLink
         )}
       </div>
 
-      {c && (
-        <section style={{ marginTop: 24 }}>
-          <h3 style={{ margin: '0 0 10px' }}>Resumen por año</h3>
-          <div className="cz-scroll">
-            <table className="data">
-              <thead><tr><th>Año</th><th>Capital</th><th>Intereses</th><th>Total pagado</th></tr></thead>
-              <tbody>{c.porAnio.map((a) => <tr key={a.anio}><td>{a.anio}</td><td>{dinero(a.capital)}</td><td>{dinero(a.interes)}</td><td><b>{dinero(a.total)}</b></td></tr>)}</tbody>
-            </table>
-          </div>
-          <button type="button" className="btn ghost" style={{ marginTop: 14 }} onClick={() => setVerMeses((v) => !v)}>
-            {verMeses ? 'Ocultar los pagos' : `Ver los ${c.meses} pagos`}
-          </button>
-          {verMeses && (
-            <div className="cz-scroll" style={{ marginTop: 14, maxHeight: 480, overflowY: 'auto' }}>
-              <table className="data">
-                <thead><tr><th>#</th><th>Mes</th><th>Capital</th><th>Interés</th><th>Cuota</th><th>Saldo</th></tr></thead>
-                <tbody>{c.tabla.map((f) => (
-                  <tr key={f.numero}><td>{f.numero}</td><td>{mesTexto(f.mes)}</td><td>{dinero(f.capital, 2)}</td><td>{dinero(f.interes, 2)}</td><td><b>{dinero(f.cuota, 2)}</b></td><td>{dinero(f.saldo, 2)}</td></tr>
-                ))}</tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
+      {c && <TablasPagos c={c} dinero={dinero} />}
       <p className="muted" style={{ marginTop: 30, fontSize: 13 }}>Cotización de referencia. No es una oferta de crédito; tasa, plazo y condiciones sujetos a aprobación.</p>
+    </>
+  );
+}
+
+function TablasPagos({ c, dinero }: { c: NonNullable<ReturnType<typeof cotizarCuotas>>; dinero: (x: number, dec?: number) => string }) {
+  const meses = useMemo(() => filasMensuales(c), [c]);
+  const anios = useMemo(() => filasAnuales(c), [c]);
+  return (
+    <>
+      <section style={{ marginTop: 24 }}>
+        <h3 style={{ margin: '0 0 10px' }}>Pagos mes a mes</h3>
+        <div className="cz-pagos" tabIndex={0} aria-label="Tabla de pagos mes a mes">
+          <table className="data">
+            <thead><tr><th>No. de pago</th><th>Cuota total</th><th>Abono a capital</th><th>Intereses</th><th>Saldo</th></tr></thead>
+            <tbody>
+              {meses.map((f) => f.numero == null ? (
+                <tr key="inicial" className="cz-inicial"><td><b>Saldo inicial</b></td><td>—</td><td>—</td><td>—</td><td><b>{dinero(f.saldo, 2)}</b></td></tr>
+              ) : (
+                <tr key={f.numero}><td>{f.numero}<span className="cz-eq">{mesTexto(f.mes!)}</span></td><td><b>{dinero(f.cuota!, 2)}</b></td><td>{dinero(f.capital!, 2)}</td><td>{dinero(f.interes!, 2)}</td><td>{dinero(f.saldo, 2)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section style={{ marginTop: 24 }}>
+        <h3 style={{ margin: '0 0 10px' }}>Resumen por año</h3>
+        <div className="cz-scroll">
+          <table className="data">
+            <thead><tr><th>Año</th><th>Cuota total</th><th>Abono a capital</th><th>Intereses</th><th>Saldo al final del año</th></tr></thead>
+            <tbody>{anios.map((a) => <tr key={a.anio}><td>{a.anio}</td><td><b>{dinero(a.cuota, 2)}</b></td><td>{dinero(a.capital, 2)}</td><td>{dinero(a.interes, 2)}</td><td>{dinero(a.saldo, 2)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
     </>
   );
 }

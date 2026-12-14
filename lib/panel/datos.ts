@@ -72,6 +72,7 @@ export async function cargarDatosPanel(): Promise<DatosPanel> {
       estadoFecha: p.estado_fecha,
       privado: p.privado,
       visibilidad: p.visibilidad === 'exclusiva' ? 'exclusiva' : 'abierta',
+      revisada: p.revisada !== false,
       operacion: txt(p.operacion),
       tipo: txt(p.tipo),
       zona: txt(p.zona),

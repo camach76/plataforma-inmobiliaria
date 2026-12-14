@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { Anillo } from '@/components/Anillo';
 import { Buscador } from '@/components/Buscador';
+import { BuscadorCuota } from '@/components/BuscadorCuota';
 import { Encabezado } from '@/components/Encabezado';
 import { EjemploNegocio } from '@/components/EjemploNegocio';
 import { Filtros } from '@/components/Filtros';
@@ -10,6 +11,9 @@ import { NotaCambio } from '@/components/Moneda';
 import { Pie } from '@/components/Pie';
 import { Tarjeta } from '@/components/Tarjeta';
 import { LEMA } from '@/lib/formato';
+import { cuotaAproximada, leerBusquedaCuota, masCercanasArriba, precioEnVenta, precioMaximoDesdeCuota, quePropiedadesAlcanzan } from '@/lib/cuota-maxima';
+import { opcionesActivas } from '@/lib/financiamiento';
+import { opcionesDelTipo } from '@/lib/financiamiento-reglas';
 import { aMoneda, convertir } from '@/lib/moneda';
 import { type PropiedadPublica, listarPublicas } from '@/lib/propiedades';
 import { conteoSintonia } from '@/lib/sintonia-conteo';
@@ -33,7 +37,9 @@ export default async function Portada({ searchParams }: { searchParams: Params }
     return (Array.isArray(v) ? v[0] : v) ?? '';
   };
   const f = { op: un('op'), tipo: un('tipo'), zona: un('zona'), dorm: un('dorm'), max: un('max'), mon: un('mon') === 'US$' ? 'US$' as const : 'Q' as const };
-  const catalogo = Boolean(f.op || f.tipo || f.zona || f.dorm || f.max || un('ver'));
+  const opcionesBanco = opcionesDelTipo(await opcionesActivas().catch(() => []), 'Casa');
+  const porCuota = leerBusquedaCuota({ cuota: un('cuota'), cmon: un('cmon'), eng: un('eng'), plazo: un('plazo'), banco: un('banco') }, opcionesBanco);
+  const catalogo = Boolean(f.op || f.tipo || f.zona || f.dorm || f.max || un('ver') || porCuota);
   const tc = (await obtenerTipoCambio()).valor;
   const conteo = await conteoSintonia();
 
@@ -48,9 +54,20 @@ export default async function Portada({ searchParams }: { searchParams: Params }
   const unicos = (k: 'tipo' | 'zona') =>
     [...new Set(todas.map((p) => p[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
 
+  // Búsqueda por cuota: precio máximo que alcanza y cuota aproximada de cada propiedad (en la moneda de la búsqueda)
+  const enMonedaBusqueda = (p: PropiedadPublica) => (porCuota ? precioEnVenta(p, porCuota.moneda, tc) : null);
+  const textoCuota = (p: PropiedadPublica) => {
+    const precio = enMonedaBusqueda(p);
+    return porCuota && precio != null ? `Cuota aprox. ${porCuota.moneda} ${Math.round(cuotaAproximada(precio, porCuota)).toLocaleString('en-US')}/mes` : undefined;
+  };
+  const precioMax = porCuota ? precioMaximoDesdeCuota(porCuota.cuota, porCuota) : 0;
+
   // La zona se busca por nombre exacto y, si no hay, por texto parecido ("zona 16", "salvador").
+  // Solo propiedades en venta cuyo precio entra en la cuota (las exclusivas nunca llegan a `todas`)
+  const alcanzan = new Set(porCuota ? quePropiedadesAlcanzan(todas, precioMax, porCuota.moneda, tc).map((p) => p.id) : []);
   const hayExacta = f.zona ? todas.some((p) => norm(p.zona) === norm(f.zona)) : false;
   const lista = todas.filter((p) => {
+    if (porCuota && !alcanzan.has(p.id)) return false;
     if (f.op && p.operacion !== f.op && p.operacion !== 'Cualquiera de las dos') return false;
     if (f.tipo && p.tipo !== f.tipo) return false;
     if (f.zona && !(hayExacta ? norm(p.zona) === norm(f.zona) : norm(p.zona).includes(norm(f.zona)))) return false;
@@ -59,6 +76,8 @@ export default async function Portada({ searchParams }: { searchParams: Params }
     if (f.max && Number(f.max) > 0 && p.precio != null && convertir(p.precio, aMoneda(p.moneda), f.mon, tc) > Number(f.max)) return false;
     return true;
   });
+
+  const cercanas = porCuota && !lista.length ? masCercanasArriba(todas, precioMax, porCuota.moneda, tc, 3) : [];
 
   // Destacadas: las publicadas más recientes, con foto primero
   const destacadas = [...todas].sort((a, b) => (Number(b.fotos.length > 0) - Number(a.fotos.length > 0)) || (a.fecha < b.fecha ? 1 : -1)).slice(0, 3);
@@ -134,11 +153,25 @@ export default async function Portada({ searchParams }: { searchParams: Params }
                 <Link className="ver" href="/#propiedades">Ver destacadas</Link>
               </div>
               <Suspense fallback={null}>
+                <BuscadorCuota bancos={opcionesBanco} />
                 <Filtros tipos={unicos('tipo')} zonas={unicos('zona')} />
               </Suspense>
               <NotaCambio monedas={[...new Set(lista.map((p) => aMoneda(p.moneda)))]} />
               {lista.length ? (
-                <div className="grid" style={{ marginTop: 16 }}>{lista.map((p) => <Tarjeta key={p.id} p={p} sintonias={conteo[p.id]} />)}</div>
+                <div className="grid" style={{ marginTop: 16 }}>{lista.map((p) => <Tarjeta key={p.id} p={p} sintonias={conteo[p.id]} cuota={textoCuota(p)} />)}</div>
+              ) : porCuota ? (
+                <>
+                  <div className="empty">
+                    <h3>Con esa cuota no encontramos propiedades</h3>
+                    Pruebe con más plazo o más enganche.
+                  </div>
+                  {cercanas.length > 0 && (
+                    <>
+                      <h3 style={{ margin: '24px 0 4px' }}>Las más cercanas, un poco por encima de su cuota</h3>
+                      <div className="grid" style={{ marginTop: 12 }}>{cercanas.map((p) => <Tarjeta key={p.id} p={p} sintonias={conteo[p.id]} cuota={textoCuota(p)} />)}</div>
+                    </>
+                  )}
+                </>
               ) : (
                 <div className="empty">
                   <h3>No hay propiedades con esos filtros</h3>
@@ -155,6 +188,7 @@ export default async function Portada({ searchParams }: { searchParams: Params }
                 </div>
                 <Link className="ver" href="/?ver=todas#propiedades">Ver todas las propiedades</Link>
               </div>
+              <Suspense fallback={null}><BuscadorCuota bancos={opcionesBanco} /></Suspense>
               {destacadas.length ? (
                 <div className="grid" style={{ paddingBottom: 0 }}>{destacadas.map((p) => <Tarjeta key={p.id} p={p} sintonias={conteo[p.id]} />)}</div>
               ) : (

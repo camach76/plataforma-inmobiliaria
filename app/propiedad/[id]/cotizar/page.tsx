@@ -41,6 +41,7 @@ export default async function PaginaCotizar({ params, searchParams }: Props) {
       <CotizadorPropiedad
         p={{ id: p.id, tipo: p.tipo, zona: p.zona, moneda, precio: p.precio, m2: conNegocio ? p.m2c : null }}
         opciones={opciones}
+        mcEnUrl={planos.mc === 'Q' || planos.mc === 'US$'}
         inicial={inicial}
         estudio={{
           estado: est?.estado ?? null, frases: est?.frases ?? [], comparables: est?.comparables.length ?? 0,

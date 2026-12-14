@@ -14,6 +14,7 @@ export type PanelPropiedad = {
   estadoFecha: string | null;
   privado: boolean;
   visibilidad: 'abierta' | 'exclusiva';
+  revisada: boolean; // el equipo ya la revisó (buzón "Nuevas propiedades")
   operacion: string;
   tipo: string;
   zona: string;
@@ -77,3 +78,6 @@ export type FilaHistorial = {
 
 export const propiedadActiva = (p: { estado: string }) => !PROPIEDAD_CERRADA.includes(p.estado);
 export const compradorActivo = (c: { estado: string }) => COMPRADOR_ACTIVO.includes(c.estado);
+
+/** Propiedades que llegaron por /vender y el equipo aún no revisa (las de ejemplo no cuentan). */
+export const propiedadNueva = (p: { id: string; revisada: boolean }) => !p.revisada && !p.id.startsWith('EJ');

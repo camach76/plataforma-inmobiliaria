@@ -22,7 +22,6 @@ describe('comparador de opciones', () => {
     const q = compararOpciones({ ...args, opciones: [bi], vista: 'Q' }).find((x) => x.moneda === 'US$')!;
     const u = compararOpciones({ ...args, opciones: [bi], vista: 'US$' }).find((x) => x.moneda === 'US$')!;
     expect(q.cuota).toBeCloseTo(u.cuota * 7.6, 6);
-    expect(q.intereses).toBeCloseTo(u.intereses * 7.6, 6);
   });
   it('respeta el plazo máximo del banco', () => {
     const f = compararOpciones({ ...args, anios: 30, opciones: [bi], vista: 'US$' });

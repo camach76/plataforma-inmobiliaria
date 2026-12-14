@@ -7,7 +7,8 @@ import { requerirEquipo } from '@/lib/panel/auth';
 import { datosPanel } from '@/lib/panel/cache';
 import { datosRadar } from '@/lib/radar/datos';
 import { salir } from '@/lib/panel/sesion-acciones';
-import { compradorActivo, propiedadActiva } from '@/lib/panel/tipos';
+import { compradorActivo, propiedadActiva, propiedadNueva } from '@/lib/panel/tipos';
+import { contarPrecalPendientes } from '@/lib/panel/precalificaciones';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // agregar un anuncio o buscar en el mercado puede tardar
@@ -15,13 +16,15 @@ export const metadata: Metadata = { title: { absolute: 'Panel · ATRIO' }, robot
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const miembro = await requerirEquipo(); // segunda barrera, además del proxy
-  const [d, radar] = await Promise.all([datosPanel(), datosRadar()]);
+  const [d, radar, precalPendientes] = await Promise.all([datosPanel(), datosRadar(), contarPrecalPendientes()]);
   const tabs = [
     { href: '/panel', texto: 'Resumen' },
     { href: '/panel/propiedades', texto: `Propiedades · ${d.propiedades.filter(propiedadActiva).length}` },
     { href: '/panel/compradores', texto: `Compradores · ${d.compradores.filter(compradorActivo).length}` },
     { href: '/panel/sintonia', texto: `Sintonía · ${d.sintonias.length}` },
     { href: '/panel/radar', texto: `Radar · ${radar.externas.filter((e) => e.estado === 'Nueva').length} nuevas` },
+    { href: '/panel/precalificaciones', texto: `Precalificaciones · ${precalPendientes} pendientes` },
+    { href: '/panel/nuevas', texto: `Nuevas propiedades · ${d.propiedades.filter(propiedadNueva).length}` },
     { href: '/panel/financiamiento', texto: 'Financiamiento' },
   ];
   return (

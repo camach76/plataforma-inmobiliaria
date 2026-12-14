@@ -8,6 +8,9 @@ import { Encabezado } from '@/components/Encabezado';
 import { Galeria } from '@/components/Galeria';
 import { Pie } from '@/components/Pie';
 import { Monto, NotaCambio, PrecioPropiedad } from '@/components/Moneda';
+import { AgendarVisita } from '@/components/precalificacion/Precalificacion';
+import { bancosParaFormulario } from '@/lib/financiamiento';
+import { BANCOS_BASE } from '@/lib/formularios';
 import { enlaceWhatsApp, numero } from '@/lib/formato';
 import { aMoneda } from '@/lib/moneda';
 import { conteoSintonia } from '@/lib/sintonia-conteo';
@@ -28,6 +31,9 @@ export default async function Ficha({ params }: Props) {
   const p = await obtenerPublica(id);
   if (!p) notFound();
   const conteo = await conteoSintonia();
+  // La visita de una propiedad en venta pide primero la precalificación; la renta se agenda directo
+  const pideCredito = p.operacion !== 'Rentar';
+  const bancos = pideCredito ? await bancosParaFormulario().catch(() => BANCOS_BASE) : [];
 
   const h = await headers();
   const host = h.get('x-forwarded-host') ?? h.get('host');
@@ -138,7 +144,9 @@ export default async function Ficha({ params }: Props) {
             )}
             {!montos.venta && !montos.renta && <div className="price">Consultar</div>}
             <a className="btn" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(msg)}>Me interesa</a>
-            <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(visita)}>Agendar visita</a>
+            {pideCredito
+              ? <AgendarVisita propiedadId={p.id} mensaje={visita} bancos={bancos} />
+              : <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(visita)}>Agendar visita</a>}
             {enVenta && <Link className="btn brass" href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>}
             <div className="encaja">
               <Anillo score={0} size={54} signo="?" />
