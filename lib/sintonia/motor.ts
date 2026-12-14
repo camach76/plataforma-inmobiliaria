@@ -67,7 +67,12 @@ export function evaluar(c: Respuestas, p: Respuestas, tipoCambio: number): Resul
   const monC = v(c, 'Moneda de su presupuesto');
   const minC = aQ(num(c, 'Presupuesto mínimo'), monC, tc);
   const maxC = aQ(num(c, 'Presupuesto máximo'), monC, tc);
-  const precioP = aQ(num(p, 'Precio que espera'), v(p, 'Moneda'), tc);
+  // Si se evalúa como renta y el propietario dio una renta mensual (propiedades de la Fase 1), esa es la que cuenta.
+  // Los anuncios del Radar y los datos anteriores traen un solo "Precio que espera".
+  const rentaMensual = esRenta ? num(p, 'Renta mensual') : null;
+  const precioP = rentaMensual != null
+    ? aQ(rentaMensual, v(p, 'Moneda de la renta') || v(p, 'Moneda'), tc)
+    : aQ(num(p, 'Precio que espera'), v(p, 'Moneda'), tc);
   if (maxC && precioP) {
     if (precioP > maxC * (1 + CONFIG.toleranciaCasiMatch)) return null;
     if (precioP > maxC * (1 + CONFIG.toleranciaPresupuesto)) {
@@ -177,7 +182,7 @@ export function evaluar(c: Respuestas, p: Respuestas, tipoCambio: number): Resul
     ptsSeg += 8;
   }
   const cuotaMax = aQ(num(c, 'Cuota de mantenimiento mensual máxima que aceptaría'), monC, tc);
-  const cuotaP = aQ(num(p, 'Cuota de mantenimiento mensual'), v(p, 'Moneda'), tc);
+  const cuotaP = aQ(num(p, 'Cuota de mantenimiento mensual'), v(p, 'Cuota de mantenimiento mensual [moneda]') || v(p, 'Moneda'), tc);
   if (cuotaMax && cuotaP && cuotaP > cuotaMax) {
     ptsSeg -= 4;
     noCumple.push('cuota de mantenimiento mayor a la que acepta');
@@ -186,7 +191,9 @@ export function evaluar(c: Respuestas, p: Respuestas, tipoCambio: number): Resul
 
   // Amueblada (5)
   const amuC = v(c, '¿Amueblada?');
-  const amuP = v(p, '¿Se entrega amueblada?');
+  // En renta se usa "¿Se renta amueblada?" (Amueblada / Semi amueblada / Sin amueblar) con la escala de la venta
+  const amuRenta = esRenta ? ({ 'Amueblada': 'Sí', 'Semi amueblada': 'Parcialmente', 'Sin amueblar': 'No' } as Record<string, string>)[String(v(p, '¿Se renta amueblada?'))] : undefined;
+  const amuP = amuRenta ?? v(p, '¿Se entrega amueblada?');
   if (amuP && (amuC === 'Amueblada' || amuC === 'Sin amueblar')) {
     const quiere = amuC === 'Amueblada';
     const pts = amuP === 'Parcialmente' ? 2.5 : (amuP === 'Sí') === quiere ? 5 : 0;

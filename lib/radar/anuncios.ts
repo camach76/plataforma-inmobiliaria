@@ -2,12 +2,23 @@ import { z } from 'zod';
 import { FORM_PROPIETARIO } from '@/lib/formularios';
 import type { Campo } from '@/lib/formularios';
 
-/** Llaves del formulario del propietario que el Radar nunca guarda (datos personales o confidenciales). */
-const EXCLUIDAS = new Set([
-  'Nombre completo', 'Número de WhatsApp', 'Correo electrónico', 'Dirección exacta', 'Precio mínimo que aceptaría',
+/**
+ * Llaves del formulario del propietario que el Radar sí lee de un anuncio: solo lo que se ve en un anuncio
+ * público y sirve para la Sintonía. Nunca datos personales ni confidenciales (nombre, dirección, precio mínimo,
+ * nombre del edificio, hipoteca...).
+ */
+const LLAVES_RADAR = new Set([
+  '¿Quiere vender o rentar?', 'Moneda', 'Precio que espera', 'Moneda de la renta', 'Renta mensual',
+  'Tipo de propiedad', 'Zona o municipio', 'Seguridad', 'Amenidades del condominio', 'Cuota de mantenimiento mensual',
+  'Dormitorios', 'Baños completos', 'Medios baños', 'Parqueos', 'Metros cuadrados de construcción', 'Metros cuadrados de terreno',
+  'Niveles', 'Año de construcción', 'Estado de la propiedad', '¿Se entrega amueblada?', '¿Se renta amueblada?',
+  '¿Qué ambientes tiene?', 'Vista', 'Iluminación natural', 'Privacidad', 'Si es renta: ¿se permiten mascotas?', 'Accesibilidad',
 ]);
 
-export const CAMPOS_DATOS: Campo[] = FORM_PROPIETARIO.pasos.flatMap((p) => p.campos).filter((c) => !EXCLUIDAS.has(c.t));
+/** Los montos y las listas del formulario se leen en el anuncio como número. */
+const comoNumero = (c: Campo): Campo => (c.tipo === 'dinero' || c.tipo === 'lista' ? { ...c, tipo: 'numero' } : c);
+
+export const CAMPOS_DATOS: Campo[] = FORM_PROPIETARIO.pasos.flatMap((p) => p.campos).filter((c) => LLAVES_RADAR.has(c.t)).map(comoNumero);
 const POR_LLAVE = new Map(CAMPOS_DATOS.map((c) => [c.t, c]));
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -23,7 +34,7 @@ function aNumero(x: unknown): number | null {
 function aOpcion(c: Campo, x: unknown): string | null {
   const s = String(x ?? '').trim();
   if (!s) return null;
-  if (c.t === 'Moneda') {
+  if (c.t === 'Moneda' || c.t === 'Moneda de la renta') {
     if (/us|\$|d[oó]lar/i.test(s) && !/^q/i.test(s)) return 'Dólares (US$)';
     if (/^q|quetzal/i.test(s)) return 'Quetzales (Q)';
     return null;

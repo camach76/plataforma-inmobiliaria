@@ -2,7 +2,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { after } from 'next/server';
-import { FORM_COMPRADOR, FORM_PROPIETARIO, MAX_FOTOS } from '@/lib/formularios';
+import { EXTENSIONES_DOCUMENTO, MAX_BYTES_DOCUMENTO, extensionDocumento } from '@/lib/campos';
+import { FORM_COMPRADOR, FORM_PROPIETARIO, MAX_FOTOS, incluyeVenta } from '@/lib/formularios';
+import { prepararPropiedad } from '@/lib/propietario';
 import { propiedadConToken } from '@/lib/fotos-servidor';
 import { type PropiedadPublica, COLUMNAS, type Fila, aPublica, fotosDe } from '@/lib/propiedades';
 import { CONFIG, type Respuestas, aQ, etiquetaTipo, evaluar, num, textoPresupuesto, v } from '@/lib/sintonia';
@@ -27,7 +29,7 @@ export type RespuestaComprador =
   | { ok: false; error: string; campos?: string[] };
 
 export type RespuestaPropietario =
-  | { ok: true; id: string; token: string; nombre: string; interesados: number; privado: boolean }
+  | { ok: true; id: string; token: string; nombre: string; interesados: number; privado: boolean; exclusiva: boolean }
   | { ok: false; error: string; campos?: string[] };
 
 const ERROR_GENERICO = 'No pudimos guardar sus datos en este momento. Intente de nuevo en unos minutos.';
@@ -75,7 +77,8 @@ export async function registrarComprador(entrada: unknown): Promise<RespuestaCom
       .from('propiedades')
       .select(COLUMNAS)
       .eq('estado', 'Publicada')
-      .eq('privado', false);
+      .eq('privado', false)
+      .neq('visibilidad', 'exclusiva');
     if (eProp) throw eProp;
     const props = (filas ?? []) as Fila[];
     const fotos = await fotosDe(props.map((p) => p.id));
@@ -113,37 +116,15 @@ export async function registrarPropietario(entrada: unknown): Promise<RespuestaP
 
   const precio = num(r, 'Precio que espera');
   const minimo = num(r, 'Precio mínimo que aceptaría');
-  if (precio != null && minimo != null && minimo > precio) {
-    return { ok: false, error: 'El precio mínimo no puede ser mayor que el precio que espera.', campos: ['Precio mínimo que aceptaría'] };
+  if (incluyeVenta(rl) && precio != null && minimo != null && minimo > precio) {
+    return { ok: false, error: 'El precio mínimo no puede ser mayor que el precio de venta.', campos: ['Precio mínimo que aceptaría'] };
   }
-  const privado = String(rl['¿Cómo quiere que se muestre?']).startsWith('Listado privado');
 
   try {
     const db = supabaseServidor();
     const tc = (await obtenerTipoCambio()).valor;
-    const { data, error } = await db
-      .from('propiedades')
-      .insert({
-        respuestas: rl,
-        privado,
-        operacion: String(rl['¿Quiere vender o rentar?']),
-        tipo: String(rl['Tipo de propiedad']),
-        zona: String(rl['Zona o municipio']),
-        condominio: rl['Nombre del condominio o residencial (si aplica)'] ? String(rl['Nombre del condominio o residencial (si aplica)']) : null,
-        moneda: String(rl['Moneda']),
-        precio,
-        precio_q: aQ(precio, rl['Moneda'], tc),
-        dormitorios: num(r, 'Dormitorios'),
-        banos: num(r, 'Baños completos'),
-        parqueos: num(r, 'Parqueos'),
-        m2_construccion: num(r, 'Metros cuadrados de construcción'),
-        m2_terreno: num(r, 'Metros cuadrados de terreno'),
-        propietario_nombre: String(rl['Nombre completo']),
-        propietario_telefono: String(rl['Número de WhatsApp']),
-        propietario_correo: String(rl['Correo electrónico']),
-      })
-      .select('id, token_fotos')
-      .single();
+    const fila = prepararPropiedad(rl, tc);
+    const { data, error } = await db.from('propiedades').insert(fila).select('id, token_fotos').single();
     if (error || !data) throw error ?? new Error('sin datos');
     await db.from('historial').insert({ tipo: 'propiedad', ref_id: data.id, estado_anterior: null, estado_nuevo: 'Esperando fotos' });
 
@@ -151,11 +132,14 @@ export async function registrarPropietario(entrada: unknown): Promise<RespuestaP
     const { data: compradores } = await db.from('compradores').select('respuestas').in('estado', ['Activo', 'En negociación']);
     let interesados = 0;
     for (const c of compradores ?? []) {
-      const res = evaluar(c.respuestas as Respuestas, r, tc);
+      const res = evaluar(c.respuestas as Respuestas, fila.respuestas as Respuestas, tc);
       if (res && res.tipo === 'Match' && res.score >= CONFIG.umbral) interesados++;
     }
 
-    return { ok: true, id: data.id, token: data.token_fotos, nombre: String(rl['Nombre completo']).split(' ')[0], interesados, privado };
+    return {
+      ok: true, id: data.id, token: data.token_fotos, nombre: String(rl['Nombre completo']).split(' ')[0],
+      interesados, privado: fila.privado, exclusiva: fila.visibilidad === 'exclusiva',
+    };
   } catch (e) {
     console.error('registrarPropietario', e);
     return { ok: false, error: ERROR_GENERICO };
@@ -238,5 +222,50 @@ export async function confirmarFotos(id: string, token: string, paths: string[])
   } catch (e) {
     console.error('confirmarFotos', e);
     return { ok: false, error: 'No pudimos registrar las fotos. Intente de nuevo.' };
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Documentos (avalúo y estudio de mercado): bucket privado            */
+/* ------------------------------------------------------------------ */
+
+export type TipoDocumento = 'avaluo' | 'estudio';
+const COLUMNA_DOC: Record<TipoDocumento, 'avaluo_archivo' | 'estudio_archivo'> = { avaluo: 'avaluo_archivo', estudio: 'estudio_archivo' };
+
+export async function prepararDocumento(id: string, token: string, tipo: TipoDocumento, nombre: string, bytes: number):
+  Promise<{ ok: true; path: string; token: string } | { ok: false; error: string }> {
+  const p = await propiedadConToken(id, token);
+  if (!p) return { ok: false, error: 'El link no es válido.' };
+  if (tipo !== 'avaluo' && tipo !== 'estudio') return { ok: false, error: 'Tipo de documento inválido.' };
+  const ext = extensionDocumento(nombre);
+  if (!ext) return { ok: false, error: `Solo se aceptan archivos ${EXTENSIONES_DOCUMENTO.join(', ')}.` };
+  if (!Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_BYTES_DOCUMENTO) return { ok: false, error: 'El archivo debe pesar menos de 15 MB.' };
+  const path = `propiedades/${p.id}/${tipo}-${randomUUID()}.${ext}`;
+  const { data, error } = await supabaseServidor().storage.from('documentos').createSignedUploadUrl(path);
+  if (error || !data) {
+    console.error('createSignedUploadUrl documentos', error);
+    return { ok: false, error: 'No pudimos preparar la subida del documento.' };
+  }
+  return { ok: true, path, token: data.token };
+}
+
+export async function confirmarDocumento(id: string, token: string, tipo: TipoDocumento, path: string):
+  Promise<{ ok: true } | { ok: false; error: string }> {
+  const p = await propiedadConToken(id, token);
+  if (!p) return { ok: false, error: 'El link no es válido.' };
+  if (tipo !== 'avaluo' && tipo !== 'estudio') return { ok: false, error: 'Tipo de documento inválido.' };
+  const formato = new RegExp(`^propiedades/${p.id}/${tipo}-[0-9a-f-]{36}\\.(${EXTENSIONES_DOCUMENTO.join('|')})$`);
+  if (typeof path !== 'string' || !formato.test(path)) return { ok: false, error: 'Documento inválido.' };
+  try {
+    const db = supabaseServidor();
+    const { data: lista, error: eLista } = await db.storage.from('documentos').list(`propiedades/${p.id}`, { limit: 200 });
+    if (eLista) throw eLista;
+    if (!(lista ?? []).some((f) => f.name === path.split('/').pop())) return { ok: false, error: 'El documento no llegó completo.' };
+    const { error } = await db.from('propiedades').update({ [COLUMNA_DOC[tipo]]: path }).eq('id', p.id);
+    if (error) throw error;
+    return { ok: true };
+  } catch (e) {
+    console.error('confirmarDocumento', e);
+    return { ok: false, error: 'No pudimos registrar el documento.' };
   }
 }

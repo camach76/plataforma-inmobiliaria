@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { numero } from '@/lib/formato';
 import { type PropiedadPublica, tituloDe } from '@/lib/propiedades';
 import { Foto } from './Foto';
-import { PrecioPropiedad } from './Moneda';
+import { Monto, PrecioPropiedad } from './Moneda';
+import { aMoneda } from '@/lib/moneda';
 
 export function Especificaciones({ p }: { p: PropiedadPublica }) {
   return (
@@ -26,12 +27,16 @@ export function Tarjeta({ p, sintonias = 0 }: { p: PropiedadPublica; sintonias?:
           {nueva && !p.esEjemplo && <span className="badge">Nueva</span>}
           {sintonias >= 2 && <span className="badge hot">{sintonias} compradores en sintonía</span>}
           {p.operacion === 'Rentar' && <span className="badge">En renta</span>}
+          {p.operacion === 'Cualquiera de las dos' && <span className="badge">Venta o renta</span>}
         </div>
       </div>
       <div className="body">
         <span className="eyebrow">{p.zona}</span>
         <h3 className="title">{tituloDe(p)}</h3>
         <div className="price"><PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} /></div>
+        {p.operacion === 'Cualquiera de las dos' && p.precioRenta != null && (
+          <div className="muted" style={{ fontSize: 13.5 }}>o renta <Monto moneda={aMoneda(p.monedaRenta)} valor={p.precioRenta} sufijo=" / mes" etiqueta="Renta" pequeno /></div>
+        )}
         <Especificaciones p={p} />
       </div>
     </Link>

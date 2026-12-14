@@ -2,6 +2,7 @@
 import { dinero } from '@/lib/formato';
 import type { PanelPropiedad } from '@/lib/panel/tipos';
 
+/** Título para el equipo (lleva el nombre del condominio). Para mensajes a compradores use solo `p.tipo`. */
 export const titulo = (p: Pick<PanelPropiedad, 'tipo' | 'condominio'>) => p.tipo + (p.condominio ? ' · ' + p.condominio : '');
 export const precioTxt = (p: Pick<PanelPropiedad, 'moneda' | 'precio' | 'operacion'>) =>
   dinero(p.moneda, p.precio) + (p.operacion === 'Rentar' ? ' / mes' : '');

@@ -1,46 +1,93 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type RespuestaComprador, type RespuestaPropietario, registrarComprador, registrarPropietario } from '@/lib/acciones';
-import { type Campo, FORM_COMPRADOR, FORM_PROPIETARIO, MAX_FOTOS, MIN_FOTOS_RECOMENDADAS } from '@/lib/formularios';
+import { conComas, esCorreoValido, esTelefonoGT, numeroDeTexto, varasAM2 } from '@/lib/campos';
+import {
+  type Campo, type Resp, type Valor, BANCOS_BASE, FORM_COMPRADOR, FORM_PROPIETARIO, MAX_FOTOS, MIN_FOTOS_RECOMENDADAS, MONEDAS,
+  OPCION_OTRO_BANCO, limpiarOcultos, llaveMoneda, visible,
+} from '@/lib/formularios';
 import { type EstadoFoto, subirFotos } from '@/lib/fotos-cliente';
-import { enlaceWhatsApp, numero } from '@/lib/formato';
+import { type ArchivosPropiedad, type EstadoDoc, subirDocumentos } from '@/lib/documentos-cliente';
+import { enlaceWhatsApp } from '@/lib/formato';
 import { tituloDe } from '@/lib/propiedades-texto';
 import { PrecioPropiedad } from './Moneda';
 import { Anillo } from './Anillo';
 import { Foto } from './Foto';
 import { SelectorFotos } from './SelectorFotos';
 
-type Valor = string | number | string[] | null | undefined;
-type Resp = Record<string, Valor>;
+const vacio = (v: Valor) => v == null || v === '' || (Array.isArray(v) && !v.length);
+const SUBIR_DESPUES = 'Las fotos las subiré después';
+const TIPOS_ARCHIVO = '.pdf,.jpg,.jpeg,.png,.doc,.docx';
+const MAX_MB_DOC = 15;
 
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-
-function vacio(v: Valor) {
-  return v == null || v === '' || (Array.isArray(v) && !v.length);
+/** Valores que ya traen los campos al abrir: moneda en quetzales y terreno en m². */
+function valoresIniciales(campos: Campo[]): Resp {
+  const r: Resp = {};
+  for (const c of campos) {
+    if (c.tipo === 'dinero') r[llaveMoneda(c)] = MONEDAS[0];
+    if (c.tipo === 'medida') r[c.unidad ?? `${c.t} [unidad]`] = 'm²';
+  }
+  return r;
 }
 
-/** Quita lo vacío y deja solo dígitos en el WhatsApp (igual que la demo). */
-function limpio(R: Resp): Record<string, Valor> {
+/** Quita lo vacío y lo que quedó oculto; deja solo dígitos en el WhatsApp y respeta las opciones filtradas. */
+function limpio(def: typeof FORM_PROPIETARIO, R: Resp): Record<string, Valor> {
   const o: Record<string, Valor> = {};
-  for (const k of Object.keys(R)) if (!vacio(R[k])) o[k] = typeof R[k] === 'string' ? (R[k] as string).trim() : R[k];
+  const vistos = limpiarOcultos(def, R);
+  for (const k of Object.keys(vistos)) if (!vacio(vistos[k])) o[k] = typeof vistos[k] === 'string' ? (vistos[k] as string).trim() : vistos[k];
   if (typeof o['Número de WhatsApp'] === 'string') o['Número de WhatsApp'] = o['Número de WhatsApp'].replace(/\D/g, '');
+  for (const c of def.pasos.flatMap((p) => p.campos)) {
+    if (c.filtrarOps && Array.isArray(o[c.t])) {
+      const ok = c.filtrarOps(R);
+      const sel = (o[c.t] as string[]).filter((x) => ok.includes(x));
+      if (sel.length) o[c.t] = sel; else delete o[c.t];
+    }
+  }
   return o;
 }
 
-export function Formulario({ tipo }: { tipo: 'comprador' | 'propietario' }) {
+/** Texto de un monto mientras se escribe: con comas y sin que el cursor salte al final. */
+function InputDinero({ texto, onCambio, etiqueta }: { texto: string; onCambio: (t: string) => void; etiqueta: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const cursor = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (cursor.current != null && ref.current) {
+      ref.current.setSelectionRange(cursor.current, cursor.current);
+      cursor.current = null;
+    }
+  });
+  return (
+    <input ref={ref} className="inp" type="text" inputMode="decimal" autoComplete="off" maxLength={20} value={texto} aria-label={etiqueta} placeholder="0"
+      onChange={(e) => {
+        const el = e.target;
+        const antes = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/[^0-9.]/g, '').length;
+        const nuevo = conComas(el.value);
+        let pos = 0;
+        let cuenta = 0;
+        while (pos < nuevo.length && cuenta < antes) { if (/[0-9.]/.test(nuevo[pos])) cuenta++; pos++; }
+        cursor.current = pos;
+        onCambio(nuevo);
+      }} />
+  );
+}
+
+export function Formulario({ tipo, bancos }: { tipo: 'comprador' | 'propietario'; bancos?: string[] }) {
   const def = tipo === 'propietario' ? FORM_PROPIETARIO : FORM_COMPRADOR;
   const [paso, setPaso] = useState(0);
-  const [R, setR] = useState<Resp>({});
+  const [R, setR] = useState<Resp>(() => valoresIniciales(def.pasos.flatMap((s) => s.campos)));
   const [T, setT] = useState<Record<string, string>>({}); // texto mostrado en campos numéricos
   const [malos, setMalos] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [fotos, setFotos] = useState<File[]>([]);
+  const [docs, setDocs] = useState<ArchivosPropiedad>({});
   const [comprador, setComprador] = useState<Extract<RespuestaComprador, { ok: true }> | null>(null);
   const [propietario, setPropietario] = useState<Extract<RespuestaPropietario, { ok: true }> | null>(null);
 
   const p = def.pasos[paso];
+  const listaBancos = useMemo(() => [...(bancos?.length ? bancos : BANCOS_BASE), OPCION_OTRO_BANCO], [bancos]);
+  const subirDespues = R[SUBIR_DESPUES] === 'Sí';
 
   useEffect(() => { window.scrollTo(0, 0); }, [paso, comprador, propietario]);
 
@@ -49,29 +96,37 @@ export function Formulario({ tipo }: { tipo: 'comprador' | 'propietario' }) {
     setMalos((m) => m.filter((x) => x !== c));
   }
 
-  function validar(campos: Campo[]): string[] {
-    const faltan: string[] = [];
+  /** Revisa lo que se ve en el paso. Devuelve cada campo con problema y qué decirle. */
+  function validar(campos: Campo[]): { t: string; msg: string }[] {
+    const probs: { t: string; msg: string }[] = [];
     for (const c of campos) {
-      let ok = true;
+      if (c.tipo === 'nota' || c.oculto || c.derivado || !visible(c, R)) continue;
       const v = R[c.t];
+      let msg = '';
       if (c.tipo === 'grid') {
-        if (c.req) ok = c.filas!.every((f) => R[`${c.t} [${f}]`]);
-      } else if (c.req) {
-        ok = !vacio(v);
+        if (c.req && !c.filas!.every((f) => R[`${c.t} [${f}]`])) msg = 'Complete los campos marcados.';
+      } else if (c.req && vacio(v)) {
+        msg = 'Complete los campos marcados.';
+      } else if (!vacio(v)) {
+        if (c.tipo === 'email' && !esCorreoValido(String(v))) msg = 'Escriba un correo válido, por ejemplo nombre@correo.com.';
+        else if (c.tipo === 'tel' && String(v).replace(/\D/g, '').length < 8) msg = 'El teléfono debe tener al menos 8 dígitos.';
+        else if (c.tipo === 'tel8' && !esTelefonoGT(String(v))) msg = 'El teléfono debe tener exactamente 8 dígitos (sin el +502).';
+        else if (c.tipo === 'numero' && typeof v === 'number') {
+          if (c.entero && !Number.isInteger(v)) msg = `${c.etiqueta ?? c.t}: escriba un número entero.`;
+          else if ((c.min != null && v < c.min) || (c.max != null && v > c.max)) msg = `${c.etiqueta ?? c.t}: escriba un valor entre ${c.min ?? 0} y ${c.max}.`;
+        }
       }
-      if (ok && v && c.tipo === 'email') ok = EMAIL.test(String(v).trim());
-      if (ok && v && c.tipo === 'tel') ok = String(v).replace(/\D/g, '').length >= 8;
-      if (!ok) faltan.push(c.t);
+      if (msg) probs.push({ t: c.t, msg });
     }
-    return faltan;
+    return probs;
   }
 
   function siguiente() {
-    const faltan = validar(p.campos);
-    setMalos(faltan);
-    if (faltan.length) {
-      setError('Complete los campos marcados.');
-      document.querySelector(`[data-campo="${CSS.escape(faltan[0])}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const probs = validar(p.campos);
+    setMalos(probs.map((x) => x.t));
+    if (probs.length) {
+      setError(probs[0].msg);
+      document.querySelector(`[data-campo="${CSS.escape(probs[0].t)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     setError('');
@@ -89,12 +144,14 @@ export function Formulario({ tipo }: { tipo: 'comprador' | 'propietario' }) {
     setEnviando(true);
     setError('');
     try {
-      const datos = limpio(R);
+      const datos = limpio(def, R);
       if (tipo === 'comprador') {
         const r = await registrarComprador(datos);
         if (!r.ok) { setError(r.error); if (r.campos?.length) irAlCampo(r.campos); }
         else setComprador(r);
       } else {
+        // Sin fotos elegidas: queda marcada como "las subo después" para que el equipo la vea pendiente
+        if (!fotos.length || subirDespues) datos[SUBIR_DESPUES] = 'Sí';
         const r = await registrarPropietario(datos);
         if (!r.ok) { setError(r.error); if (r.campos?.length) irAlCampo(r.campos); }
         else setPropietario(r);
@@ -107,42 +164,129 @@ export function Formulario({ tipo }: { tipo: 'comprador' | 'propietario' }) {
 
   /* ----------------------------- Pantallas finales ----------------------------- */
   if (comprador) return <ResultadoComprador r={comprador} />;
-  if (propietario) return <ResultadoPropietario r={propietario} fotos={fotos} />;
+  if (propietario) return <ResultadoPropietario r={propietario} fotos={subirDespues ? [] : fotos} docs={docs} />;
 
   /* ----------------------------- Campos ----------------------------- */
   function campo(c: Campo) {
+    if (c.oculto || c.derivado || !visible(c, R)) return null;
     const v = R[c.t];
+    const nombre = c.etiqueta ?? c.t;
+
+    if (c.tipo === 'nota') {
+      return <div className="field full nota" key={c.t}>{c.texto}</div>;
+    }
+    if (c.tipo === 'casilla') {
+      return (
+        <div className={'field full' + (malos.includes(c.t) ? ' bad' : '')} data-campo={c.t} key={c.t}>
+          <label className="check">
+            <input type="checkbox" checked={v === 'Sí'} onChange={(e) => poner(c.t, e.target.checked ? 'Sí' : null)} />
+            <span>{nombre}</span>
+          </label>
+          {c.ayuda && <div className="hint" style={{ marginLeft: 34 }}>{c.ayuda}</div>}
+        </div>
+      );
+    }
+
     const cls = 'field' + (c.medio ? ' half' : c.tercio ? ' third' : ' full') + (malos.includes(c.t) ? ' bad' : '');
     let cuerpo: React.ReactNode = null;
+    const ops = c.filtrarOps ? c.filtrarOps(R) : c.ops;
 
     if (c.tipo === 'texto' || c.tipo === 'tel' || c.tipo === 'email') {
       cuerpo = <input className="inp" type={c.tipo === 'texto' ? 'text' : c.tipo} maxLength={200}
         value={(v as string) ?? ''} onChange={(e) => poner(c.t, e.target.value)} />;
+    } else if (c.tipo === 'tel8') {
+      cuerpo = (
+        <div className="tel8">
+          <span className="pref" aria-hidden="true">+502</span>
+          <input className="inp" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={8} placeholder="55551234" aria-label={`${nombre} (8 dígitos, después del +502)`}
+            value={(v as string) ?? ''} onChange={(e) => poner(c.t, e.target.value.replace(/\D/g, '').slice(0, 8))} />
+        </div>
+      );
     } else if (c.tipo === 'numero') {
-      cuerpo = <input className="inp" type="text" inputMode="decimal" maxLength={15} value={T[c.t] ?? ''}
+      cuerpo = <input className="inp" type="text" inputMode={c.entero ? 'numeric' : 'decimal'} maxLength={15} value={T[c.t] ?? ''}
         onChange={(e) => {
           const d = e.target.value.replace(/[^0-9.]/g, '');
           setT((t) => ({ ...t, [c.t]: d }));
           poner(c.t, d === '' || d === '.' ? null : Number(d));
         }}
         onBlur={() => { if (typeof v === 'number') setT((t) => ({ ...t, [c.t]: String(v) })); }} />;
+    } else if (c.tipo === 'dinero') {
+      const llave = llaveMoneda(c);
+      const actual = R[llave] === MONEDAS[1] ? 'US$' : 'Q';
+      cuerpo = (
+        <div className="money">
+          <div className="money-pick" role="group" aria-label={`Moneda de ${nombre}`}>
+            {(['Q', 'US$'] as const).map((m) => (
+              <button type="button" key={m} className={actual === m ? 'on' : ''} aria-pressed={actual === m}
+                onClick={() => poner(llave, m === 'Q' ? MONEDAS[0] : MONEDAS[1])}>{m}</button>
+            ))}
+          </div>
+          <InputDinero etiqueta={nombre} texto={T[c.t] ?? ''}
+            onCambio={(t) => { setT((x) => ({ ...x, [c.t]: t })); poner(c.t, numeroDeTexto(t)); }} />
+        </div>
+      );
+    } else if (c.tipo === 'medida') {
+      const llaveU = c.unidad ?? `${c.t} [unidad]`;
+      const enVaras = R[llaveU] === 'varas²';
+      cuerpo = (
+        <>
+          <div className="money">
+            <InputDinero etiqueta={nombre} texto={T[c.t] ?? ''}
+              onCambio={(t) => { setT((x) => ({ ...x, [c.t]: t })); poner(c.t, numeroDeTexto(t)); }} />
+            <select className="inp unidad" aria-label="Unidad del terreno" value={enVaras ? 'varas²' : 'm²'} onChange={(e) => poner(llaveU, e.target.value)}>
+              <option value="m²">m²</option>
+              <option value="varas²">varas²</option>
+            </select>
+          </div>
+          {enVaras && typeof v === 'number' && <div className="hint" style={{ marginTop: 6 }}>≈ {conComas(String(varasAM2(v)))} m² (1 vara² = 0.6987 m²)</div>}
+        </>
+      );
+    } else if (c.tipo === 'lista') {
+      cuerpo = (
+        <select className="inp" value={v == null ? '' : String(v)} onChange={(e) => poner(c.t, e.target.value === '' ? null : e.target.value === '10+' ? '10+' : Number(e.target.value))}>
+          <option value="">Elija…</option>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>{n}</option>)}
+          <option value="10+">10+</option>
+        </select>
+      );
+    } else if (c.tipo === 'banco') {
+      cuerpo = (
+        <select className="inp" value={(v as string) ?? ''} onChange={(e) => poner(c.t, e.target.value || null)}>
+          <option value="">Elija…</option>
+          {listaBancos.map((b) => <option key={b} value={b}>{b}</option>)}
+        </select>
+      );
     } else if (c.tipo === 'parrafo') {
       cuerpo = <textarea className="inp" rows={3} maxLength={2000} value={(v as string) ?? ''} onChange={(e) => poner(c.t, e.target.value)} />;
     } else if (c.tipo === 'una') {
       cuerpo = (
-        <div className="pills">
-          {c.ops!.map((o) => (
-            <button type="button" key={o} className={`pill${v === o ? ' on' : ''}`} onClick={() => poner(c.t, v === o ? null : o)}>{o}</button>
-          ))}
-        </div>
+        <>
+          <div className="pills">
+            {ops!.map((o) => (
+              <button type="button" key={o} className={`pill${v === o ? ' on' : ''}`} aria-pressed={v === o}
+                onClick={() => {
+                  const nuevo = v === o ? null : o;
+                  poner(c.t, nuevo);
+                  if (c.adjunto && nuevo !== 'Sí') setDocs((d) => ({ ...d, [c.adjunto!]: undefined }));
+                }}>{o}</button>
+            ))}
+          </div>
+          {c.adjunto && v === 'Sí' && (
+            <ArchivoOpcional archivo={docs[c.adjunto]} alElegir={(f) => setDocs((d) => ({ ...d, [c.adjunto!]: f }))} alError={setError} />
+          )}
+        </>
       );
     } else if (c.tipo === 'varias') {
       const sel = (v as string[]) ?? [];
       cuerpo = (
         <div className="pills">
-          {c.ops!.map((o) => (
-            <button type="button" key={o} className={`pill${sel.includes(o) ? ' on' : ''}`}
-              onClick={() => poner(c.t, sel.includes(o) ? sel.filter((x) => x !== o) : [...sel, o])}>{o}</button>
+          {ops!.map((o) => (
+            <button type="button" key={o} className={`pill${sel.includes(o) ? ' on' : ''}`} aria-pressed={sel.includes(o)}
+              onClick={() => {
+                if (c.excluyente && o === c.excluyente) return poner(c.t, sel.includes(o) ? [] : [o]);
+                const base = c.excluyente ? sel.filter((x) => x !== c.excluyente) : sel;
+                poner(c.t, base.includes(o) ? base.filter((x) => x !== o) : [...base, o]);
+              }}>{o}</button>
           ))}
         </div>
       );
@@ -176,9 +320,10 @@ export function Formulario({ tipo }: { tipo: 'comprador' | 'propietario' }) {
       );
     }
 
+    // Campo de otro banco: el de "¿Cuál otro banco?" ya es texto; la nota del condominio va como ayuda
     return (
       <div className={cls} data-campo={c.t} key={c.t}>
-        <label className="lbl">{c.t}{c.req && <> <span className="req">*</span></>}</label>
+        <label className="lbl">{nombre}{c.req && <> <span className="req">*</span></>}</label>
         {c.ayuda && <div className="hint">{c.ayuda}</div>}
         {cuerpo}
       </div>
@@ -186,6 +331,23 @@ export function Formulario({ tipo }: { tipo: 'comprador' | 'propietario' }) {
   }
 
   const ultimo = paso === def.pasos.length - 1;
+  const bloqueFotos = p.fotos && (
+    <div className="field full" style={{ marginBottom: 22 }}>
+      <label className="lbl">Fotos de la propiedad</label>
+      <div className="hint">
+        Tómelas de día y con el celular en horizontal. Al menos {MIN_FOTOS_RECOMENDADAS}, si puede. Qué fotografiar:
+      </div>
+      <ul className="guia-fotos" aria-label="Guía de fotos">
+        {['Fachada', 'Sala', 'Comedor', 'Cocina', 'Cada dormitorio', 'Baños', 'Jardín o terraza', 'Vista'].map((x) => <li key={x}>{x}</li>)}
+      </ul>
+      {subirDespues ? (
+        <div className="nota">Quedará pendiente de fotos. Al terminar le damos un link para subirlas cuando quiera.</div>
+      ) : (
+        <SelectorFotos archivos={fotos} onChange={setFotos} max={MAX_FOTOS} bloqueado={enviando} />
+      )}
+    </div>
+  );
+
   return (
     <div className="wiz">
       <div className="wiz-head">
@@ -198,24 +360,42 @@ export function Formulario({ tipo }: { tipo: 'comprador' | 'propietario' }) {
       </div>
       <div className="wiz-card">
         <h2>{p.titulo}</h2>
+        {bloqueFotos}
         <div className="fields">{p.campos.map(campo)}</div>
-
-        {p.fotos && (
-          <div className="field full" style={{ marginTop: 22 }}>
-            <label className="lbl">Fotos de la propiedad</label>
-            <div className="hint">Al menos {MIN_FOTOS_RECOMENDADAS}: fachada, sala, cocina, cada dormitorio, baños y jardín. Con luz de día y el teléfono horizontal. Puede agregarlas después con el link que le daremos.</div>
-            <SelectorFotos archivos={fotos} onChange={setFotos} max={MAX_FOTOS} bloqueado={enviando} />
-          </div>
-        )}
 
         <div className="err" role="alert">{error}</div>
         <div className="wiz-foot">
-          {paso ? <button type="button" className="btn ghost" disabled={enviando} onClick={() => { setError(''); setPaso(paso - 1); }}>Atrás</button> : <span />}
+          {paso ? <button type="button" className="btn ghost" disabled={enviando} onClick={() => { setError(''); setMalos([]); setPaso(paso - 1); }}>Atrás</button> : <span />}
           <button type="button" className="btn" disabled={enviando} onClick={siguiente}>
             {enviando ? 'Enviando…' : ultimo ? 'Enviar' : 'Siguiente'}
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Archivo opcional (avalúo o estudio de mercado). Se sube al terminar, con el resto. */
+function ArchivoOpcional({ archivo, alElegir, alError }: { archivo?: File; alElegir: (f?: File) => void; alError: (m: string) => void }) {
+  return (
+    <div className="archivo">
+      {archivo ? (
+        <div className="archivo-ok"><span>{archivo.name}</span>
+          <button type="button" className="btn ghost sm" onClick={() => alElegir(undefined)}>Quitar</button></div>
+      ) : (
+        <label className="btn ghost sm" style={{ cursor: 'pointer' }}>
+          Subir archivo (opcional)
+          <input type="file" accept={TIPOS_ARCHIVO} hidden onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            if (f.size > MAX_MB_DOC * 1024 * 1024) { alError(`El archivo debe pesar menos de ${MAX_MB_DOC} MB.`); return; }
+            if (!/\.(pdf|jpe?g|png|docx?)$/i.test(f.name)) { alError('Solo se aceptan archivos PDF, JPG, PNG o Word.'); return; }
+            alError('');
+            alElegir(f);
+          }} />
+        </label>
+      )}
     </div>
   );
 }
@@ -276,14 +456,15 @@ function ResultadoComprador({ r }: { r: Extract<RespuestaComprador, { ok: true }
 }
 
 /* ================================================================== */
-/* Resultado del propietario (y subida de fotos)                       */
+/* Resultado del propietario (y subida de fotos y documentos)          */
 /* ================================================================== */
-function ResultadoPropietario({ r, fotos }: { r: Extract<RespuestaPropietario, { ok: true }>; fotos: File[] }) {
+function ResultadoPropietario({ r, fotos, docs }: { r: Extract<RespuestaPropietario, { ok: true }>; fotos: File[]; docs: ArchivosPropiedad }) {
   const [estados, setEstados] = useState<EstadoFoto[]>(fotos.map(() => 'pendiente'));
   const [fase, setFase] = useState<'subiendo' | 'listo' | 'error' | 'sin-fotos'>(fotos.length ? 'subiendo' : 'sin-fotos');
   const [resumen, setResumen] = useState({ subidas: 0, publicada: false });
   const [msg, setMsg] = useState('');
   const [copiado, setCopiado] = useState(false);
+  const [estadoDocs, setEstadoDocs] = useState<Partial<Record<keyof ArchivosPropiedad, EstadoDoc>>>({});
   const linkFotos = `/fotos/${r.id}?t=${r.token}`;
   const [origen, setOrigen] = useState('');
   useEffect(() => setOrigen(window.location.origin), []);
@@ -300,6 +481,14 @@ function ResultadoPropietario({ r, fotos }: { r: Extract<RespuestaPropietario, {
     return () => { vivo = false; };
   }, [fotos, r.id, r.token]);
 
+  // Avalúo y estudio de mercado (si los eligió): van a un almacenamiento privado
+  useEffect(() => {
+    if (!docs.avaluo && !docs.estudio) return;
+    let vivo = true;
+    void subirDocumentos(r.id, r.token, docs, (t, e) => vivo && setEstadoDocs((p) => ({ ...p, [t]: e })));
+    return () => { vivo = false; };
+  }, [docs, r.id, r.token]);
+
   const hechas = estados.filter((e) => e === 'ok' || e === 'falla').length;
   const urls = useMemo(() => fotos.map((f) => URL.createObjectURL(f)), [fotos]);
   useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
@@ -314,6 +503,12 @@ function ResultadoPropietario({ r, fotos }: { r: Extract<RespuestaPropietario, {
     </div>
   );
 
+  const avisoDocs = (['avaluo', 'estudio'] as const).filter((t) => docs[t]).map((t) => {
+    const e = estadoDocs[t];
+    const nombre = t === 'avaluo' ? 'Avalúo' : 'Estudio de mercado';
+    return <div key={t} className="muted" style={{ fontSize: 13, marginTop: 8 }}>{nombre}: {e === 'ok' ? 'recibido' : e === 'falla' ? 'no pudimos subirlo; envíelo por WhatsApp a su asesor' : 'subiendo…'}</div>;
+  });
+
   return (
     <div className="wiz">
       <div className="wiz-head">
@@ -323,13 +518,25 @@ function ResultadoPropietario({ r, fotos }: { r: Extract<RespuestaPropietario, {
           Recibimos su propiedad.
           {r.interesados > 0 && <> <b>{r.interesados} {r.interesados === 1 ? 'comprador registrado tiene' : 'compradores registrados tienen'} alta Sintonía con ella.</b></>}
         </p>
+        {r.exclusiva && (
+          <div className="okbox" style={{ marginTop: 16 }}>
+            <b>Ekaterina, de ATRIO, le contactará para coordinar la visita y el contrato de exclusividad.</b>
+          </div>
+        )}
       </div>
       <div className="wiz-card">
         {fase === 'sin-fotos' && (
           <>
-            <h2>Falta un paso: las fotos</h2>
-            <p className="muted">{r.privado ? 'Su propiedad es un listado privado.' : 'Su propiedad se publica en cuanto suba al menos una foto.'}</p>
+            <h2>Fotos pendientes</h2>
+            <p className="muted">
+              {r.exclusiva
+                ? 'Su propiedad no aparece en el catálogo público. Si ya tiene fotos, puede subirlas ahora; si no, las fotos profesionales están incluidas en su servicio.'
+                : r.privado
+                  ? 'Su propiedad es un listado privado.'
+                  : 'Su propiedad se publica en cuanto suba al menos una foto.'}
+            </p>
             <div className="wiz-foot"><span /><Link className="btn" href={linkFotos}>Subir fotos ahora</Link></div>
+            {avisoDocs}
             {bloqueLink}
           </>
         )}
@@ -351,13 +558,18 @@ function ResultadoPropietario({ r, fotos }: { r: Extract<RespuestaPropietario, {
             {fase === 'listo' && (
               <div className="okbox">
                 <div className="serif" style={{ fontSize: 26 }}>
-                  {resumen.publicada && !r.privado ? 'Su propiedad ya está publicada.' : 'Su propiedad quedó registrada como listado privado.'}
+                  {r.exclusiva
+                    ? 'Su propiedad quedó registrada como exclusiva ATRIO.'
+                    : resumen.publicada && !r.privado ? 'Su propiedad ya está publicada.' : 'Su propiedad quedó registrada como listado privado.'}
                 </div>
                 {resumen.subidas} {resumen.subidas === 1 ? 'foto recibida' : 'fotos recibidas'}.{' '}
-                {resumen.publicada && !r.privado ? 'Ya la estamos comparando con cada comprador que entra.' : 'Solo la mostraremos a compradores verificados.'}
+                {r.exclusiva
+                  ? 'No aparece en el catálogo público; ya la estamos comparando con cada comprador que entra.'
+                  : resumen.publicada && !r.privado ? 'Ya la estamos comparando con cada comprador que entra.' : 'Solo la mostraremos a compradores verificados.'}
               </div>
             )}
             {fase === 'error' && <div className="err" role="alert">{msg} Puede intentarlo de nuevo con el link de abajo.</div>}
+            {avisoDocs}
             {fase !== 'subiendo' && (
               <>
                 <div className="wiz-foot">

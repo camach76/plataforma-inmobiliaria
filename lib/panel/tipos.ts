@@ -13,6 +13,7 @@ export type PanelPropiedad = {
   estado: string;
   estadoFecha: string | null;
   privado: boolean;
+  visibilidad: 'abierta' | 'exclusiva';
   operacion: string;
   tipo: string;
   zona: string;
@@ -24,6 +25,16 @@ export type PanelPropiedad = {
   precioMinimo: number | null;
   direccion: string;
   servicio: string;
+  condominioNota: string; // nombre del condominio o edificio (solo equipo)
+  precioRenta: number | null;
+  monedaRenta: 'Q' | 'US$';
+  bancoHipoteca: string;
+  abogado: string;
+  fotosDespues: boolean;
+  fotosProfesionales: boolean;
+  estudioAtrio: string;
+  avaluoUrl: string; // enlace temporal al archivo privado
+  estudioUrl: string;
   correo: string;
   propietario: string;
   telefono: string;

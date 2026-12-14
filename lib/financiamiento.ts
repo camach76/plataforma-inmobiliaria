@@ -35,3 +35,15 @@ export async function opcionesTodas(): Promise<OpcionAdmin[]> {
   if (error) throw new Error('No se pudo leer el financiamiento: ' + error.message);
   return (data as Fila[]).map(aOpcion);
 }
+
+/** Bancos que aparecen en el formulario del propietario (¿con qué banco tiene la hipoteca?). Sale de la misma tabla del panel. */
+export async function bancosParaFormulario(): Promise<string[]> {
+  const { data, error } = await supabaseServidor().from('opciones_financiamiento').select('entidad, orden').eq('activo', true).order('orden');
+  if (error) throw new Error('No se pudieron leer los bancos: ' + error.message);
+  const vistos = new Set<string>();
+  for (const f of data ?? []) {
+    const e = String(f.entidad).trim();
+    if (e && !/^promedio/i.test(e)) vistos.add(e); // "Promedio del sistema bancario" no es un banco
+  }
+  return [...vistos];
+}

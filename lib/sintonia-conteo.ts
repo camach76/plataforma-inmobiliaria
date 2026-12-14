@@ -13,7 +13,7 @@ import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 async function calcular(): Promise<Record<string, number>> {
   const db = supabaseServidor();
   const [pr, co] = await Promise.all([
-    db.from('propiedades').select('id, respuestas').eq('estado', 'Publicada').eq('privado', false),
+    db.from('propiedades').select('id, respuestas').eq('estado', 'Publicada').eq('privado', false).neq('visibilidad', 'exclusiva'),
     db.from('compradores').select('estado, respuestas'),
   ]);
   if (pr.error || co.error) return {};

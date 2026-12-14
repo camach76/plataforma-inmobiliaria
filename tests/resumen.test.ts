@@ -5,8 +5,9 @@ import type { PanelComprador, PanelPropiedad } from '../lib/panel/tipos';
 const AHORA = Date.parse('2026-12-09T15:00:00Z'); // miércoles; la semana empieza el lunes 7 dic
 
 const prop = (o: Partial<PanelPropiedad>): PanelPropiedad => ({
-  id: 'P1', fecha: '2026-12-08T10:00:00Z', estado: 'Publicada', estadoFecha: null, privado: false, operacion: 'Vender', tipo: 'Casa', zona: 'Zona 10',
-  condominio: '', moneda: 'Q', precio: 1_000_000, precioQ: 1_000_000, precioMinimo: 900_000, direccion: 'x', servicio: '', correo: '', propietario: 'Ana Pérez',
+  id: 'P1', fecha: '2026-12-08T10:00:00Z', estado: 'Publicada', estadoFecha: null, privado: false, visibilidad: 'abierta', operacion: 'Vender', tipo: 'Casa', zona: 'Zona 10',
+  condominio: '', moneda: 'Q', precio: 1_000_000, precioQ: 1_000_000, precioMinimo: 900_000, direccion: 'x', servicio: '', condominioNota: '', precioRenta: null, monedaRenta: 'Q', bancoHipoteca: '', abogado: '', fotosDespues: false,
+  fotosProfesionales: false, estudioAtrio: '', avaluoUrl: '', estudioUrl: '', correo: '', propietario: 'Ana Pérez',
   telefono: '50255550000', tokenFotos: 'a'.repeat(32), fotos: ['f.jpg'], ...o,
 });
 const comp = (o: Partial<PanelComprador>): PanelComprador => ({

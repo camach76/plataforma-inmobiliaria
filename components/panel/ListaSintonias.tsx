@@ -28,7 +28,7 @@ export function ListaSintonias({ sintonias, compradores, propiedades, origen }: 
             const c = comp.get(s.compradorId), p = props.get(s.propiedadId);
             if (!c || !p) return null;
             const link = p.estado === 'Publicada' && !p.privado ? `${origen}/propiedad/${p.id}` : '';
-            const msg = `Hola ${primerNombre(c.nombre)}, encontramos una propiedad con alta Sintonía con lo que busca: ${titulo(p)} en ${p.zona}, ${precioTxt(p)}.${link ? ' ' + link : ''}`;
+            const msg = `Hola ${primerNombre(c.nombre)}, encontramos una propiedad con alta Sintonía con lo que busca: ${p.tipo} en ${p.zona}, ${precioTxt(p)}.${link ? ' ' + link : ''}`;
             return (
               <div className="pair" key={s.compradorId + s.propiedadId} style={{ gridTemplateColumns: '64px 56px 1fr auto' }}>
                 <Anillo score={s.score} size={56} />

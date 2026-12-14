@@ -11,7 +11,7 @@ import { Monto, NotaCambio, PrecioPropiedad } from '@/components/Moneda';
 import { enlaceWhatsApp, numero } from '@/lib/formato';
 import { aMoneda } from '@/lib/moneda';
 import { conteoSintonia } from '@/lib/sintonia-conteo';
-import { obtenerPublica, precioTexto, tituloDe } from '@/lib/propiedades';
+import { montosPublicos, obtenerPublica, precioTexto, tituloDe } from '@/lib/propiedades';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,25 +36,37 @@ export default async function Ficha({ params }: Props) {
   const msg = `Hola, me interesa la propiedad ${p.id}: ${tituloDe(p)} en ${p.zona} (${precioTexto(p)}). ${link}`.trim();
   const visita = `Hola, quiero agendar una visita a la propiedad ${p.id}. ${link}`.trim();
 
+  const conRenta = p.operacion !== 'Vender';
+  const conVenta = p.operacion !== 'Rentar';
+  const montoMes = (valor: number | null, m: string, etiqueta: string) =>
+    valor != null ? <Monto moneda={aMoneda(m)} valor={valor} sufijo=" / mes" etiqueta={etiqueta} /> : '';
   const tech: [string, React.ReactNode][] = [
     ['Operación', p.operacion === 'Rentar' ? 'Renta' : p.operacion === 'Vender' ? 'Venta' : 'Venta o renta'],
     ['Metros de construcción', p.m2c != null ? `${numero(p.m2c)} m²` : ''],
     ['Metros de terreno', p.m2t != null ? `${numero(p.m2t)} m²` : ''],
     ['Niveles', p.niveles != null ? String(p.niveles) : ''],
-    ['Año de construcción o remodelación', p.anio != null ? String(p.anio) : ''],
+    ['Año de construcción', p.anio != null ? String(p.anio) : ''],
+    ['Última remodelación', p.remodelacion != null ? `${p.remodelacion}${p.queSeRemodelo ? ` · ${p.queSeRemodelo}` : ''}` : ''],
     ['Estado', p.estadoProp],
+    ['Cesión de derechos', p.cesionDerechos],
+    ['Planos', p.planos === 'Sí' ? 'Cuenta con planos' : ''],
     ['Medios baños', p.mediosBanos != null ? String(p.mediosBanos) : ''],
-    ['Amueblada', p.amueblada],
+    ['Amueblada', conVenta ? p.amueblada : ''],
+    ['Amueblada (en renta)', conRenta ? p.rentaAmueblada : ''],
+    ['La renta incluye mantenimiento', conRenta ? p.rentaIncluyeMantenimiento : ''],
     ['Seguridad', p.seguridad],
-    ['Cuota de mantenimiento', p.cuota != null ? <Monto moneda={aMoneda(p.moneda)} valor={p.cuota} sufijo=" / mes" etiqueta="Cuota" /> : ''],
-    ['Mascotas', p.operacion === 'Rentar' ? p.mascotas : ''],
+    ['Cuota de mantenimiento', p.cuota != null ? <Monto moneda={aMoneda(p.monedaCuota)} valor={p.cuota} sufijo=" / mes" etiqueta="Cuota" /> : ''],
+    ['Luz (promedio mensual)', montoMes(p.luz, p.monedaLuz, 'Luz')],
+    ['Agua (promedio mensual)', p.aguaIncluida ? 'Incluida en el mantenimiento' : montoMes(p.agua, p.monedaAgua, 'Agua')],
+    ['Mascotas', conRenta ? p.mascotas : ''],
   ];
   const filas = tech.filter(([, v]) => v !== '');
 
   const enVenta = p.operacion !== 'Rentar' && p.precio != null;
   const operacionTxt = p.operacion === 'Rentar' ? 'En renta' : p.operacion === 'Vender' ? 'En venta' : 'En venta o renta';
-  const ubicacion = [p.condominio, p.zona].filter(Boolean).join(' · ');
-  const m2 = p.m2c && p.precio ? p.precio / p.m2c : null;
+  const ubicacion = p.zona; // el nombre del condominio o edificio es confidencial: nunca se publica
+  const montos = montosPublicos(p);
+  const m2 = p.m2c && montos.venta ? montos.venta.valor / p.m2c : null;
 
   return (
     <>
@@ -111,11 +123,20 @@ export default async function Ficha({ params }: Props) {
             </div>
           </div>
           <aside className="side">
-            <span className="eyebrow" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 13 }}>{p.operacion === 'Rentar' ? 'Renta mensual' : 'Precio'}</span>
-            <div className="price"><PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} /></div>
-            {m2 != null && p.operacion !== 'Rentar' && (
-              <div className="porm2"><Monto moneda={aMoneda(p.moneda)} valor={m2} etiqueta="Por m²" enLinea /> por m²</div>
+            {montos.venta && (
+              <>
+                <span className="eyebrow" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 13 }}>{montos.renta ? 'Precio de venta' : 'Precio'}</span>
+                <div className="price"><Monto moneda={aMoneda(montos.venta.moneda)} valor={montos.venta.valor} etiqueta="Precio" /></div>
+                {m2 != null && <div className="porm2"><Monto moneda={aMoneda(montos.venta.moneda)} valor={m2} etiqueta="Por m²" enLinea /> por m²</div>}
+              </>
             )}
+            {montos.renta && (
+              <>
+                <span className="eyebrow" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 13 }}>Renta mensual</span>
+                <div className="price"><Monto moneda={aMoneda(montos.renta.moneda)} valor={montos.renta.valor} sufijo=" / mes" etiqueta="Renta" /></div>
+              </>
+            )}
+            {!montos.venta && !montos.renta && <div className="price">Consultar</div>}
             <a className="btn" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(msg)}>Me interesa</a>
             <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(visita)}>Agendar visita</a>
             {enVenta && <Link className="btn brass" href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>}
@@ -124,7 +145,7 @@ export default async function Ficha({ params }: Props) {
               <div><b>¿Qué tanto encaja con usted?</b><Link href="/sintonia">Conocer mi Sintonía</Link></div>
             </div>
             <p className="note">La dirección exacta se comparte al confirmar la visita.</p>
-            <NotaCambio monedas={[aMoneda(p.moneda)]} />
+            <NotaCambio monedas={[montos.venta?.moneda, montos.renta?.moneda, p.cuota != null ? p.monedaCuota : undefined].filter(Boolean).map((m) => aMoneda(m))} />
           </aside>
         </div>
       </div>

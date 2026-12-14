@@ -434,3 +434,28 @@ a.card{text-decoration:none}
 .btn.ghost-osc{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
 .btn.ghost-osc:hover{background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
 .top nav.panel-nav{gap:10px}
+
+/* Fase 1: formulario del propietario (montos, teléfono, notas, casillas) */
+.money{display:flex;gap:8px;align-items:stretch;margin-top:4px}
+.money .inp{margin-top:0;flex:1 1 auto;min-width:0}
+.money .inp.unidad{flex:0 0 112px;width:112px}
+.money-pick{display:inline-flex;flex:0 0 auto;border:1px solid var(--atrio-line-strong);border-radius:12px;overflow:hidden;background:#fff}
+.money-pick button{border:0;background:transparent;padding:0 14px;min-width:52px;min-height:48px;font-weight:600;font-size:14px;color:var(--atrio-text);cursor:pointer}
+.money-pick button.on{background:var(--atrio-cta);color:#fff}
+.tel8{display:flex;align-items:stretch;gap:0;margin-top:4px}
+.tel8 .pref{display:flex;align-items:center;padding:0 14px;border:1px solid var(--atrio-line-strong);border-right:0;border-radius:12px 0 0 12px;background:var(--atrio-stone);font-weight:600;color:var(--atrio-muted);min-height:48px}
+.tel8 .inp{margin-top:0;border-radius:0 12px 12px 0}
+.nota{background:var(--atrio-stone);border-left:4px solid var(--atrio-accent);border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.6;white-space:pre-line}
+.check{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-weight:600;font-size:15px;min-height:44px;padding:6px 0}
+.check input{width:22px;height:22px;margin-top:1px;accent-color:var(--atrio-cta);flex:0 0 auto}
+.guia-fotos{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 14px}
+.guia-fotos li{background:var(--atrio-stone);border-radius:999px;padding:6px 13px;font-size:13px}
+.archivo{margin-top:10px}
+.archivo-ok{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;word-break:break-all}
+select.inp{appearance:auto}
+@media (max-width:560px){
+  .money{flex-wrap:wrap}
+  .money-pick{width:100%}
+  .money-pick button{flex:1}
+  .money .inp.unidad{flex:1 1 100%;width:100%}
+}

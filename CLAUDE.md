@@ -37,8 +37,8 @@ CRON_SECRET=
 ## Seguridad (no negociable)
 
 - El navegador **nunca** consulta tablas de Supabase directo. Toda lectura y escritura pasa por el servidor (Server Components, Server Actions o Route Handlers) con `SUPABASE_SERVICE_ROLE_KEY`, que solo existe en el servidor.
-- Lo público (catálogo y ficha) solo devuelve campos seguros. **Nunca** salen al público: precio mínimo, dirección exacta, nombre, teléfono o correo del propietario, ni las respuestas completas.
-- Los listados privados (`privado = true`) no salen en el catálogo.
+- Lo público (catálogo y ficha) solo devuelve campos seguros. **Nunca** salen al público: precio mínimo, dirección exacta, nombre del condominio o edificio, nombre, teléfono o correo del propietario, ni las respuestas completas.
+- Los listados privados (`privado = true`) y las exclusivas (`visibilidad = 'exclusiva'`) no salen en el catálogo.
 - El panel (`/panel`) exige sesión de Supabase Auth y que el usuario exista en la tabla `equipo`. Protégelo en el middleware y otra vez en cada acción del servidor.
 - Valida todo lo que llega de los formularios (zod): tipos, largos máximos, teléfono con al menos 8 dígitos y correo válido.
 - Las fotos se suben con URLs firmadas de Supabase Storage (`createSignedUploadUrl`), para no pasar archivos grandes por el servidor. El navegador reduce cada foto a 1800 px de lado mayor en JPEG antes de subirla.
@@ -50,7 +50,7 @@ CRON_SECRET=
 | `/` | Catálogo público: portada, filtros (operación, tipo, zona, dormitorios, precio máximo en Q) y tarjetas |
 | `/propiedad/[id]` | Ficha: galería, datos, lo que dice el propietario, ambientes, amenidades, ficha técnica y botones de WhatsApp |
 | `/sintonia` | Formulario del comprador en 6 pasos; al enviar muestra sus propiedades en Sintonía y avisa que el Radar sigue buscando |
-| `/vender` | Formulario del propietario en 6 pasos, con subida de fotos al final |
+| `/vender` | Formulario del propietario en 8 pasos (empieza por "Cómo publicar": abierta o exclusiva ATRIO), con subida de fotos y documentos al final. Las exclusivas no salen en el catálogo |
 | `/fotos/[id]?t=token` | Subir o agregar fotos después (link que recibe el propietario) |
 | `/panel` | Resumen: indicadores, "quién entra y quién sale", oferta y demanda por zona, actividad reciente, propiedades sin fotos |
 | `/panel/propiedades` | Tabla con estado editable, fotos, compradores en sintonía y datos confidenciales |

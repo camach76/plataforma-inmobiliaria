@@ -28,7 +28,7 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
     if (grupo === 'Esperando fotos' && p.estado !== 'Esperando fotos') return false;
     if (grupo === 'Cerradas' && propiedadActiva(p)) return false;
     const t = q.trim().toLowerCase();
-    if (t && !`${p.id} ${p.tipo} ${p.zona} ${p.propietario} ${p.condominio}`.toLowerCase().includes(t)) return false;
+    if (t && !`${p.id} ${p.tipo} ${p.zona} ${p.propietario} ${p.condominio} ${p.visibilidad}`.toLowerCase().includes(t)) return false;
     return true;
   });
   const altasPorProp: Record<string, number> = {};
@@ -61,7 +61,7 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
                 <tr className="row" onClick={(e) => { if ((e.target as HTMLElement).closest('select,button,a')) return; setAbiertas((a) => ({ ...a, [p.id]: !a[p.id] })); }}>
                   <td><div className="th-img"><Foto id={p.id} url={p.fotos[0]} alt={titulo(p)} /></div></td>
                   <td><b>{titulo(p)}</b>
-                    <div className="muted" style={{ fontSize: 13 }}>{p.zona} · {p.id} · {hace(p.fecha)}{p.privado && <> · <b>privada</b></>}</div></td>
+                    <div className="muted" style={{ fontSize: 13 }}>{p.zona} · {p.id} · {hace(p.fecha)}{p.visibilidad === 'exclusiva' ? <> · <b>exclusiva</b></> : p.privado && <> · <b>privada</b></>}{p.fotos.length === 0 && <> · <b>pendiente de fotos</b></>}</div></td>
                   <td className="num"><PrecioPropiedad moneda={p.moneda} precio={p.precio} operacion={p.operacion} pequeno /></td>
                   <td>
                     {p.estado === 'Esperando fotos' && p.fotos.length === 0
@@ -80,7 +80,21 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
                         <div className="eyebrow" style={{ marginBottom: 4 }}>Datos confidenciales</div>
                         <div><span className="muted">Dirección:</span> {p.direccion || '—'}</div>
                         <div><span className="muted">Precio mínimo:</span> <Monto moneda={aMoneda(p.moneda)} valor={p.precioMinimo} etiqueta="Original" /></div>
+                        <div><span className="muted">Condominio o edificio:</span> {p.condominioNota || '—'}</div>
                         <div><span className="muted">Servicio:</span> {p.servicio || '—'}</div>
+                        <div><span className="muted">Publicación:</span> {p.visibilidad === 'exclusiva' ? 'Exclusiva ATRIO' : 'Abierta al público'}</div>
+                        {p.visibilidad === 'exclusiva' && <div><span className="muted">Abogado de confianza:</span> {p.abogado || '—'}</div>}
+                        {p.precioRenta != null && <div><span className="muted">Renta mensual:</span> <Monto moneda={p.monedaRenta} valor={p.precioRenta} etiqueta="Original" sufijo=" / mes" /></div>}
+                        <div><span className="muted">Hipoteca:</span> {p.bancoHipoteca || 'Sin hipoteca registrada'}</div>
+                        <div><span className="muted">Fotos:</span> {p.fotos.length ? `${p.fotos.length} subidas` : 'Pendiente de fotos'}{p.fotosProfesionales && ' · ATRIO toma fotos profesionales'}</div>
+                        {p.estudioAtrio && <div><span className="muted">¿Quiere estudio de mercado ATRIO?</span> {p.estudioAtrio}</div>}
+                        {(p.avaluoUrl || p.estudioUrl) && (
+                          <div>
+                            {p.avaluoUrl && <a target="_blank" rel="noopener noreferrer" href={p.avaluoUrl}>Ver avalúo</a>}
+                            {p.avaluoUrl && p.estudioUrl && ' · '}
+                            {p.estudioUrl && <a target="_blank" rel="noopener noreferrer" href={p.estudioUrl}>Ver estudio de mercado</a>}
+                          </div>
+                        )}
                         <div><span className="muted">Correo:</span> {p.correo || '—'}</div>
                         <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                           <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(`Hola ${primerNombre(p.propietario)}, `, p.telefono)}>WhatsApp al propietario</a>
@@ -95,7 +109,7 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
                             {pares.map((s) => {
                               const c = comp.get(s.compradorId);
                               if (!c) return null;
-                              const msg = `Hola ${primerNombre(c.nombre)}, encontramos una propiedad con alta Sintonía con lo que busca: ${titulo(p)} en ${p.zona}, ${precioTxt(p)}.${linkPublico ? ' ' + linkPublico : ''}`;
+                              const msg = `Hola ${primerNombre(c.nombre)}, encontramos una propiedad con alta Sintonía con lo que busca: ${p.tipo} en ${p.zona}, ${precioTxt(p)}.${linkPublico ? ' ' + linkPublico : ''}`;
                               return (
                                 <div className="pair" key={s.compradorId}>
                                   <Anillo score={s.score} size={46} />

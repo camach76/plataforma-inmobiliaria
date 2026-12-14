@@ -52,6 +52,17 @@ export async function cargarDatosPanel(): Promise<DatosPanel> {
     fotos.set(f.propiedad_id, a);
   }
 
+  // Avalúo y estudio de mercado viven en un almacenamiento privado: el equipo los abre con un enlace temporal
+  const firmar = async (ruta: unknown): Promise<string> => {
+    if (typeof ruta !== 'string' || !ruta) return '';
+    const { data } = await db.storage.from('documentos').createSignedUrl(ruta, 3600);
+    return data?.signedUrl ?? '';
+  };
+  const enlaces = new Map<string, [string, string]>();
+  await Promise.all((pr.data ?? []).filter((p) => p.avaluo_archivo || p.estudio_archivo).map(async (p) => {
+    enlaces.set(p.id, [await firmar(p.avaluo_archivo), await firmar(p.estudio_archivo)]);
+  }));
+
   const propiedades: PanelPropiedad[] = (pr.data ?? []).map((p) => {
     const r = (p.respuestas ?? {}) as Record<string, unknown>;
     return {
@@ -60,6 +71,7 @@ export async function cargarDatosPanel(): Promise<DatosPanel> {
       estado: p.estado,
       estadoFecha: p.estado_fecha,
       privado: p.privado,
+      visibilidad: p.visibilidad === 'exclusiva' ? 'exclusiva' : 'abierta',
       operacion: txt(p.operacion),
       tipo: txt(p.tipo),
       zona: txt(p.zona),
@@ -70,6 +82,16 @@ export async function cargarDatosPanel(): Promise<DatosPanel> {
       precioMinimo: num(r['Precio mínimo que aceptaría']),
       direccion: txt(r['Dirección exacta']),
       servicio: txt(r['¿Qué tipo de servicio le interesa?']),
+      condominioNota: txt(p.condominio),
+      precioRenta: p.precio_renta ?? null,
+      monedaRenta: simbolo(p.moneda_renta ?? p.moneda),
+      bancoHipoteca: txt(r['¿Con qué banco?'] === 'Otro' ? r['¿Cuál otro banco?'] : r['¿Con qué banco?']),
+      abogado: txt(r['¿Tiene abogado de confianza?']),
+      fotosDespues: !!p.fotos_despues,
+      fotosProfesionales: !!p.fotos_profesionales,
+      estudioAtrio: txt(r['¿Desea que ATRIO le haga un estudio de mercado para definir el precio?']),
+      avaluoUrl: enlaces.get(p.id)?.[0] ?? '',
+      estudioUrl: enlaces.get(p.id)?.[1] ?? '',
       correo: txt(p.propietario_correo),
       propietario: txt(p.propietario_nombre),
       telefono: txt(p.propietario_telefono),
