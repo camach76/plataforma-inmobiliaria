@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { ProveedorMoneda } from '@/components/Moneda';
+import { RedirigirEnlaceAuth } from '@/components/auth/RedirigirEnlaceAuth';
 import { LEMA, MARCA } from '@/lib/formato';
 import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 import './globals.css';
@@ -23,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const tc = await obtenerTipoCambio();
   return (
     <html lang="es" className={`${jakarta.variable} ${inter.variable}`}>
-      <body><ProveedorMoneda tc={tc}>{children}</ProveedorMoneda></body>
+      <body><RedirigirEnlaceAuth /><ProveedorMoneda tc={tc}>{children}</ProveedorMoneda></body>
     </html>
   );
 }
