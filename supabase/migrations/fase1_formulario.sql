@@ -29,7 +29,13 @@ alter table propiedades add column if not exists fotos_profesionales boolean not
 alter table propiedades add column if not exists avaluo_archivo  text;
 alter table propiedades add column if not exists estudio_archivo text;
 
--- Las exclusivas ya existentes (si las hubiera) quedan como están: todas las anteriores son 'abierta'.
+-- Las propiedades que ya estaban marcadas como "privada" con la pregunta vieja pasan a 'exclusiva'.
+-- (Las demás quedan 'abierta'.) Es seguro correrlo otra vez.
+update propiedades
+   set visibilidad = 'exclusiva'
+ where privado = true
+   and visibilidad <> 'exclusiva';
+
 create index if not exists propiedades_visibilidad_idx on propiedades (visibilidad);
 
 -- Bucket PRIVADO para avalúos y estudios (no se ven en público; el panel los abre con enlace temporal)
