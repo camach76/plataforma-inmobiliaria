@@ -96,6 +96,7 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
                           </div>
                         )}
                         <div><span className="muted">Correo:</span> {p.correo || '—'}</div>
+                        {p.correoGoogle && <div><span className="muted">Cuenta de Google:</span> {p.correoGoogle}</div>}
                         <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                           <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(`Hola ${primerNombre(p.propietario)}, `, p.telefono)}>WhatsApp al propietario</a>
                           <Link className="btn ghost sm" href={`/panel/propiedades/${p.id}/estudio`}>Estudio de renta</Link>

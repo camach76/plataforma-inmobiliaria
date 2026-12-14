@@ -7,6 +7,7 @@ import { Compartir } from '@/components/Compartir';
 import { Encabezado } from '@/components/Encabezado';
 import { Galeria } from '@/components/Galeria';
 import { Pie } from '@/components/Pie';
+import { EnlaceEvento, RegistroEvento } from '@/components/RegistroEvento';
 import { Monto, NotaCambio, PrecioPropiedad } from '@/components/Moneda';
 import { AgendarVisita } from '@/components/precalificacion/Precalificacion';
 import { bancosParaFormulario } from '@/lib/financiamiento';
@@ -77,6 +78,7 @@ export default async function Ficha({ params }: Props) {
   return (
     <>
       <Encabezado />
+      <RegistroEvento id={p.id} tipo="vista" />
       <div className="wrap">
         <div className="ficha-top">
           <div className="wrap" style={{ padding: 0 }}>
@@ -143,10 +145,10 @@ export default async function Ficha({ params }: Props) {
               </>
             )}
             {!montos.venta && !montos.renta && <div className="price">Consultar</div>}
-            <a className="btn" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(msg)}>Me interesa</a>
+            <EnlaceEvento id={p.id} tipo="whatsapp" className="btn" href={enlaceWhatsApp(msg)}>Me interesa</EnlaceEvento>
             {pideCredito
               ? <AgendarVisita propiedadId={p.id} mensaje={visita} bancos={bancos} />
-              : <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(visita)}>Agendar visita</a>}
+              : <EnlaceEvento id={p.id} tipo="agendar" className="btn ghost" href={enlaceWhatsApp(visita)}>Agendar visita</EnlaceEvento>}
             {enVenta && <Link className="btn brass" href={`/propiedad/${p.id}/cotizar`}>Calcular mi cuota</Link>}
             <div className="encaja">
               <Anillo score={0} size={54} signo="?" />

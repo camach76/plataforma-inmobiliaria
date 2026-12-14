@@ -11,6 +11,8 @@ import { type EstadoFoto, subirFotos } from '@/lib/fotos-cliente';
 import { type ArchivosPropiedad, type EstadoDoc, subirDocumentos } from '@/lib/documentos-cliente';
 import { enlaceWhatsApp } from '@/lib/formato';
 import { tituloDe } from '@/lib/propiedades-texto';
+import { borrarBorrador, guardarBorrador, leerBorrador } from '@/lib/cuenta/borrador';
+import { BotonGoogle } from './cuenta/BotonGoogle';
 import { PrecioPropiedad } from './Moneda';
 import { Anillo } from './Anillo';
 import { Foto } from './Foto';
@@ -72,7 +74,16 @@ function InputDinero({ texto, onCambio, etiqueta }: { texto: string; onCambio: (
   );
 }
 
-export function Formulario({ tipo, bancos }: { tipo: 'comprador' | 'propietario'; bancos?: string[] }) {
+/** Cómo está el acceso con Google en /vender (lo calcula la página en el servidor). */
+export type AccesoVender = {
+  exigir: boolean; // Google activo y no hay sesión: el último paso pide entrar antes de enviar
+  disponible: boolean;
+  correo: string | null; // correo de la sesión, si ya entró
+  retorno: boolean; // se vuelve de Google: hay que restaurar el borrador
+  errorLogin: boolean;
+};
+
+export function Formulario({ tipo, bancos, acceso }: { tipo: 'comprador' | 'propietario'; bancos?: string[]; acceso?: AccesoVender }) {
   const def = tipo === 'propietario' ? FORM_PROPIETARIO : FORM_COMPRADOR;
   const [paso, setPaso] = useState(0);
   const [R, setR] = useState<Resp>(() => valoresIniciales(def.pasos.flatMap((s) => s.campos)));
@@ -84,12 +95,31 @@ export function Formulario({ tipo, bancos }: { tipo: 'comprador' | 'propietario'
   const [docs, setDocs] = useState<ArchivosPropiedad>({});
   const [comprador, setComprador] = useState<Extract<RespuestaComprador, { ok: true }> | null>(null);
   const [propietario, setPropietario] = useState<Extract<RespuestaPropietario, { ok: true }> | null>(null);
+  const [restaurado, setRestaurado] = useState(false);
 
   const p = def.pasos[paso];
   const listaBancos = useMemo(() => [...(bancos?.length ? bancos : BANCOS_BASE), OPCION_OTRO_BANCO], [bancos]);
   const subirDespues = R[SUBIR_DESPUES] === 'Sí';
 
   useEffect(() => { window.scrollTo(0, 0); }, [paso, comprador, propietario]);
+
+  // Al volver de Google: se devuelve el formulario tal como estaba, en el último paso
+  useEffect(() => {
+    if (tipo !== 'propietario' || !acceso?.retorno) return;
+    let b = null;
+    try { b = leerBorrador(window.localStorage); } catch { /* sin almacenamiento */ }
+    if (!b) return;
+    try { borrarBorrador(window.localStorage); } catch { /* nada */ }
+    setR((r) => ({ ...r, ...(b.respuestas as Resp) }));
+    setT(b.textos);
+    setPaso(Math.min(Math.max(b.paso, 0), def.pasos.length - 1));
+    setRestaurado(true);
+  }, [tipo, acceso?.retorno, def.pasos.length]);
+
+  /** Guarda el formulario en este navegador justo antes de ir a Google. */
+  function guardarAntesDeGoogle() {
+    try { guardarBorrador(window.localStorage, { respuestas: R, textos: T, paso }); } catch { /* sin almacenamiento */ }
+  }
 
   function poner(c: string, v: Valor) {
     setR((r) => ({ ...r, [c]: v }));
@@ -154,7 +184,7 @@ export function Formulario({ tipo, bancos }: { tipo: 'comprador' | 'propietario'
         if (!fotos.length || subirDespues) datos[SUBIR_DESPUES] = 'Sí';
         const r = await registrarPropietario(datos);
         if (!r.ok) { setError(r.error); if (r.campos?.length) irAlCampo(r.campos); }
-        else setPropietario(r);
+        else { setPropietario(r); try { borrarBorrador(window.localStorage); } catch { /* nada */ } }
       }
     } catch {
       setError('No pudimos enviar el formulario. Revise su conexión e intente de nuevo.');
@@ -331,6 +361,8 @@ export function Formulario({ tipo, bancos }: { tipo: 'comprador' | 'propietario'
   }
 
   const ultimo = paso === def.pasos.length - 1;
+  const pideGoogle = tipo === 'propietario' && ultimo && !!acceso?.exigir; // hay que entrar con Google antes de enviar
+  const correoForm = String(R['Correo electrónico'] ?? '').trim().toLowerCase();
   const bloqueFotos = p.fotos && (
     <div className="field full" style={{ marginBottom: 22 }}>
       <label className="lbl">Fotos de la propiedad</label>
@@ -360,15 +392,38 @@ export function Formulario({ tipo, bancos }: { tipo: 'comprador' | 'propietario'
       </div>
       <div className="wiz-card">
         <h2>{p.titulo}</h2>
-        {bloqueFotos}
-        <div className="fields">{p.campos.map(campo)}</div>
+        {restaurado && (
+          <div className="sesion-ok" role="status">Recuperamos lo que había escrito. Si había elegido archivos (avalúo o estudio de mercado), vuelva a adjuntarlos.</div>
+        )}
+        {tipo === 'propietario' && ultimo && acceso?.correo && (
+          <div className="sesion-ok" role="status">
+            Entró con Google como <b>{acceso.correo}</b>. Su propiedad quedará en su cuenta.
+            {correoForm && correoForm !== acceso.correo.toLowerCase() && ' Guardaremos también el correo que escribió en el formulario.'}
+          </div>
+        )}
+        {pideGoogle ? (
+          <div className="gate-vender">
+            <h3>Un último paso: su cuenta</h3>
+            <p>Para publicar y seguir su propiedad, entre con su cuenta de Google.</p>
+            {acceso?.errorLogin && <div className="err" role="alert" style={{ marginBottom: 10 }}>No pudimos entrar con Google. Intente de nuevo.</div>}
+            <BotonGoogle disponible={acceso!.disponible} siguiente="/vender" texto="Entrar con Google" antes={guardarAntesDeGoogle} />
+            <p className="muted" style={{ fontSize: 13, margin: '14px 0 0' }}>Guardamos lo que escribió: al volver, su formulario sigue donde lo dejó. Después podrá subir sus fotos.</p>
+          </div>
+        ) : (
+          <>
+            {bloqueFotos}
+            <div className="fields">{p.campos.map(campo)}</div>
+          </>
+        )}
 
         <div className="err" role="alert">{error}</div>
         <div className="wiz-foot">
           {paso ? <button type="button" className="btn ghost" disabled={enviando} onClick={() => { setError(''); setMalos([]); setPaso(paso - 1); }}>Atrás</button> : <span />}
-          <button type="button" className="btn" disabled={enviando} onClick={siguiente}>
-            {enviando ? 'Enviando…' : ultimo ? 'Enviar' : 'Siguiente'}
-          </button>
+          {pideGoogle ? <span /> : (
+            <button type="button" className="btn" disabled={enviando} onClick={siguiente}>
+              {enviando ? 'Enviando…' : ultimo ? 'Enviar' : 'Siguiente'}
+            </button>
+          )}
         </div>
       </div>
     </div>

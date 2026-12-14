@@ -36,6 +36,8 @@ export async function registrarPrecalificacion(entrada: unknown): Promise<Respue
       moneda_ingresos: d.monedaIngresos, telefono: d.telefono, correo: d.correo, autoriza_compartir: true, estado: 'nueva',
     });
     if (error) throw error;
+    // Para el panel del propietario: solo cuenta que hubo una precalificación, nunca los datos de quien la hizo
+    await db.from('eventos_propiedad').insert({ propiedad_id: d.propiedadId, tipo: 'precalificacion' }).then(() => undefined, () => undefined);
     revalidatePath('/panel', 'layout');
     return { ok: true };
   } catch (e) {

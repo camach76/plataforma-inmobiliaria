@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { CotizadorPropiedad } from '@/components/cotizador/CotizadorPropiedad';
 import { Encabezado } from '@/components/Encabezado';
 import { Pie } from '@/components/Pie';
+import { RegistroEvento } from '@/components/RegistroEvento';
 import { estadoDesdeParams, proximoMesTexto } from '@/lib/cotizador-estado';
 import { opcionesActivas } from '@/lib/financiamiento';
 import { opcionesDelTipo } from '@/lib/financiamiento-reglas';
@@ -38,6 +39,7 @@ export default async function PaginaCotizar({ params, searchParams }: Props) {
   return (
     <>
       <Encabezado />
+      <RegistroEvento id={p.id} tipo="cotizacion" />
       <CotizadorPropiedad
         p={{ id: p.id, tipo: p.tipo, zona: p.zona, moneda, precio: p.precio, m2: conNegocio ? p.m2c : null }}
         opciones={opciones}

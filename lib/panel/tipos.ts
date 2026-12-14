@@ -37,6 +37,7 @@ export type PanelPropiedad = {
   avaluoUrl: string; // enlace temporal al archivo privado
   estudioUrl: string;
   correo: string;
+  correoGoogle: string; // correo de la cuenta de Google del dueño (si enlazó una)
   propietario: string;
   telefono: string;
   tokenFotos: string;

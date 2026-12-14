@@ -94,6 +94,7 @@ export async function cargarDatosPanel(): Promise<DatosPanel> {
       avaluoUrl: enlaces.get(p.id)?.[0] ?? '',
       estudioUrl: enlaces.get(p.id)?.[1] ?? '',
       correo: txt(p.propietario_correo),
+      correoGoogle: txt(p.propietario_correo_google),
       propietario: txt(p.propietario_nombre),
       telefono: txt(p.propietario_telefono),
       tokenFotos: p.token_fotos,

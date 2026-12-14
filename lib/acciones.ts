@@ -10,6 +10,10 @@ import { type PropiedadPublica, COLUMNAS, type Fila, aPublica, fotosDe } from '@
 import { CONFIG, type Respuestas, aQ, etiquetaTipo, evaluar, num, textoPresupuesto, v } from '@/lib/sintonia';
 import { iniciarEstudio } from '@/lib/inversion/mercado';
 import { buscarParaComprador } from '@/lib/radar/correr';
+import { googleDisponible } from '@/lib/cuenta/google';
+import { asegurarPerfil } from '@/lib/cuenta/perfil';
+import { usuarioActual } from '@/lib/cuenta/sesion';
+import { miembroActual } from '@/lib/panel/auth';
 import { supabaseServidor } from '@/lib/supabase/servidor';
 import { obtenerTipoCambio } from '@/lib/tipo-cambio';
 import { type RespuestasLimpias, validarRespuestas } from '@/lib/validacion';
@@ -120,10 +124,20 @@ export async function registrarPropietario(entrada: unknown): Promise<RespuestaP
     return { ok: false, error: 'El precio mínimo no puede ser mayor que el precio de venta.', campos: ['Precio mínimo que aceptaría'] };
   }
 
+  // Con Google activado, el propietario entra primero (así puede seguir su propiedad en /mi-cuenta).
+  // El equipo registra propiedades de clientes sin cuenta; si Google no está activado, se envía sin login como antes.
+  const equipo = await miembroActual();
+  const yo = equipo ? null : await usuarioActual();
+  if (!equipo && !yo && (await googleDisponible())) {
+    return { ok: false, error: 'Para publicar y seguir su propiedad, entre con su cuenta de Google.' };
+  }
+
   try {
     const db = supabaseServidor();
     const tc = (await obtenerTipoCambio()).valor;
-    const fila = prepararPropiedad(rl, tc);
+    // Si el correo del formulario es distinto al de Google, se guardan los dos
+    const fila = { ...prepararPropiedad(rl, tc), ...(yo ? { propietario_id: yo.id, propietario_correo_google: yo.correo } : {}) };
+    if (yo) await asegurarPerfil(yo).catch((e) => console.error('asegurarPerfil', e));
     const { data, error } = await db.from('propiedades').insert(fila).select('id, token_fotos').single();
     if (error || !data) throw error ?? new Error('sin datos');
     await db.from('historial').insert({ tipo: 'propiedad', ref_id: data.id, estado_anterior: null, estado_nuevo: 'Esperando fotos' });

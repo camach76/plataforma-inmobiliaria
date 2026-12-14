@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useState } from 'react';
 import { Modal } from '@/components/Modal';
+import { registrarEvento } from '@/lib/cuenta/eventos';
 import { registrarPrecalificacion } from '@/lib/precalificacion-acciones';
 import { conComas, esCorreoValido, numeroDeTexto, soloDigitos } from '@/lib/campos';
 import { enlaceWhatsApp } from '@/lib/formato';
@@ -163,7 +164,7 @@ export function AgendarVisita({ propiedadId, mensaje, bancos }: { propiedadId: s
     setPaso('listo');
   }
   const enlace = enlaceWhatsApp(`${mensaje}${via ? ` (${via})` : ''}`);
-  const Agendar = <div className="wiz-foot"><span /><a className="btn" target="_blank" rel="noopener noreferrer" href={enlace}>Agendar visita por WhatsApp</a></div>;
+  const Agendar = <div className="wiz-foot"><span /><a className="btn" target="_blank" rel="noopener noreferrer" href={enlace} onClick={() => { void registrarEvento(propiedadId, 'agendar'); }}>Agendar visita por WhatsApp</a></div>;
   const Select = (
     <select className="inp" aria-label="Banco" value={banco} onChange={(e) => setBanco(e.target.value)}>
       <option value="">Elija el banco…</option>

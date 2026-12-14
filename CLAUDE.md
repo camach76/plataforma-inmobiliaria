@@ -58,6 +58,9 @@ CRON_SECRET=
 | `/panel/sintonia` | Todas las coincidencias, altas y "casi" |
 | `/panel/radar` | Propiedades encontradas en otras páginas, por comprador, con su Sintonía y estado de seguimiento |
 | `/login` | Entrada del equipo |
+| `/mi-cuenta` | Panel del propietario (entra con Google): sus propiedades, estado y conteos de vistas, WhatsApp, visitas, precalificaciones y cotizaciones. Nunca datos de compradores |
+| `/exclusivas` | Propiedades exclusivas, solo con sesión de Google: rango de precio redondeado y botón "Me interesa" |
+| `/panel/exclusivas` | Solicitudes "Me interesa" de las exclusivas |
 
 El diseño ya está aprobado: copia el aspecto de `referencia/demo-diseno.html` (colores, tipografías Cormorant Garamond + Inter, tarjetas, anillo de Sintonía, panel). Ábrelo en el navegador para verlo funcionando.
 
@@ -107,3 +110,10 @@ Reglas del Radar:
 | `motor-sintonia.js` | Motor de Sintonía probado |
 | `casos-de-prueba.json` | Datos y resultados esperados para las pruebas del motor |
 | `servidor-anterior.gs` | Lógica del servidor de la versión anterior (Google Apps Script): cálculo del panel, catálogo, registro. Úsalo como guía, no como código a copiar |
+
+
+## Cuentas (Fase 3)
+
+- Google (Supabase Auth) es para propietarios y clientes; el equipo sigue con correo y contraseña. `/panel` exige que la sesión se haya abierto con contraseña (`lib/panel/sesion-equipo.ts`) y que el usuario exista en `equipo`: una cuenta de Google nunca entra.
+- Si Google no está activado en Supabase, el botón avisa y `/vender` se envía sin login. Pasos en `GUIA_GOOGLE_LOGIN.md`.
+- Las exclusivas solo salen en `/exclusivas` con sesión, con campos seguros (`lib/exclusivas-publico.ts`).
