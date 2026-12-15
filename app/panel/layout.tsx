@@ -37,7 +37,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div className="wrap">
           <Link className="brand" href="/panel" aria-label={`${MARCA} · panel`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/inmobo-logo-horizontal-oscuro.svg" alt={MARCA} />
+            <img src="/brand/inmobo-logo-header.svg" alt={MARCA} />
             <span className="panel-tag">Panel</span>
           </Link>
           <nav>
