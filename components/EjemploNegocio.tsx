@@ -17,7 +17,7 @@ export function EjemploNegocio() {
       </div>
       <div className="mini-datos">
         <div><small>Renta por m²</small><strong>US${renta} <span style={{ fontSize: 15 }}>/ m²</span></strong></div>
-        <div><small>Le queda al mes</small><strong style={{ color: rentable ? 'var(--atrio-cta)' : '#A32017' }}>{queda < 0 ? '-' : ''}US${Math.abs(queda).toLocaleString('en-US')}</strong></div>
+        <div><small>Le queda al mes</small><strong style={{ color: rentable ? 'var(--inmobo-cta)' : '#A32017' }}>{queda < 0 ? '-' : ''}US${Math.abs(queda).toLocaleString('en-US')}</strong></div>
         <div><small>Cuota · BAM 7.20 % a 10 años</small><strong style={{ fontSize: 22 }}>US${CUOTA.toLocaleString('en-US')}</strong></div>
         <div><small>Mantenimiento</small><strong style={{ fontSize: 22 }}>US${MANT}</strong></div>
       </div>

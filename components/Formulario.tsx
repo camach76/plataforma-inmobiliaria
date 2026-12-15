@@ -575,7 +575,7 @@ function ResultadoPropietario({ r, fotos, docs }: { r: Extract<RespuestaPropieta
         </p>
         {r.exclusiva && (
           <div className="okbox" style={{ marginTop: 16 }}>
-            <b>Ekaterina, de ATRIO, le contactará para coordinar la visita y el contrato de exclusividad.</b>
+            <b>Ekaterina, de INMOBO, le contactará para coordinar la visita y el contrato de exclusividad.</b>
           </div>
         )}
       </div>
@@ -614,7 +614,7 @@ function ResultadoPropietario({ r, fotos, docs }: { r: Extract<RespuestaPropieta
               <div className="okbox">
                 <div className="serif" style={{ fontSize: 26 }}>
                   {r.exclusiva
-                    ? 'Su propiedad quedó registrada como exclusiva ATRIO.'
+                    ? 'Su propiedad quedó registrada como exclusiva INMOBO.'
                     : resumen.publicada && !r.privado ? 'Su propiedad ya está publicada.' : 'Su propiedad quedó registrada como listado privado.'}
                 </div>
                 {resumen.subidas} {resumen.subidas === 1 ? 'foto recibida' : 'fotos recibidas'}.{' '}

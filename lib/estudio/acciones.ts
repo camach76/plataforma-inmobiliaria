@@ -60,7 +60,7 @@ export async function enviarEstudioAlPropietario(id: unknown): Promise<Res<{ env
   if (!p?.correo) return { ok: false, error: 'La propiedad no tiene correo del propietario.' };
   const pdf = await bajarPdf(i.data);
   if (!pdf) return { ok: false, error: 'No se pudo leer el PDF.' };
-  const r = await enviarEstudioPorCorreo({ para: p.correo, nombre: p.nombre, titulo: tituloDeSujeto(p.sujeto), pdf, nombreArchivo: 'Estudio-de-mercado-ATRIO.pdf' });
+  const r = await enviarEstudioPorCorreo({ para: p.correo, nombre: p.nombre, titulo: tituloDeSujeto(p.sujeto), pdf, nombreArchivo: 'Estudio-de-mercado-INMOBO.pdf' });
   if (!r.ok) return { ok: false, error: r.error };
   await db.from('estudios_mercado').update({ estado: 'enviado', enviado_a: p.correo, fecha_envio: new Date().toISOString(), error: null }).eq('id', i.data);
   refrescar();
@@ -81,7 +81,7 @@ export async function estudioDePropiedades(ids: unknown): Promise<Res<{ id: stri
   for (const f of data ?? []) {
     if (f.operacion === 'Rentar') continue; // solo precios de venta
     const c = normalizarComparable({
-      origen: 'propia', portal: 'ATRIO', url: null, tipo: f.tipo ?? '', zona: f.zona ?? '', m2: f.m2_construccion == null ? null : Number(f.m2_construccion),
+      origen: 'propia', portal: 'INMOBO', url: null, tipo: f.tipo ?? '', zona: f.zona ?? '', m2: f.m2_construccion == null ? null : Number(f.m2_construccion),
       dormitorios: f.dormitorios, precio: f.precio == null ? null : Number(f.precio), moneda: f.moneda, fechaPublicacion: f.creado,
     }, 'US$', tc, ahora);
     if (c) lista.push(c);

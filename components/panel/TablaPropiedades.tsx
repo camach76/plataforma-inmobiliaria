@@ -82,12 +82,12 @@ export function TablaPropiedades({ propiedades, compradores, sintonias, origen }
                         <div><span className="muted">Precio mínimo:</span> <Monto moneda={aMoneda(p.moneda)} valor={p.precioMinimo} etiqueta="Original" /></div>
                         <div><span className="muted">Condominio o edificio:</span> {p.condominioNota || '—'}</div>
                         <div><span className="muted">Servicio:</span> {p.servicio || '—'}</div>
-                        <div><span className="muted">Publicación:</span> {p.visibilidad === 'exclusiva' ? 'Exclusiva ATRIO' : 'Abierta al público'}</div>
+                        <div><span className="muted">Publicación:</span> {p.visibilidad === 'exclusiva' ? 'Exclusiva INMOBO' : 'Abierta al público'}</div>
                         {p.visibilidad === 'exclusiva' && <div><span className="muted">Abogado de confianza:</span> {p.abogado || '—'}</div>}
                         {p.precioRenta != null && <div><span className="muted">Renta mensual:</span> <Monto moneda={p.monedaRenta} valor={p.precioRenta} etiqueta="Original" sufijo=" / mes" /></div>}
                         <div><span className="muted">Hipoteca:</span> {p.bancoHipoteca || 'Sin hipoteca registrada'}</div>
-                        <div><span className="muted">Fotos:</span> {p.fotos.length ? `${p.fotos.length} subidas` : 'Pendiente de fotos'}{p.fotosProfesionales && ' · ATRIO toma fotos profesionales'}</div>
-                        {p.estudioAtrio && <div><span className="muted">¿Quiere estudio de mercado ATRIO?</span> {p.estudioAtrio}</div>}
+                        <div><span className="muted">Fotos:</span> {p.fotos.length ? `${p.fotos.length} subidas` : 'Pendiente de fotos'}{p.fotosProfesionales && ' · INMOBO toma fotos profesionales'}</div>
+                        {p.estudioInmobo && <div><span className="muted">¿Quiere estudio de mercado INMOBO?</span> {p.estudioInmobo}</div>}
                         {(p.avaluoUrl || p.estudioUrl) && (
                           <div>
                             {p.avaluoUrl && <a target="_blank" rel="noopener noreferrer" href={p.avaluoUrl}>Ver avalúo</a>}

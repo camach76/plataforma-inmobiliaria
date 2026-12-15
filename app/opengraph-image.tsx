@@ -4,12 +4,12 @@ import { OG, OG_TAMANO, fotoPortadaDato, logoDato } from '@/lib/og';
 
 export const size = OG_TAMANO;
 export const contentType = 'image/png';
-export const alt = 'ATRIO · Bienes Raíces Guatemala';
+export const alt = 'INMOBO · Bienes Raíces Guatemala';
 
 /** Imagen al compartir el sitio (WhatsApp, Facebook): fondo jade, logo oscuro y eslogan. */
 export default async function Imagen() {
   const foto = await fotoPortadaDato();
-  const logo = await logoDato('atrio-logo-horizontal-oscuro.svg');
+  const logo = await logoDato('inmobo-logo-horizontal-oscuro.svg');
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: OG.jade, color: '#FFFFFF' }}>

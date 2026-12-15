@@ -156,7 +156,7 @@ export const FORM_COMPRADOR: Formulario = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Formulario del propietario (Fase 1, reunión con el equipo ATRIO)    */
+/* Formulario del propietario (Fase 1, reunión con el equipo INMOBO)    */
 /* ------------------------------------------------------------------ */
 
 export const MONEDAS = ['Quetzales (Q)', 'Dólares (US$)'];
@@ -173,11 +173,13 @@ const txt = (r: Resp, k: string) => String(r[k] ?? '');
 export const K_VISIBILIDAD = '¿Cómo quiere publicar su propiedad?';
 export const K_OPERACION = '¿Quiere vender o rentar?';
 export const OP_ABIERTA = 'Abierta al público';
-export const OP_EXCLUSIVA = 'Exclusiva ATRIO';
+export const OP_EXCLUSIVA = 'Exclusiva INMOBO';
+export const OP_EXCLUSIVA_VIEJA = 'Exclusiva ATRIO'; // como quedó guardada en las respuestas de antes del cambio de marca
 
 export const incluyeVenta = (r: Resp) => ['Vender', 'Cualquiera de las dos'].includes(txt(r, K_OPERACION));
 export const incluyeRenta = (r: Resp) => ['Rentar', 'Cualquiera de las dos'].includes(txt(r, K_OPERACION));
-export const esExclusiva = (r: Resp) => txt(r, K_VISIBILIDAD) === OP_EXCLUSIVA;
+export const esOpcionExclusiva = (v: unknown) => v === OP_EXCLUSIVA || v === OP_EXCLUSIVA_VIEJA;
+export const esExclusiva = (r: Resp) => esOpcionExclusiva(txt(r, K_VISIBILIDAD));
 const esTerreno = (r: Resp) => txt(r, 'Tipo de propiedad') === 'Terreno';
 const noEsTerreno = (r: Resp) => !esTerreno(r);
 /** El IUSI solo se pide en locales, oficinas, bodegas y comerciales. */
@@ -195,10 +197,10 @@ export const FORM_PROPIETARIO: Formulario = {
   pasos: [
     { titulo: 'Cómo publicar', campos: [
       F(K_VISIBILIDAD, 'una', { req: true, ops: [OP_ABIERTA, OP_EXCLUSIVA],
-        ayuda: 'Abierta al público: aparece en nuestro catálogo. Exclusiva ATRIO: servicio completo incluido en la comisión del 5%, sin cobro aparte.' }),
-      F('nota-exclusiva-significado', 'nota', { texto: 'Exclusiva no significa que nadie más la pueda vender: significa que todo pasa por ATRIO, aunque se comparta con otros asesores.' }),
+        ayuda: 'Abierta al público: aparece en nuestro catálogo. Exclusiva INMOBO: servicio completo incluido en la comisión del 5%, sin cobro aparte.' }),
+      F('nota-exclusiva-significado', 'nota', { texto: 'Exclusiva no significa que nadie más la pueda vender: significa que todo pasa por INMOBO, aunque se comparta con otros asesores.' }),
       F('nota-exclusiva-incluye', 'nota', { si: esExclusiva, texto: 'Su servicio exclusivo incluye, dentro de la comisión del 5% y sin cobro aparte:\n• Estudio de mercado\n• Revisión registral\n• Visita de campo\n• Fotos profesionales\n• Abogado aliado con tarifa especial (opcional)\nSe firma un contrato de exclusividad. Su propiedad no aparece en el catálogo público.' }),
-      F('¿Tiene abogado de confianza?', 'una', { si: esExclusiva, ops: ['Sí', 'No, quiero el abogado aliado de ATRIO'] }),
+      F('¿Tiene abogado de confianza?', 'una', { si: esExclusiva, ops: ['Sí', 'No, quiero el abogado aliado de INMOBO'] }),
     ] },
     { titulo: 'Sus datos', campos: [
       F('Nombre completo', 'texto', { req: true }),
@@ -227,7 +229,7 @@ export const FORM_PROPIETARIO: Formulario = {
       // Avalúo y estudio de mercado
       F('¿Cuenta con avalúo?', 'una', { req: true, ops: ['Sí', 'No'], adjunto: 'avaluo', medio: true, ayuda: 'Si tiene el archivo, puede subirlo (es opcional).' }),
       F('¿Tiene estudio de mercado?', 'una', { req: true, ops: ['Sí', 'No'], adjunto: 'estudio', medio: true, ayuda: 'Si tiene el archivo, puede subirlo (es opcional).' }),
-      F('¿Desea que ATRIO le haga un estudio de mercado para definir el precio?', 'una', { si: (r) => !esExclusiva(r) && sinDocsNiEstudio(r), ops: ['Sí', 'No'] }),
+      F('¿Desea que INMOBO le haga un estudio de mercado para definir el precio?', 'una', { si: (r) => !esExclusiva(r) && sinDocsNiEstudio(r), ops: ['Sí', 'No'] }),
       F('nota-estudio-incluido', 'nota', { si: (r) => esExclusiva(r) && sinDocsNiEstudio(r), texto: 'Estudio de mercado: incluido en su servicio exclusivo.' }),
       // Hipoteca
       F('¿Tiene hipoteca o gravamen vigente?', 'una', { req: true, ops: ['Sí', 'No'] }),
@@ -238,7 +240,7 @@ export const FORM_PROPIETARIO: Formulario = {
       F('Tipo de propiedad', 'una', { req: true, ops: TIPOS }),
       F('Zona o municipio', 'una', { req: true, ops: ZONAS }),
       F('Dirección exacta', 'texto', { req: true, ayuda: 'Confidencial: solo para coordinar visitas' }),
-      F('Nombre del condominio o edificio', 'texto', { ayuda: 'Solo lo ve el equipo ATRIO, no se publica.' }),
+      F('Nombre del condominio o edificio', 'texto', { ayuda: 'Solo lo ve el equipo INMOBO, no se publica.' }),
       F('Seguridad', 'una', { req: true, ops: ['Condominio cerrado con garita', 'Residencial con garita', 'Calle abierta'] }),
       F('Amenidades del condominio', 'varias', { ops: AMENIDADES }),
       F('Cuota de mantenimiento mensual', 'dinero', { medio: true }),
@@ -286,7 +288,7 @@ export const FORM_PROPIETARIO: Formulario = {
     ] },
     { titulo: 'Fotos y documentos', fotos: true, campos: [
       F('Las fotos las subiré después', 'casilla', { ayuda: 'Puede continuar sin fotos. Quedará pendiente y le damos un link para subirlas cuando quiera.' }),
-      F('Quiero que ATRIO tome fotos profesionales', 'casilla', { si: (r) => !esExclusiva(r) }),
+      F('Quiero que INMOBO tome fotos profesionales', 'casilla', { si: (r) => !esExclusiva(r) }),
       F('nota-fotos-incluidas', 'nota', { si: esExclusiva, texto: 'Fotos profesionales: incluidas en su servicio exclusivo.' }),
       F('¿Qué documentos tiene disponibles?', 'varias', {
         ops: DOCUMENTOS,

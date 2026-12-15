@@ -83,7 +83,7 @@ export function normalizarComparable(c: CrudoComparable, monedaEstudio: MonedaEs
   if (m2 <= 0) return null;
   const precio = convertirMonto(c.precio, m, monedaEstudio, tc);
   return {
-    origen: c.origen, portal: c.portal || (c.origen === 'propia' ? 'ATRIO' : 'Portal'), url: c.url ?? null,
+    origen: c.origen, portal: (c.portal === 'ATRIO' ? 'INMOBO' : c.portal) || (c.origen === 'propia' ? 'INMOBO' : 'Portal'), url: c.url ?? null,
     tipo: c.tipo, zona: c.zona, m2, dormitorios: typeof c.dormitorios === 'number' ? c.dormitorios : null,
     precio: Math.round(precio), precioM2: Math.round((precio / m2) * 100) / 100, dias: diasPublicada(c.fechaPublicacion, ahora),
   };

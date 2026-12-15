@@ -5,13 +5,13 @@ import { obtenerPublica } from '@/lib/propiedades';
 
 export const size = OG_TAMANO;
 export const contentType = 'image/png';
-export const alt = 'Propiedad en ATRIO';
+export const alt = 'Propiedad en INMOBO';
 
 /** Imagen al compartir una propiedad: foto principal y cintillo jade con precio, zona y logo. */
 export default async function Imagen({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const p = await obtenerPublica(id).catch(() => null);
-  const logo = await logoDato('atrio-logo-horizontal-oscuro.svg');
+  const logo = await logoDato('inmobo-logo-horizontal-oscuro.svg');
   // next/og solo dibuja JPG/PNG: las fotos de ejemplo (SVG) usan la foto de portada de respaldo.
   const foto = p?.fotos.find((u) => /\.(jpe?g|png)(\?|$)/i.test(u));
   const respaldo = foto ? '' : await fotoPortadaDato();

@@ -31,7 +31,7 @@ export default async function EditarEstudio({ params }: { params: Promise<{ id: 
           <div className="est-kpi"><b>{r.medianaM2 != null ? `${m} ${n(r.medianaM2)}` : '—'}</b><span>Mediana por m²{r.promedioM2 != null ? ` · promedio ${n(r.promedioM2)}` : ''}</span></div>
           <div className="est-kpi"><b>{r.posicionTexto}</b><span>Posición del precio actual</span></div>
           <div className="est-kpi"><b>{r.diasTexto}</b><span>Días publicados (promedio)</span></div>
-          <div className="est-kpi"><b>{r.usados}</b><span>{r.propiasUsadas} de ATRIO · {r.webUsadas} de portales · {r.busquedas} búsquedas web</span></div>
+          <div className="est-kpi"><b>{r.usados}</b><span>{r.propiasUsadas} de INMOBO · {r.webUsadas} de portales · {r.busquedas} búsquedas web</span></div>
         </div>
       )}
       {r?.nota && <div className="box" style={{ marginBottom: 12 }}><b>{r.nota}.</b> Quite o agregue comparables, o corrija a mano antes de enviar.</div>}

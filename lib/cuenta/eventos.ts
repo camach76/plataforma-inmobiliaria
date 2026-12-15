@@ -2,7 +2,7 @@
 
 import { cookies, headers } from 'next/headers';
 import { z } from 'zod';
-import { COOKIE_EVENTOS, TIPOS_DESDE_NAVEGADOR, anotarEvento, esBot, yaRegistrado, type TipoEvento } from '@/lib/cuenta/eventos-puro';
+import { COOKIE_EVENTOS, COOKIE_EVENTOS_VIEJA, TIPOS_DESDE_NAVEGADOR, anotarEvento, esBot, yaRegistrado, type TipoEvento } from '@/lib/cuenta/eventos-puro';
 import { usuarioActual } from '@/lib/cuenta/sesion';
 import { miembroActual } from '@/lib/panel/auth';
 import { esPublicable } from '@/lib/propiedades-publica';
@@ -24,7 +24,7 @@ export async function registrarEvento(id: unknown, tipo: unknown): Promise<void>
 
     const jar = await cookies();
     const ahora = Date.now();
-    const previa = jar.get(COOKIE_EVENTOS)?.value;
+    const previa = jar.get(COOKIE_EVENTOS)?.value ?? jar.get(COOKIE_EVENTOS_VIEJA)?.value;
     if (yaRegistrado(previa, v.data.tipo as TipoEvento, v.data.id, ahora)) return;
 
     const db = supabaseServidor();

@@ -5,7 +5,8 @@ export type TipoEvento = (typeof TIPOS_EVENTO)[number];
 /** Los que puede mandar el navegador. La precalificación la anota el servidor al guardar la solicitud. */
 export const TIPOS_DESDE_NAVEGADOR = ['vista', 'whatsapp', 'agendar', 'cotizacion'] as const;
 
-export const COOKIE_EVENTOS = 'atrio_ev';
+export const COOKIE_EVENTOS = 'inmobo_ev';
+export const COOKIE_EVENTOS_VIEJA = 'atrio_ev'; // nombre de antes del cambio de marca
 const MAX_ENTRADAS = 40;
 const UTC_GT = -6 * 3600e3; // Guatemala no cambia de hora
 

@@ -156,7 +156,7 @@ export async function ejecutarEstudio(id: string, opciones: { buscar: boolean } 
     // Abierta y lista: se envía sola al propietario (si hay correo configurado). Exclusiva o pocos datos: queda en revisión.
     if (estado === 'listo' && f.creado_por === 'auto' && correo) {
       if (correoConfigurado()) {
-        const r = await enviarEstudioPorCorreo({ para: correo, nombre, titulo, pdf, nombreArchivo: 'Estudio-de-mercado-ATRIO.pdf' });
+        const r = await enviarEstudioPorCorreo({ para: correo, nombre, titulo, pdf, nombreArchivo: 'Estudio-de-mercado-INMOBO.pdf' });
         if (r.ok) await db.from('estudios_mercado').update({ estado: 'enviado', enviado_a: correo, fecha_envio: new Date().toISOString(), error: null }).eq('id', id);
         else await db.from('estudios_mercado').update({ error: `No se pudo enviar el correo: ${r.error}`.slice(0, 500) }).eq('id', id);
       } // sin llave de Resend: queda 'listo' y visible en /mi-cuenta

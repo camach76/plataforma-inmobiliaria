@@ -39,7 +39,7 @@ export default async function MiCuenta({ searchParams }: Props) {
           disponible={await googleDisponible()}
           siguiente="/mi-cuenta"
           eyebrow="Mi cuenta"
-          titulo="Siga su propiedad en ATRIO"
+          titulo="Siga su propiedad en INMOBO"
           texto="Entre con su cuenta de Google para ver cuántas personas miran su propiedad, piden una visita o se interesan por ella."
           boton="Entrar con Google"
           errorLogin={sp.login === 'error'}
@@ -98,7 +98,7 @@ export default async function MiCuenta({ searchParams }: Props) {
                     : <span className="muted" style={{ fontSize: 13.5 }}>{p.estado === 'Exclusiva en proceso' ? 'Es exclusiva: no aparece en el catálogo público.' : 'Todavía no aparece en el catálogo.'}</span>}
                   <div className="acciones-dueno">
                     <Link className="btn" href={`/fotos/${p.id}?t=${p.tokenFotos}`}>Subir o cambiar fotos</Link>
-                    <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(`Hola, soy el propietario de la propiedad ${p.id} (${p.tipo}${p.zona ? ` en ${p.zona}` : ''}) y quiero hablar con ATRIO.`)}>Hablar con ATRIO</a>
+                    <a className="btn ghost" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(`Hola, soy el propietario de la propiedad ${p.id} (${p.tipo}${p.zona ? ` en ${p.zona}` : ''}) y quiero hablar con INMOBO.`)}>Hablar con INMOBO</a>
                   </div>
                 </div>
               </div>
@@ -138,7 +138,7 @@ export default async function MiCuenta({ searchParams }: Props) {
           ))}
         </section>
         <p className="muted" style={{ fontSize: 13, marginTop: 18 }}>
-          Por su privacidad y la de los compradores, aquí solo ve cantidades. Los datos de quienes se interesan los maneja el equipo de ATRIO.
+          Por su privacidad y la de los compradores, aquí solo ve cantidades. Los datos de quienes se interesan los maneja el equipo de INMOBO.
         </p>
       </div>
       <Pie />

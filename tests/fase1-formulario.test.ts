@@ -178,7 +178,7 @@ describe('Fase 1 · lo confidencial y las exclusivas no salen en lo público', (
     expect(tituloDe({ tipo: 'Casa en condominio' })).toBe('Casa en condominio');
   });
   it('una exclusiva queda privada y no es publicable', () => {
-    const v = ok({ ...ventaCasa(), '¿Cómo quiere publicar su propiedad?': 'Exclusiva ATRIO', '¿Tiene abogado de confianza?': 'No, quiero el abogado aliado de ATRIO' });
+    const v = ok({ ...ventaCasa(), '¿Cómo quiere publicar su propiedad?': 'Exclusiva INMOBO', '¿Tiene abogado de confianza?': 'No, quiero el abogado aliado de INMOBO' });
     if (!v.ok) throw new Error('debía validar');
     const f = prepararPropiedad(v.respuestas, 7.7);
     expect(f.visibilidad).toBe('exclusiva');
@@ -207,13 +207,13 @@ describe('Fase 1 · preguntas condicionales y campos nuevos', () => {
     expect(ok({ ...hip, '¿Con qué banco?': 'Otro' }).ok).toBe(false);
     expect(ok({ ...hip, '¿Con qué banco?': 'Otro', '¿Cuál otro banco?': 'Banrural' }).ok).toBe(true);
   });
-  it('estudio de mercado de ATRIO: se pregunta si no tiene avalúo ni estudio (y es abierta)', () => {
-    const r = limpiarOcultos(FORM_PROPIETARIO, { ...ventaCasa(), '¿Desea que ATRIO le haga un estudio de mercado para definir el precio?': 'Sí' });
-    expect(r['¿Desea que ATRIO le haga un estudio de mercado para definir el precio?']).toBe('Sí');
-    const conAvaluo = limpiarOcultos(FORM_PROPIETARIO, { ...ventaCasa(), '¿Cuenta con avalúo?': 'Sí', '¿Desea que ATRIO le haga un estudio de mercado para definir el precio?': 'Sí' });
-    expect(conAvaluo['¿Desea que ATRIO le haga un estudio de mercado para definir el precio?']).toBeUndefined();
-    const excl = limpiarOcultos(FORM_PROPIETARIO, { ...ventaCasa(), '¿Cómo quiere publicar su propiedad?': 'Exclusiva ATRIO', '¿Desea que ATRIO le haga un estudio de mercado para definir el precio?': 'Sí' });
-    expect(excl['¿Desea que ATRIO le haga un estudio de mercado para definir el precio?']).toBeUndefined();
+  it('estudio de mercado de INMOBO: se pregunta si no tiene avalúo ni estudio (y es abierta)', () => {
+    const r = limpiarOcultos(FORM_PROPIETARIO, { ...ventaCasa(), '¿Desea que INMOBO le haga un estudio de mercado para definir el precio?': 'Sí' });
+    expect(r['¿Desea que INMOBO le haga un estudio de mercado para definir el precio?']).toBe('Sí');
+    const conAvaluo = limpiarOcultos(FORM_PROPIETARIO, { ...ventaCasa(), '¿Cuenta con avalúo?': 'Sí', '¿Desea que INMOBO le haga un estudio de mercado para definir el precio?': 'Sí' });
+    expect(conAvaluo['¿Desea que INMOBO le haga un estudio de mercado para definir el precio?']).toBeUndefined();
+    const excl = limpiarOcultos(FORM_PROPIETARIO, { ...ventaCasa(), '¿Cómo quiere publicar su propiedad?': 'Exclusiva INMOBO', '¿Desea que INMOBO le haga un estudio de mercado para definir el precio?': 'Sí' });
+    expect(excl['¿Desea que INMOBO le haga un estudio de mercado para definir el precio?']).toBeUndefined();
   });
   it('dormitorios, baños y parqueos: del 1 al 10 y "10+"', () => {
     expect(ok({ ...ventaCasa(), Dormitorios: 0 }).ok).toBe(false);
@@ -294,7 +294,7 @@ describe('Fase 1 · el motor de Sintonía con los campos nuevos', () => {
 });
 
 describe('Fase 1 · ajustes tras prueba', () => {
-  const exclusiva = () => ({ ...ventaCasa(), '¿Cómo quiere publicar su propiedad?': 'Exclusiva ATRIO' });
+  const exclusiva = () => ({ ...ventaCasa(), '¿Cómo quiere publicar su propiedad?': 'Exclusiva INMOBO' });
   it('exclusiva: no pregunta el tipo de servicio y guarda "Servicio integral hasta el cierre"', () => {
     const sinServicio = sin(exclusiva(), '¿Qué tipo de servicio le interesa?');
     const r = ok(sinServicio);

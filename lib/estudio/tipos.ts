@@ -18,7 +18,7 @@ export type Sujeto = {
 
 export type Comparable = {
   origen: 'propia' | 'web';
-  portal: string; // "ATRIO" o el nombre del portal
+  portal: string; // "INMOBO" o el nombre del portal
   url: string | null; // solo los anuncios de portales públicos
   tipo: string;
   zona: string;

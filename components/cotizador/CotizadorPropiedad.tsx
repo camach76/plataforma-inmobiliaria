@@ -48,7 +48,7 @@ export function CotizadorPropiedad({ p, opciones, inicial, estudio, mcEnUrl }: {
   // El banco que eligió se recuerda para la precalificación al agendar visita
   useEffect(() => {
     if (fin.tipo !== 'banco' || !fin.opcion) return;
-    try { localStorage.setItem('atrio-banco', fin.opcion.entidad); } catch { /* sin almacenamiento: no pasa nada */ }
+    try { localStorage.setItem('inmobo-banco', fin.opcion.entidad); } catch { /* sin almacenamiento: no pasa nada */ }
   }, [fin.tipo, fin.opcion]);
 
   // La propiedad vista desde la moneda del crédito (el precio se convierte con el tipo de cambio del día).

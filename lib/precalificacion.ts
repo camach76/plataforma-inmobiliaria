@@ -8,7 +8,7 @@ export const ETIQUETA_PRECAL: Record<EstadoPrecal, string> = {
   nueva: 'Nueva', enviada_al_banco: 'Enviada al banco', precalificado: 'Precalificado', no_califica: 'No califica',
 };
 export const MONEDAS_INGRESO = ['Quetzales (Q)', 'Dólares (US$)'] as const;
-export const TEXTO_AUTORIZO = 'Autorizo a ATRIO a compartir estos datos con el banco seleccionado para mi precalificación';
+export const TEXTO_AUTORIZO = 'Autorizo a INMOBO a compartir estos datos con el banco seleccionado para mi precalificación';
 
 /** NIT de Guatemala: números y un dígito verificador (0-9 o K). Devuelve "1234567-8" o null. */
 export function normalizarNit(s: string): string | null {

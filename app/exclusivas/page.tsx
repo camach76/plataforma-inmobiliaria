@@ -33,8 +33,8 @@ export default async function Exclusivas({ searchParams }: Props) {
         <AccesoGoogle
           disponible={await googleDisponible()}
           siguiente="/exclusivas"
-          eyebrow="Exclusivas ATRIO"
-          titulo="Propiedades que no están en ningún portal, solo para clientes ATRIO"
+          eyebrow="Exclusivas INMOBO"
+          titulo="Propiedades que no están en ningún portal, solo para clientes INMOBO"
           texto="Son propiedades que sus dueños nos confiaron en exclusiva. No las encontrará en otras páginas: las ofrecemos solo a clientes registrados."
           boton="Entrar con Google para verlas"
           errorLogin={sp.login === 'error'}
@@ -57,9 +57,9 @@ export default async function Exclusivas({ searchParams }: Props) {
       <Encabezado />
       <div className="wrap">
         <div className="excl-intro">
-          <div className="eyebrow" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Candado /> Exclusivas ATRIO</div>
+          <div className="eyebrow" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Candado /> Exclusivas INMOBO</div>
           <h1>Propiedades que no están en ningún portal</h1>
-          <p className="muted">Solo para clientes ATRIO. Por privacidad de sus dueños mostramos un rango de precio; los detalles y la ubicación se los damos al hablar con nosotros.</p>
+          <p className="muted">Solo para clientes INMOBO. Por privacidad de sus dueños mostramos un rango de precio; los detalles y la ubicación se los damos al hablar con nosotros.</p>
         </div>
         {tarjetas === null && <div className="empty"><h3>No pudimos cargar las exclusivas</h3>Intente de nuevo en unos minutos.</div>}
         {tarjetas && tarjetas.length === 0 && (

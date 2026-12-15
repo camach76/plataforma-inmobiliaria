@@ -1,14 +1,14 @@
 import 'server-only';
 import React from 'react';
-import { Circle, Document, Link, Page, Path, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from '@react-pdf/renderer';
-import { LOGO_ALTO, LOGO_ANCHO, LOGO_TRAZOS } from '@/lib/estudio/logo';
+import { Circle, Document, G, Link, Page, Path, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from '@react-pdf/renderer';
+import { LOGO_HORIZONTAL, LOGO_PRINCIPAL, type LogoTrazos } from '@/lib/estudio/logo';
 import { puntosDeMapa } from '@/lib/estudio/zonas';
 import type { Comparable, Resultados, Sujeto } from '@/lib/estudio/tipos';
 
-// Marca ATRIO (referencia/atrio/MARCA.md)
+// Marca INMOBO (inmobo/MARCA.md)
 const C = { jade: '#0F3D3E', champan: '#C59B6D', marfil: '#F7F5F0', blanco: '#FFFFFF', texto: '#1C2321', esmeralda: '#1B7A6E', piedra: '#EFEBE3', linea: '#E6E1D7', gris: '#4A5A57' };
 
-export const TEXTO_NOTA = 'Estudio de referencia basado en anuncios públicos y propiedades ATRIO. No es un avalúo.';
+export const TEXTO_NOTA = 'Estudio de referencia basado en anuncios públicos y propiedades INMOBO. No es un avalúo.';
 
 const st = StyleSheet.create({
   pagina: { backgroundColor: C.marfil, padding: 40, fontFamily: 'Helvetica', fontSize: 10, color: C.texto },
@@ -34,11 +34,16 @@ const numero = (n: number, dec = 0) => n.toLocaleString('en-US', { maximumFracti
 const dinero = (n: number, m: string, dec = 0) => `${m} ${numero(n, dec)}`;
 const fechaLarga = (d: Date) => d.toLocaleDateString('es-GT', { timeZone: 'America/Guatemala', day: 'numeric', month: 'long', year: 'numeric' });
 
-function Logo({ alto = 28 }: { alto?: number }) {
-  const ancho = (alto * LOGO_ANCHO) / LOGO_ALTO;
+/** Horizontal para el encabezado de cada página; principal (vertical) para la portada. */
+function Logo({ alto = 28, logo = LOGO_HORIZONTAL }: { alto?: number; logo?: LogoTrazos }) {
+  const ancho = (alto * logo.ancho) / logo.alto;
   return (
-    <Svg width={ancho} height={alto} viewBox={`0 0 ${LOGO_ANCHO} ${LOGO_ALTO}`}>
-      {LOGO_TRAZOS.map((t, i) => <Path key={i} d={t.d} fill={t.fill} fillRule="evenodd" />)}
+    <Svg width={ancho} height={alto} viewBox={`0 0 ${logo.ancho} ${logo.alto}`}>
+      {logo.elementos.map((t, i) => (
+        <G key={i} transform={t.transform}>
+          <Path d={t.d} fill={t.fill} stroke={t.stroke} strokeWidth={t.strokeWidth} strokeLinejoin={t.stroke ? 'miter' : undefined} />
+        </G>
+      ))}
     </Svg>
   );
 }
@@ -146,13 +151,13 @@ export function DocumentoEstudio({ d }: { d: DatosPdf }) {
   const puntosMapa = puntosDelEstudio(d.sujeto, d.comparables);
 
   return (
-    <Document title={`Estudio de mercado · ${d.titulo}`} author="ATRIO Bienes Raíces" subject="Estudio de mercado">
+    <Document title={`Estudio de mercado · ${d.titulo}`} author="INMOBO Bienes Raíces" subject="Estudio de mercado">
       {/* 1) Portada */}
       <Page size="A4" style={{ ...st.pagina, padding: 0 }}>
         <View style={{ padding: 50, flexGrow: 1 }}>
-          <Logo alto={44} />
-          <View style={{ marginTop: 190 }}>
-            <Text style={{ fontSize: 11, color: C.champan, letterSpacing: 2, textTransform: 'uppercase', fontFamily: 'Helvetica-Bold' }}>ATRIO · Bienes Raíces Guatemala</Text>
+          <Logo alto={110} logo={LOGO_PRINCIPAL} />
+          <View style={{ marginTop: 120 }}>
+            <Text style={{ fontSize: 11, color: C.champan, letterSpacing: 2, textTransform: 'uppercase', fontFamily: 'Helvetica-Bold' }}>INMOBO · Bienes Raíces Guatemala</Text>
             <Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 42, color: C.jade, marginTop: 10 }}>Estudio de mercado</Text>
             <Text style={{ fontSize: 20, color: C.texto, marginTop: 14 }}>{d.titulo}</Text>
             {d.sujeto && <Text style={{ fontSize: 12, color: C.gris, marginTop: 6 }}>{d.sujeto.operacion === 'Rentar' ? 'En renta' : d.sujeto.operacion === 'Vender' ? 'En venta' : 'En venta y renta'}</Text>}
@@ -208,7 +213,7 @@ export function DocumentoEstudio({ d }: { d: DatosPdf }) {
           <View style={st.kpi}>
             <Text style={st.kpiEt}>Comparables usados</Text>
             <Text style={st.kpiV}>{r.usados}</Text>
-            <Text style={st.kpiS}>{r.propiasUsadas} de ATRIO · {r.webUsadas} de portales públicos</Text>
+            <Text style={st.kpiS}>{r.propiasUsadas} de INMOBO · {r.webUsadas} de portales públicos</Text>
           </View>
           {r.rentaRecomendadaM2 != null && (
             <View style={st.kpi}>
@@ -266,7 +271,7 @@ export function DocumentoEstudio({ d }: { d: DatosPdf }) {
         <Cabecera fecha={fecha} titulo="Estudio de mercado" />
         <Text style={st.h1}>Metodología y nota</Text>
         <Text style={{ lineHeight: 1.5 }}>
-          Reunimos propiedades de ATRIO y anuncios vigentes de portales públicos del mismo tipo y zona, con un tamaño parecido. Se descartan los anuncios sin precio o sin metros cuadrados. Los metros en varas² se convierten a m² (1 vara² = 0.6987 m²) y los precios en otra moneda se convierten con el tipo de cambio de referencia del Banguat.
+          Reunimos propiedades de INMOBO y anuncios vigentes de portales públicos del mismo tipo y zona, con un tamaño parecido. Se descartan los anuncios sin precio o sin metros cuadrados. Los metros en varas² se convierten a m² (1 vara² = 0.6987 m²) y los precios en otra moneda se convierten con el tipo de cambio de referencia del Banguat.
         </Text>
         <Text style={{ ...st.h2 }}>Cómo se calcula</Text>
         <Text style={{ lineHeight: 1.5 }}>
@@ -281,7 +286,7 @@ export function DocumentoEstudio({ d }: { d: DatosPdf }) {
           <Text style={st.gris}>Es una referencia para fijar un precio de salida; no sustituye a un avalúo profesional.</Text>
         </View>
         <Text style={st.h2}>Contacto</Text>
-        <Text>ATRIO · Bienes Raíces Guatemala</Text>
+        <Text>INMOBO · Bienes Raíces Guatemala</Text>
         {whatsTexto !== '' && <Text style={{ marginTop: 3 }}>WhatsApp: {whatsTexto}</Text>}
         <Text style={{ marginTop: 3, color: C.gris }}>Tu próximo espacio en Guatemala.</Text>
         <Pie nota={TEXTO_NOTA} />

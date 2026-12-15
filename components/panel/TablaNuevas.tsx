@@ -37,7 +37,7 @@ export function TablaNuevas({ propiedades }: { propiedades: PanelPropiedad[] }) 
                   {p.fotos.length === 0 && <span className="status st-esp">pendiente de fotos</span>}
                 </td>
                 <td style={{ whiteSpace: 'nowrap', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(`Hola ${primerNombre(p.propietario)}, le escribimos de ATRIO sobre su propiedad ${p.id}. `, p.telefono)}>WhatsApp</a>
+                  <a className="btn ghost sm" target="_blank" rel="noopener noreferrer" href={enlaceWhatsApp(`Hola ${primerNombre(p.propietario)}, le escribimos de INMOBO sobre su propiedad ${p.id}. `, p.telefono)}>WhatsApp</a>
                   <Link className="btn ghost sm" href="/panel/propiedades">Ver ficha</Link>
                   <button className="btn sm" onClick={() => revisar(p.id)}>Marcar revisada</button>
                 </td>

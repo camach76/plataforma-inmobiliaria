@@ -90,7 +90,7 @@ export async function cargarDatosPanel(): Promise<DatosPanel> {
       abogado: txt(r['¿Tiene abogado de confianza?']),
       fotosDespues: !!p.fotos_despues,
       fotosProfesionales: !!p.fotos_profesionales,
-      estudioAtrio: txt(r['¿Desea que ATRIO le haga un estudio de mercado para definir el precio?']),
+      estudioInmobo: txt(r['¿Desea que INMOBO le haga un estudio de mercado para definir el precio?'] ?? r['¿Desea que ATRIO le haga un estudio de mercado para definir el precio?']),
       avaluoUrl: enlaces.get(p.id)?.[0] ?? '',
       estudioUrl: enlaces.get(p.id)?.[1] ?? '',
       correo: txt(p.propietario_correo),

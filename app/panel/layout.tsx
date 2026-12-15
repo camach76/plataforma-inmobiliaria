@@ -14,7 +14,7 @@ import { contarEstudiosRevision } from '@/lib/estudio/panel';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300; // agregar un anuncio o buscar en el mercado puede tardar
-export const metadata: Metadata = { title: { absolute: 'Panel · ATRIO' }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { absolute: 'Panel · INMOBO' }, robots: { index: false, follow: false } };
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const miembro = await requerirEquipo(); // segunda barrera, además del proxy
@@ -37,7 +37,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div className="wrap">
           <Link className="brand" href="/panel" aria-label={`${MARCA} · panel`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/atrio-logo-horizontal-oscuro.svg" alt={MARCA} />
+            <img src="/brand/inmobo-logo-horizontal-oscuro.svg" alt={MARCA} />
             <span className="panel-tag">Panel</span>
           </Link>
           <nav>

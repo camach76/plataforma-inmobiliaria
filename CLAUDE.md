@@ -1,4 +1,4 @@
-# Plataforma inmobiliaria · ATRIO Bienes Raíces
+# Plataforma inmobiliaria · INMOBO Bienes Raíces
 
 Plataforma web para propiedades de alto valor en Guatemala. Conecta propietarios que venden o rentan con compradores, y mide qué tanto encaja cada propiedad con cada comprador con el **Índice de Sintonía** (0 a 100). El dueño del proyecto es Camach. No es programador: explícale en español sencillo qué hiciste y qué tiene que hacer él, paso a paso.
 
@@ -27,7 +27,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 ANTHROPIC_API_KEY=
 NEXT_PUBLIC_WHATSAPP_EMPRESA=502XXXXXXXX
-NEXT_PUBLIC_MARCA=ATRIO
+NEXT_PUBLIC_MARCA=INMOBO
 TIPO_CAMBIO=7.7
 RADAR_MAX_BUSQUEDAS_POR_COMPRADOR=5
 RADAR_MAX_COMPRADORES_POR_DIA=40
@@ -50,7 +50,7 @@ CRON_SECRET=
 | `/` | Catálogo público: portada, filtros (operación, tipo, zona, dormitorios, precio máximo en Q) y tarjetas |
 | `/propiedad/[id]` | Ficha: galería, datos, lo que dice el propietario, ambientes, amenidades, ficha técnica y botones de WhatsApp |
 | `/sintonia` | Formulario del comprador en 6 pasos; al enviar muestra sus propiedades en Sintonía y avisa que el Radar sigue buscando |
-| `/vender` | Formulario del propietario en 8 pasos (empieza por "Cómo publicar": abierta o exclusiva ATRIO), con subida de fotos y documentos al final. Las exclusivas no salen en el catálogo |
+| `/vender` | Formulario del propietario en 8 pasos (empieza por "Cómo publicar": abierta o exclusiva INMOBO), con subida de fotos y documentos al final. Las exclusivas no salen en el catálogo |
 | `/fotos/[id]?t=token` | Subir o agregar fotos después (link que recibe el propietario) |
 | `/panel` | Resumen: indicadores, "quién entra y quién sale", oferta y demanda por zona, actividad reciente, propiedades sin fotos |
 | `/panel/propiedades` | Tabla con estado editable, fotos, compradores en sintonía y datos confidenciales |

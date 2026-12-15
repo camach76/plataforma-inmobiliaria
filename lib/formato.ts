@@ -1,4 +1,9 @@
-export const MARCA = process.env.NEXT_PUBLIC_MARCA || 'ATRIO';
+/** El nombre de la marca. Si la variable trae el nombre viejo (ATRIO o CONSULT-US) o nada, se muestra INMOBO. */
+export function nombreDeMarca(valor: string | undefined): string {
+  const v = (valor ?? '').trim();
+  return !v || /^(atrio|consult[\s_-]*us)$/i.test(v) ? 'INMOBO' : v;
+}
+export const MARCA = nombreDeMarca(process.env.NEXT_PUBLIC_MARCA);
 export const LEMA = 'Tu próximo espacio en Guatemala.';
 
 export function numero(x: number | null | undefined): string {

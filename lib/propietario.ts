@@ -1,6 +1,6 @@
 // Pasa lo que respondió el propietario a lo que se guarda (respuestas + columnas). Código puro, se prueba solo.
 import { terrenoEnM2 } from '@/lib/campos';
-import { K_VISIBILIDAD, MONEDAS, OP_EXCLUSIVA, incluyeRenta, incluyeVenta } from '@/lib/formularios';
+import { K_VISIBILIDAD, MONEDAS, esOpcionExclusiva, incluyeRenta, incluyeVenta } from '@/lib/formularios';
 import { type Respuestas, aQ, num } from '@/lib/sintonia/motor';
 import type { RespuestasLimpias } from '@/lib/validacion';
 
@@ -46,7 +46,7 @@ export function prepararPropiedad(rl: RespuestasLimpias, tc: number): FilaNueva 
   const m2t = terrenoEnM2(num(r, 'Terreno'), rl['Unidad del terreno']);
   if (m2t != null) respuestas['Metros cuadrados de terreno'] = m2t;
 
-  const exclusiva = rl[K_VISIBILIDAD] === OP_EXCLUSIVA;
+  const exclusiva = esOpcionExclusiva(rl[K_VISIBILIDAD]);
   const venta = incluyeVenta(rl);
   const renta = incluyeRenta(rl);
 
@@ -81,7 +81,7 @@ export function prepararPropiedad(rl: RespuestasLimpias, tc: number): FilaNueva 
     m2_construccion: num(r, 'Metros cuadrados de construcción'),
     m2_terreno: m2t,
     fotos_despues: rl['Las fotos las subiré después'] === 'Sí',
-    fotos_profesionales: exclusiva || rl['Quiero que ATRIO tome fotos profesionales'] === 'Sí',
+    fotos_profesionales: exclusiva || (rl['Quiero que INMOBO tome fotos profesionales'] === 'Sí' || rl['Quiero que ATRIO tome fotos profesionales'] === 'Sí'),
     propietario_nombre: String(rl['Nombre completo']),
     propietario_telefono: String(rl['Número de WhatsApp']),
     propietario_correo: String(rl['Correo electrónico']),

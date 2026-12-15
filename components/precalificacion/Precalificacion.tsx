@@ -8,8 +8,10 @@ import { enlaceWhatsApp } from '@/lib/formato';
 import { TEXTO_AUTORIZO, normalizarNit } from '@/lib/precalificacion';
 
 const MENSAJE_FINAL = 'Ekaterina le contactará con el resultado de su precalificación';
-const LLAVE_RESPUESTA = 'atrio-precal';
-const LLAVE_BANCO = 'atrio-banco'; // el banco que eligió en el cotizador
+const LLAVE_RESPUESTA = 'inmobo-precal';
+const LLAVE_RESPUESTA_VIEJA = 'atrio-precal'; // nombres de antes del cambio de marca: se leen si no hay nuevos
+const LLAVE_BANCO_VIEJA = 'atrio-banco';
+const LLAVE_BANCO = 'inmobo-banco'; // el banco que eligió en el cotizador
 
 const leer = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const guardar = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
@@ -149,8 +151,8 @@ export function AgendarVisita({ propiedadId, mensaje, bancos }: { propiedadId: s
 
   function abrir() {
     // Si ya contestó antes en este navegador, se salta la pregunta
-    const guardada = leer(LLAVE_RESPUESTA);
-    const ultimoBanco = leer(LLAVE_BANCO);
+    const guardada = leer(LLAVE_RESPUESTA) ?? leer(LLAVE_RESPUESTA_VIEJA);
+    const ultimoBanco = leer(LLAVE_BANCO) ?? leer(LLAVE_BANCO_VIEJA);
     if (guardada) {
       try { const g = JSON.parse(guardada) as { via: string; banco?: string }; setVia(g.via); if (g.banco) setBanco(g.banco); setPaso('listo'); setAbierto(true); return; } catch { /* sigue */ }
     }
@@ -215,7 +217,7 @@ export function AgendarVisita({ propiedadId, mensaje, bancos }: { propiedadId: s
             via.startsWith('precalificándose')
               ? <Listo>{Agendar}</Listo>
               : <div><p style={{ marginTop: 0 }}>Listo: ya puede agendar su visita{via ? ` (${via})` : ''}.</p>{Agendar}
-                <button type="button" className="btn ghost sm" onClick={() => { try { localStorage.removeItem(LLAVE_RESPUESTA); } catch { /* nada */ } setPaso('pregunta'); }}>Cambiar mi respuesta</button></div>
+                <button type="button" className="btn ghost sm" onClick={() => { try { localStorage.removeItem(LLAVE_RESPUESTA); localStorage.removeItem(LLAVE_RESPUESTA_VIEJA); } catch { /* nada */ } setPaso('pregunta'); }}>Cambiar mi respuesta</button></div>
           )}
         </Modal>
       )}

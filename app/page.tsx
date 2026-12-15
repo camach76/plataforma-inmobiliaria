@@ -121,7 +121,7 @@ export default async function Portada({ searchParams }: { searchParams: Params }
             <div className="arriba">
               <Anillo score={92} size={112} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span style={{ fontSize: 13, color: 'var(--atrio-muted)' }}>Ejemplo de resultado</span>
+                <span style={{ fontSize: 13, color: 'var(--inmobo-muted)' }}>Ejemplo de resultado</span>
                 <span className="t">Casa en condominio · Zona 16</span>
                 <span style={{ fontSize: 15, color: '#3E4F4C' }}>92 de Sintonía con su perfil</span>
               </div>

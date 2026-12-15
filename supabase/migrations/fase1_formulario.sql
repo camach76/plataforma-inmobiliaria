@@ -1,10 +1,10 @@
 -- =====================================================================
--- FASE 1 · Formulario del propietario (cambios de la reunión con ATRIO)
+-- FASE 1 · Formulario del propietario (cambios de la reunión con INMOBO)
 -- Pegar completo en Supabase > SQL Editor > New query > Run
 -- Se puede correr más de una vez sin problema (IF NOT EXISTS) y no borra nada.
 -- =====================================================================
 
--- Cómo se publica: 'abierta' (sale en el catálogo) o 'exclusiva' (servicio completo ATRIO, no sale en lo público)
+-- Cómo se publica: 'abierta' (sale en el catálogo) o 'exclusiva' (servicio completo INMOBO, no sale en lo público)
 alter table propiedades
   add column if not exists visibilidad text not null default 'abierta';
 
@@ -21,7 +21,7 @@ end $$;
 alter table propiedades add column if not exists precio_renta   numeric;
 alter table propiedades add column if not exists moneda_renta   text;
 
--- Fotos: el propietario eligió subirlas después / quiere que ATRIO tome fotos profesionales
+-- Fotos: el propietario eligió subirlas después / quiere que INMOBO tome fotos profesionales
 alter table propiedades add column if not exists fotos_despues       boolean not null default false;
 alter table propiedades add column if not exists fotos_profesionales boolean not null default false;
 

@@ -11,7 +11,7 @@ const TIPOS_MIME: Record<string, string> = {
 
 /**
  * Sube el avalúo y el estudio de mercado a un almacenamiento privado (el servidor entrega URLs firmadas).
- * Solo el equipo ATRIO puede abrirlos desde el panel.
+ * Solo el equipo INMOBO puede abrirlos desde el panel.
  */
 export async function subirDocumentos(
   id: string,

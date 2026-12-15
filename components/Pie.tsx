@@ -9,7 +9,7 @@ export function Pie() {
       <div className="grid4">
         <div className="c">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/atrio-logo-horizontal-oscuro.svg" alt={MARCA} />
+          <img src="/brand/inmobo-logo-horizontal-oscuro.svg" alt={MARCA} />
           <span style={{ lineHeight: 1.6 }}>{LEMA}</span>
         </div>
         <div className="c"><b>Explorar</b>

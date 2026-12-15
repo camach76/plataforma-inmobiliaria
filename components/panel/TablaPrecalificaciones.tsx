@@ -49,7 +49,7 @@ export function TablaPrecalificaciones({ filas }: { filas: PanelPrecal[] }) {
                 </td>
                 <td style={{ whiteSpace: 'nowrap' }}>
                   <a className="btn ghost sm" target="_blank" rel="noopener noreferrer"
-                    href={enlaceWhatsApp(`Hola ${primerNombre(f.nombre)}, le escribimos de ATRIO sobre su precalificación con ${f.banco}. `, f.telefono)}>WhatsApp</a>
+                    href={enlaceWhatsApp(`Hola ${primerNombre(f.nombre)}, le escribimos de INMOBO sobre su precalificación con ${f.banco}. `, f.telefono)}>WhatsApp</a>
                 </td>
               </tr>
             ))}

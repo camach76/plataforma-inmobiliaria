@@ -33,7 +33,7 @@ export type PanelPropiedad = {
   abogado: string;
   fotosDespues: boolean;
   fotosProfesionales: boolean;
-  estudioAtrio: string;
+  estudioInmobo: string;
   avaluoUrl: string; // enlace temporal al archivo privado
   estudioUrl: string;
   correo: string;

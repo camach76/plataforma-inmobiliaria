@@ -49,7 +49,7 @@ export function TablaSolicitudesExclusivas({ filas }: { filas: PanelSolicitud[] 
                 <td style={{ whiteSpace: 'nowrap' }}>
                   {f.telefono
                     ? <a className="btn ghost sm" target="_blank" rel="noopener noreferrer"
-                        href={enlaceWhatsApp(`Hola ${primerNombre(f.cliente)}, le escribimos de ATRIO. Vimos su interés en la propiedad exclusiva ${f.propiedadId}. `, `502${f.telefono}`)}>WhatsApp</a>
+                        href={enlaceWhatsApp(`Hola ${primerNombre(f.cliente)}, le escribimos de INMOBO. Vimos su interés en la propiedad exclusiva ${f.propiedadId}. `, `502${f.telefono}`)}>WhatsApp</a>
                     : <span className="muted" style={{ fontSize: 12.5 }}>Sin teléfono</span>}
                 </td>
               </tr>

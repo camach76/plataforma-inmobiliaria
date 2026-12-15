@@ -1,6 +1,7 @@
 // Código puro: guarda el formulario /vender en el navegador antes de ir a Google y lo devuelve al volver.
 
-export const LLAVE_BORRADOR = 'atrio-borrador-vender';
+export const LLAVE_BORRADOR = 'inmobo-borrador-vender';
+export const LLAVE_BORRADOR_VIEJA = 'atrio-borrador-vender'; // nombre de antes del cambio de marca: se lee una vez y se pasa al nuevo
 export const VIDA_BORRADOR_MS = 2 * 60 * 60 * 1000; // 2 horas
 
 export type AlmacenSimple = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -26,7 +27,8 @@ export function guardarBorrador(almacen: AlmacenSimple, b: Borrador, ahora = Dat
 /** Devuelve el borrador si existe y no venció; si venció o está dañado, lo borra y da null. */
 export function leerBorrador(almacen: AlmacenSimple, ahora = Date.now()): Borrador | null {
   try {
-    const crudo = almacen.getItem(LLAVE_BORRADOR);
+    const crudo = almacen.getItem(LLAVE_BORRADOR) ?? almacen.getItem(LLAVE_BORRADOR_VIEJA);
+    try { almacen.removeItem(LLAVE_BORRADOR_VIEJA); } catch { /* nada */ }
     if (!crudo) return null;
     const g = JSON.parse(crudo) as Partial<Guardado>;
     const bueno = g && typeof g === 'object' && g.respuestas && typeof g.respuestas === 'object' && !Array.isArray(g.respuestas)
@@ -41,5 +43,5 @@ export function leerBorrador(almacen: AlmacenSimple, ahora = Date.now()): Borrad
 }
 
 export function borrarBorrador(almacen: AlmacenSimple): void {
-  try { almacen.removeItem(LLAVE_BORRADOR); } catch { /* nada */ }
+  try { almacen.removeItem(LLAVE_BORRADOR); almacen.removeItem(LLAVE_BORRADOR_VIEJA); } catch { /* nada */ }
 }

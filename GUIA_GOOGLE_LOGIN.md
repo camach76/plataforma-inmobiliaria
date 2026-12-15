@@ -1,4 +1,4 @@
-# Guía: activar "Entrar con Google" en ATRIO
+# Guía: activar "Entrar con Google" en INMOBO
 
 Esta guía es para Camach. No necesita saber programar: solo seguir los pasos en orden y copiar y pegar.
 Tarda unos 20 minutos. Las pantallas de Google cambian de nombre de vez en cuando; si algo se llama un poco distinto, busque la opción más parecida.
@@ -10,7 +10,7 @@ Tarda unos 20 minutos. Las pantallas de Google cambian de nombre de vez en cuand
 ## Antes de empezar: dos datos que va a necesitar
 
 1. **La dirección de su Supabase.** Está en el archivo `.env.local`, en la línea `NEXT_PUBLIC_SUPABASE_URL=`. Se ve así: `https://abcdefgh.supabase.co`. Anótela.
-2. **La dirección de su sitio publicado en Vercel**, por ejemplo `https://atrio-bienes-raices.vercel.app` (o su dominio propio si ya lo tiene).
+2. **La dirección de su sitio publicado en Vercel**, por ejemplo `https://su-sitio.vercel.app` (o su dominio propio si ya lo tiene).
 
 Y primero corra el archivo `supabase/migrations/fase3_cuentas.sql` en Supabase (SQL Editor → New query → pegar → Run). Es la base de datos de las cuentas.
 
@@ -22,12 +22,12 @@ Y primero corra el archivo `supabase/migrations/fase3_cuentas.sql` en Supabase (
 1. Abra **https://console.cloud.google.com** e inicie sesión con la cuenta de Google de la empresa.
 2. Arriba a la izquierda, junto al logo de Google Cloud, hay un botón con el nombre del proyecto (o dice "Seleccionar un proyecto"). Haga clic.
 3. En la ventana que se abre, arriba a la derecha, haga clic en **Proyecto nuevo**.
-4. En "Nombre del proyecto" escriba **ATRIO** y haga clic en **Crear**.
-5. Espere unos segundos. Aparece una campanita con "Proyecto creado": haga clic en **Seleccionar proyecto**. Arriba debe decir ATRIO.
+4. En "Nombre del proyecto" escriba **INMOBO** y haga clic en **Crear**.
+5. Espere unos segundos. Aparece una campanita con "Proyecto creado": haga clic en **Seleccionar proyecto**. Arriba debe decir INMOBO.
 
 ### Paso 2. La pantalla de consentimiento (lo que la gente ve al entrar con Google)
 1. Haga clic en el menú de tres rayitas (☰) arriba a la izquierda → **APIs y servicios** → **Pantalla de consentimiento de OAuth**. (En algunas cuentas se llama **Google Auth Platform**; haga clic en **Comenzar**.)
-2. En **Nombre de la aplicación** escriba **ATRIO Bienes Raíces**.
+2. En **Nombre de la aplicación** escriba **INMOBO Bienes Raíces**.
 3. En **Correo de asistencia del usuario** elija su correo.
 4. Haga clic en **Siguiente**. En **Público** elija **Externo** y haga clic en **Siguiente**.
 5. En **Información de contacto** escriba su correo y **Siguiente**. Marque que acepta la política de datos y haga clic en **Continuar** y **Crear**.
@@ -38,10 +38,10 @@ Y primero corra el archivo `supabase/migrations/fase3_cuentas.sql` en Supabase (
 ### Paso 3. Crear el ID de cliente
 1. Menú ☰ → **APIs y servicios** → **Credenciales** (en Google Auth Platform: **Clientes**).
 2. Haga clic en **+ Crear credenciales** → **ID de cliente de OAuth** (o **Crear cliente**).
-3. En **Tipo de aplicación** elija **Aplicación web**. En nombre escriba **ATRIO web**.
+3. En **Tipo de aplicación** elija **Aplicación web**. En nombre escriba **INMOBO web**.
 4. Busque la sección **Orígenes autorizados de JavaScript** y haga clic en **+ Agregar URI**. Agregue estas dos, una por una:
    - `http://localhost:3000`
-   - la dirección de su sitio en Vercel (por ejemplo `https://atrio-bienes-raices.vercel.app`)
+   - la dirección de su sitio en Vercel (por ejemplo `https://su-sitio.vercel.app`)
 5. Busque **URI de redireccionamiento autorizados** y haga clic en **+ Agregar URI**. Aquí va **la dirección de Supabase** del principio, seguida de `/auth/v1/callback`. Ejemplo:
    `https://abcdefgh.supabase.co/auth/v1/callback`
    (Supabase también se la muestra lista para copiar en el Paso 4.)
@@ -63,10 +63,10 @@ Y primero corra el archivo `supabase/migrations/fase3_cuentas.sql` en Supabase (
 
 ### Paso 5. Decirle a Supabase a dónde puede volver
 1. Authentication → **URL Configuration**.
-2. En **Site URL** escriba la dirección de su sitio en Vercel (por ejemplo `https://atrio-bienes-raices.vercel.app`).
+2. En **Site URL** escriba la dirección de su sitio en Vercel (por ejemplo `https://su-sitio.vercel.app`).
 3. En **Redirect URLs** haga clic en **Add URL** y agregue, una por una:
    - `http://localhost:3000/**`
-   - `https://atrio-bienes-raices.vercel.app/**` (cambie por su dirección real)
+   - `https://su-sitio.vercel.app/**` (cambie por su dirección real)
 4. Haga clic en **Save**.
 
 ---

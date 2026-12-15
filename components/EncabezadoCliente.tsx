@@ -27,7 +27,7 @@ export function EncabezadoCliente({ transparente = false, sesion = false }: { tr
       <div className="wrap">
         <Link className="brand" href="/" aria-label={`${MARCA} · inicio`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/atrio-logo-horizontal-oscuro.svg" alt={MARCA} />
+          <img src="/brand/inmobo-logo-horizontal-oscuro.svg" alt={MARCA} />
         </Link>
         <nav aria-label="Principal">
           {ENLACES.map((e) => <Link key={e.texto} className="nl" href={e.href}>{e.candado && <Candado />}{e.texto}</Link>)}

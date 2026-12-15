@@ -65,7 +65,7 @@ export function NuevoEstudio({ propiedades }: { propiedades: OpcionPropiedad[] }
         </>
       ) : (
         <>
-          <p className="muted">Escriba los datos de la propiedad (nunca dirección ni edificio). Se buscan comparables en ATRIO y en portales públicos; puede tardar uno o dos minutos.</p>
+          <p className="muted">Escriba los datos de la propiedad (nunca dirección ni edificio). Se buscan comparables en INMOBO y en portales públicos; puede tardar uno o dos minutos.</p>
           <div className="est-form">
             <label className="lbl">Tipo<input className="inp" value={f.tipo} placeholder="Apartamento" onChange={(e) => setF({ ...f, tipo: e.target.value })} /></label>
             <label className="lbl">Zona<input className="inp" value={f.zona} placeholder="Zona 14" onChange={(e) => setF({ ...f, zona: e.target.value })} /></label>

@@ -39,7 +39,7 @@ export async function comparablesPropios(s: Sujeto, tc: number, ahora: number, e
     const precio = esVenta ? f.precio : (f.operacion === 'Rentar' ? f.precio : f.precio_renta);
     const moneda = esVenta ? f.moneda : (f.operacion === 'Rentar' ? f.moneda : f.moneda_renta);
     const c = normalizarComparable({
-      origen: 'propia', portal: 'ATRIO', url: null, tipo: f.tipo ?? s.tipo, zona: f.zona ?? s.zona, m2, dormitorios: f.dormitorios,
+      origen: 'propia', portal: 'INMOBO', url: null, tipo: f.tipo ?? s.tipo, zona: f.zona ?? s.zona, m2, dormitorios: f.dormitorios,
       precio: precio == null ? null : Number(precio), moneda, fechaPublicacion: f.creado,
     }, s.moneda, tc, ahora);
     if (c) salida.push(c);
@@ -58,7 +58,7 @@ export async function comparablesWeb(s: Sujeto, tc: number, ahora: number): Prom
   const m2 = s.m2c ?? null;
   const rango = m2 ? `entre ${Math.round(m2 * (1 - TOLERANCIA_M2_WEB))} y ${Math.round(m2 * (1 + TOLERANCIA_M2_WEB))} m² de construcción` : 'de tamaño parecido';
 
-  const system = `Eres analista de mercado inmobiliario de ATRIO en Guatemala. Buscas en portales públicos anuncios VIGENTES de ${modo === 'venta' ? 'VENTA' : 'RENTA'} de propiedades parecidas a una dada, para estimar el precio por m². Solo búsqueda web en páginas públicas.
+  const system = `Eres analista de mercado inmobiliario de INMOBO en Guatemala. Buscas en portales públicos anuncios VIGENTES de ${modo === 'venta' ? 'VENTA' : 'RENTA'} de propiedades parecidas a una dada, para estimar el precio por m². Solo búsqueda web en páginas públicas.
 
 Reglas estrictas:
 - Solo anuncios de ${modo === 'venta' ? 'venta (no renta)' : 'renta (no venta)'}, de UNA propiedad individual (no listas de resultados).
